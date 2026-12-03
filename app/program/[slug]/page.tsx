@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
 import { rupiah } from "@/lib/format";
 import { PROGRAM_DETAILS } from "@/lib/program-details";
+import { getCollectedAmountMap } from "@/lib/campaigns";
 
 export const dynamic = "force-dynamic";
 
@@ -37,12 +38,10 @@ export default async function ProgramDetailPage({
       status: "PUBLISHED",
       pillar: { slug }
     },
-    include: {
-      pillar: true,
-      donations: { where: { status: "PAID" }, select: { amount: true } }
-    },
+    include: { pillar: true },
     orderBy: { publishedAt: "desc" }
   });
+  const collectedMap = await getCollectedAmountMap(campaigns.map((c) => c.id));
 
   // Ambil 3 pilar lainnya untuk navigasi lintas program
   const otherPrograms = Object.values(PROGRAM_DETAILS).filter((p) => p.slug !== slug);
@@ -244,7 +243,7 @@ export default async function ProgramDetailPage({
             <h2 className="mt-2 text-3xl font-extrabold text-slate-900">Campaign Terbuka untuk {program.name}</h2>
             <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {campaigns.map((campaign) => {
-                const collected = campaign.donations.reduce((sum, item) => sum + item.amount, 0n);
+                const collected = collectedMap.get(campaign.id) ?? 0n;
                 const progress = Math.min(100, Number((collected * 100n) / (campaign.targetAmount || 1n)));
                 return (
                   <article key={campaign.id} className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">

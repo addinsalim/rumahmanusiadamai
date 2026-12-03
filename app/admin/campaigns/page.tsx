@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { getCollectedAmountMap } from "@/lib/campaigns";
 import {
   AdminCampaignsClient,
   type CampaignItem,
@@ -23,10 +24,7 @@ export default async function AdminCampaignsPage() {
   const [pillars, campaigns, donations] = await Promise.all([
     prisma.pillar.findMany({ orderBy: { sortOrder: "asc" } }),
     prisma.campaign.findMany({
-      include: {
-        pillar: true,
-        donations: { where: { status: "PAID" }, select: { amount: true } }
-      },
+      include: { pillar: true },
       orderBy: { createdAt: "desc" }
     }),
     prisma.donation.findMany({
@@ -38,6 +36,7 @@ export default async function AdminCampaignsPage() {
       take: 30
     })
   ]);
+  const collectedMap = await getCollectedAmountMap(campaigns.map((c) => c.id));
 
   const pillarOptions: PillarOption[] = pillars.map((p) => ({
     id: p.id,
@@ -52,7 +51,7 @@ export default async function AdminCampaignsPage() {
     pillarName: c.pillar.name,
     status: c.status,
     targetAmount: c.targetAmount.toString(),
-    collectedAmount: c.donations.reduce((sum, d) => sum + d.amount, 0n).toString()
+    collectedAmount: (collectedMap.get(c.id) ?? 0n).toString()
   }));
 
   const donationItems: DonationItem[] = donations.map((d) => ({

@@ -2,16 +2,18 @@ import Link from "next/link";
 import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { rupiah } from "@/lib/format";
+import { getCollectedAmountMap } from "@/lib/campaigns";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const campaigns = await prisma.campaign.findMany({
     where: { status: "PUBLISHED" },
-    include: { pillar: true, donations: { where: { status: "PAID" }, select: { amount: true } } },
+    include: { pillar: true },
     orderBy: { publishedAt: "desc" },
     take: 6
   });
+  const collectedMap = await getCollectedAmountMap(campaigns.map((c) => c.id));
 
   const programs = [
     {
@@ -236,7 +238,7 @@ export default async function HomePage() {
             <h2 className="mt-2 text-3xl font-extrabold text-slate-900">Campaign Pilihan</h2>
             <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {campaigns.map((campaign) => {
-                const collected = campaign.donations.reduce((sum, donation) => sum + donation.amount, 0n);
+                const collected = collectedMap.get(campaign.id) ?? 0n;
                 const progress = Math.min(100, Number((collected * 100n) / (campaign.targetAmount || 1n)));
                 return (
                   <article key={campaign.id} className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">

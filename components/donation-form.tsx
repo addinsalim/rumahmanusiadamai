@@ -1,29 +1,212 @@
 "use client";
+
 import { useState } from "react";
+import Link from "next/link";
+
+const PRESETS = [25000, 50000, 100000, 250000, 500000, 1000000];
 
 export function DonationForm({ campaignId }: { campaignId: string }) {
-  const [amount, setAmount] = useState("50000");
+  const [amount, setAmount] = useState("100000");
   const [anonymous, setAnonymous] = useState(true);
   const [displayName, setDisplayName] = useState("");
-  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [createdDonation, setCreatedDonation] = useState<{
+    donationNumber: string;
+    amount: number;
+  } | null>(null);
 
   async function submit(event: React.FormEvent) {
-    event.preventDefault(); setBusy(true); setMessage("");
-    const response = await fetch("/api/donations", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ campaignId, amount: Number(amount), isAnonymous: anonymous, donorDisplayName: displayName })
-    });
-    const data = await response.json();
-    setMessage(response.ok ? `Donasi ${data.donation.donationNumber} berhasil dibuat. Pembayaran akan diaktifkan setelah konfigurasi Midtrans Sandbox.` : data.error || "Donasi gagal dibuat.");
-    setBusy(false);
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setCreatedDonation(null);
+
+    try {
+      const response = await fetch("/api/donations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          campaignId,
+          amount: Number(amount),
+          isAnonymous: anonymous,
+          donorDisplayName: displayName
+        })
+      });
+      const data = await response.json();
+      if (response.ok) {
+        setCreatedDonation({
+          donationNumber: data.donation.donationNumber,
+          amount: Number(amount)
+        });
+      } else {
+        setError(data.error || "Donasi gagal dibuat.");
+      }
+    } catch {
+      setError("Gagal terhubung ke server.");
+    } finally {
+      setBusy(false);
+    }
   }
 
-  return <form onSubmit={submit} className="mt-8 space-y-5 rounded-3xl border bg-white p-7">
-    <label className="block text-sm font-semibold">Nominal donasi (Rupiah)<input className="input mt-2" type="number" min="1000" step="1000" value={amount} onChange={(e) => setAmount(e.target.value)} required /></label>
-    <label className="flex items-center gap-3 text-sm"><input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} /> Tampilkan sebagai donatur anonim (default)</label>
-    {!anonymous && <label className="block text-sm font-semibold">Nama yang ditampilkan<input className="input mt-2" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={150} placeholder="Nama donatur" /></label>}
-    <button disabled={busy} className="btn-primary w-full">{busy ? "Memproses..." : "Buat Donasi"}</button>
-    {message && <p className="rounded-xl bg-brand-mint p-4 text-sm">{message}</p>}
-  </form>;
+  function formatRp(val: number) {
+    return new Intl.NumberFormat("id-ID", {
+      style: "currency",
+      currency: "IDR",
+      maximumFractionDigits: 0
+    }).format(val);
+  }
+
+  async function copyAccount() {
+    try {
+      await navigator.clipboard.writeText("7383733288");
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Fallback jika clipboard diblokir browser
+    }
+  }
+
+  if (createdDonation) {
+    const waText = encodeURIComponent(
+      `Assalamu'alaikum Admin Yayasan Rumah Manusia Damai, saya ingin mengonfirmasi transfer donasi:\n\nKode Donasi: ${createdDonation.donationNumber}\nNominal: ${formatRp(createdDonation.amount)}\nRekening Tujuan: BSI 7383733288`
+    );
+
+    return (
+      <div className="mt-8 space-y-6 rounded-3xl border-2 border-brand-green bg-white p-7 shadow-sm">
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-emerald-100 text-lg font-bold text-brand-green">
+            ✓
+          </span>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-brand-green">
+              Catatan Donasi Dibuat
+            </p>
+            <h2 className="text-xl font-extrabold text-slate-900">
+              {createdDonation.donationNumber}
+            </h2>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-emerald-200 bg-brand-mint/50 p-5 space-y-3">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+            Silakan Transfer ke Rekening Resmi Yayasan
+          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white p-4 border border-brand-green/20">
+            <div>
+              <p className="text-xs font-bold text-brand-green">Bank Syariah Indonesia (BSI)</p>
+              <p className="font-mono text-2xl font-black tracking-wider text-slate-900">
+                7383733288
+              </p>
+              <p className="text-xs text-slate-600">a.n. Yayasan Rumah Manusia Damai</p>
+            </div>
+            <button
+              type="button"
+              onClick={copyAccount}
+              className="rounded-xl border border-brand-green px-3 py-1.5 text-xs font-bold text-brand-green hover:bg-emerald-50 transition"
+            >
+              {copied ? "Tersalin ✓" : "Salin No. Rek"}
+            </button>
+          </div>
+          <div className="flex items-center justify-between text-sm pt-1">
+            <span className="text-slate-600">Nominal Donasi:</span>
+            <strong className="text-lg font-black text-brand-green">
+              {formatRp(createdDonation.amount)}
+            </strong>
+          </div>
+        </div>
+
+        <p className="text-xs leading-relaxed text-slate-500">
+          Setelah melakukan transfer, kirimkan bukti transfer melalui WhatsApp Admin atau tunggu verifikasi dari Admin Keuangan untuk mengubah status donasi menjadi lunas di Ruang Donatur Anda.
+        </p>
+
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <a
+            href={`https://wa.me/62811897319?text=${waText}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-primary flex-1 text-center"
+          >
+            Konfirmasi via WhatsApp Admin
+          </a>
+          <Link href="/dashboard" className="btn-secondary flex-1 text-center">
+            Pantau di Ruang Donatur
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form onSubmit={submit} className="mt-8 space-y-5 rounded-3xl border border-slate-200 bg-white p-7 shadow-sm">
+      <div>
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+          Pilih Nominal Cepat
+        </p>
+        <div className="mt-2.5 grid grid-cols-3 gap-2">
+          {PRESETS.map((preset) => (
+            <button
+              key={preset}
+              type="button"
+              onClick={() => setAmount(String(preset))}
+              className={`rounded-xl border py-2 text-xs font-bold transition ${
+                Number(amount) === preset
+                  ? "border-brand-green bg-emerald-50 text-brand-green"
+                  : "border-slate-200 bg-white text-slate-700 hover:border-brand-green/50"
+              }`}
+            >
+              {formatRp(preset)}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <label className="block text-sm font-semibold text-slate-700">
+        Nominal donasi (Rupiah)
+        <input
+          className="input mt-2 font-bold text-lg text-brand-green"
+          type="number"
+          min="1000"
+          step="1000"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          required
+        />
+      </label>
+
+      <label className="flex items-center gap-3 text-sm text-slate-700">
+        <input
+          type="checkbox"
+          checked={anonymous}
+          onChange={(e) => setAnonymous(e.target.checked)}
+          className="h-4 w-4 accent-brand-green"
+        />
+        Tampilkan sebagai donatur anonim (Hamba Allah)
+      </label>
+
+      {!anonymous && (
+        <label className="block text-sm font-semibold text-slate-700">
+          Nama yang ditampilkan
+          <input
+            className="input mt-2"
+            value={displayName}
+            onChange={(e) => setDisplayName(e.target.value)}
+            maxLength={150}
+            placeholder="Nama donatur"
+          />
+        </label>
+      )}
+
+      {error && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800">
+          {error}
+        </div>
+      )}
+
+      <button disabled={busy} className="btn-primary w-full py-3.5 text-base">
+        {busy ? "Memproses Catatan Donasi..." : "Lanjutkan Donasi"}
+      </button>
+    </form>
+  );
 }

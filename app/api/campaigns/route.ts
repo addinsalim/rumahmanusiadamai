@@ -1,16 +1,17 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getCollectedAmountMap } from "@/lib/campaigns";
 
 export async function GET() {
   const campaigns = await prisma.campaign.findMany({
     where: { status: "PUBLISHED" },
     include: {
       pillar: true,
-      policies: { where: { isActive: true }, take: 1, orderBy: { version: "desc" } },
-      donations: { where: { status: "PAID" }, select: { amount: true } }
+      policies: { where: { isActive: true }, take: 1, orderBy: { version: "desc" } }
     },
     orderBy: { publishedAt: "desc" }
   });
+  const collectedMap = await getCollectedAmountMap(campaigns.map((c) => c.id));
 
   const data = campaigns.map((campaign) => ({
     id: campaign.id,
@@ -21,12 +22,14 @@ export async function GET() {
     targetAmount: campaign.targetAmount.toString(),
     pillar: campaign.pillar.name,
     coverImage: campaign.coverImage,
-    policy: campaign.policies[0] ? {
-      title: campaign.policies[0].policyTitle,
-      description: campaign.policies[0].policyDescription,
-      version: campaign.policies[0].version
-    } : null,
-    collectedAmount: campaign.donations.reduce((sum, donation) => sum + donation.amount, 0n).toString()
+    policy: campaign.policies[0]
+      ? {
+          title: campaign.policies[0].policyTitle,
+          description: campaign.policies[0].policyDescription,
+          version: campaign.policies[0].version
+        }
+      : null,
+    collectedAmount: (collectedMap.get(campaign.id) ?? 0n).toString()
   }));
 
   return NextResponse.json({ campaigns: data });

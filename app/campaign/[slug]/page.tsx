@@ -9,10 +9,14 @@ export default async function CampaignPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   const campaign = await prisma.campaign.findFirst({
     where: { slug, status: "PUBLISHED" },
-    include: { pillar: true, policies: { where: { isActive: true }, take: 1, orderBy: { version: "desc" } }, donations: { where: { status: "PAID" }, select: { amount: true } } }
+    include: { pillar: true, policies: { where: { isActive: true }, take: 1, orderBy: { version: "desc" } } }
   });
   if (!campaign) notFound();
-  const collected = campaign.donations.reduce((sum, item) => sum + item.amount, 0n);
+  const paidSum = await prisma.donation.aggregate({
+    where: { campaignId: campaign.id, status: "PAID" },
+    _sum: { amount: true }
+  });
+  const collected = paidSum._sum.amount ?? 0n;
   const percent = Math.min(100, Number(collected * 100n / (campaign.targetAmount || 1n)));
   return <main className="container-page py-12">
     <Link href="/" className="text-sm font-semibold text-brand-green">← Kembali</Link>

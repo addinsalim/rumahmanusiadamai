@@ -48,6 +48,81 @@ async function main() {
       create: { userId: user.id, roleId: role.id }
     });
     console.log("Bootstrap Super Admin:", adminEmail);
+
+    const starterCampaigns = [
+      {
+        pillarSlug: "wakaf-al-quran",
+        title: "Wakaf 1.000 Mushaf Al-Qur'an untuk Pelosok Negeri",
+        slug: "wakaf-1000-mushaf-al-quran",
+        shortDescription: "Penyaluran mushaf Al-Qur'an layak baca bagi masjid, musholla, pesantren, dan rumah belajar Al-Qur'an di daerah terpencil.",
+        description: "Program Wakaf Al-Qur'an Yayasan Rumah Manusia Damai berikhtiar menghadirkan mushaf Al-Qur'an yang layak dan berkualitas bagi santri yatim, dhuafa, serta masyarakat di wilayah pelosok yang masih kekurangan mushaf. Setiap wakaf disalurkan secara langsung disertai pembinaan membaca Al-Qur'an.",
+        targetAmount: 100000000n,
+        policyTitle: "Kebijakan Penyaluran Wakaf Al-Qur'an",
+        policyDescription: "Dana terhimpun dialokasikan untuk pengadaan mushaf Al-Qur'an standar resmi, ongkos distribusi ke lokasi sasaran, serta pendampingan rumah belajar Al-Qur'an."
+      },
+      {
+        pillarSlug: "pendidikan",
+        title: "Beasiswa Pendidikan Yatim & Dhuafa Berprestasi",
+        slug: "beasiswa-pendidikan-yatim-dhuafa",
+        shortDescription: "Dukungan biaya sekolah, perlengkapan belajar, dan pembinaan karakter untuk anak yatim dan keluarga prasejahtera.",
+        description: "Pendidikan adalah kunci memutus mata rantai keterbatasan. Program ini membantu pembiayaan pendidikan formal, penyediaan seragam dan buku sekolah, serta pendampingan literasi dan akhlak bagi anak-anak yatim dan dhuafa agar terus bersekolah hingga jenjang lebih tinggi.",
+        targetAmount: 75000000n,
+        policyTitle: "Kebijakan Penyaluran Dana Beasiswa Pendidikan",
+        policyDescription: "Dana disalurkan untuk biaya pendidikan langsung, paket perlengkapan belajar, dan operasional rumah belajar binaan Yayasan Rumah Manusia Damai."
+      },
+      {
+        pillarSlug: "kesehatan",
+        title: "Layanan Kesehatan & Bantuan Pengobatan Dhuafa",
+        slug: "layanan-kesehatan-bantuan-dhuafa",
+        shortDescription: "Pemeriksaan kesehatan gratis, penyediaan obat esensial, dan bantuan biaya pengobatan bagi warga kurang mampu.",
+        description: "Kesehatan yang baik adalah hak setiap insan. Melalui program Kesehatan, Yayasan Rumah Manusia Damai menyelenggarakan bakti sosial pemeriksaan kesehatan gratis, edukasi sanitasi bersih, serta santunan biaya pengobatan darurat bagi masyarakat prasejahtera.",
+        targetAmount: 80000000n,
+        policyTitle: "Kebijakan Penyaluran Dana Kesehatan",
+        policyDescription: "Seluruh donasi program kesehatan dialokasikan untuk pengadaan obat dan alat kesehatan lapangan, layanan medis gratis, serta bantuan biaya berobat penerima manfaat."
+      },
+      {
+        pillarSlug: "sosial-kemanusiaan",
+        title: "Tanggap Bencana & Paket Sembako Keluarga Prasejahtera",
+        slug: "tanggap-bencana-paket-sembako",
+        shortDescription: "Distribusi paket pangan bergizi, santunan yatim dhuafa, dan aksi cepat tanggap kemanusiaan.",
+        description: "Program Sosial Kemanusiaan hadir untuk merespons kebutuhan mendesak masyarakat terdampak musibah serta keluarga rentan melalui bantuan paket sembako pokok, layanan dapur umum, dan dukungan sosial berkelanjutan.",
+        targetAmount: 60000000n,
+        policyTitle: "Kebijakan Penyaluran Dana Sosial Kemanusiaan",
+        policyDescription: "Dana digunakan untuk pengadaan bahan pangan pokok, logistik tanggap darurat bencana, dan santunan langsung kepada keluarga penerima manfaat."
+      }
+    ];
+
+    for (const item of starterCampaigns) {
+      const pillar = await prisma.pillar.findUnique({ where: { slug: item.pillarSlug } });
+      if (!pillar) continue;
+      const existing = await prisma.campaign.findUnique({ where: { slug: item.slug } });
+      if (!existing) {
+        await prisma.campaign.create({
+          data: {
+            pillarId: pillar.id,
+            title: item.title,
+            slug: item.slug,
+            shortDescription: item.shortDescription,
+            description: item.description,
+            targetAmount: item.targetAmount,
+            status: "PUBLISHED",
+            publishedAt: new Date(),
+            createdBy: user.id,
+            policies: {
+              create: {
+                version: 1,
+                policyTitle: item.policyTitle,
+                policyDescription: item.policyDescription,
+                isActive: true,
+                effectiveAt: new Date(),
+                createdBy: user.id
+              }
+            }
+          }
+        });
+      }
+    }
+    console.log("Starter campaigns siap.");
   } else {
     console.log("Role dan pilar dibuat. Atur BOOTSTRAP_ADMIN_EMAIL/PASSWORD untuk membuat Super Admin awal.");
   }
