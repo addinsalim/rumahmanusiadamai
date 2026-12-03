@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import type { RetrievedChunk } from "@/lib/chatbot/retrieval";
 import { lexicalOverlapScore } from "@/lib/chatbot/embeddings";
+import { detectLanguage } from "@/lib/chatbot/security";
 
 export const DEFAULT_WELCOME_ID =
   "Halo! Selamat datang di Yayasan Rumah Manusia Damai. 👋\n\nSaya asisten virtual yang siap membantu menjawab pertanyaan Anda seputar program kebaikan, cara berdonasi, rekening resmi, profil pengurus, dan transparansi yayasan.\n\nSilakan tanyakan apa saja yang ingin Anda ketahui.";
@@ -119,7 +120,7 @@ function buildDirectLocalAnswer(
   const candidates: { text: string; score: number; order: number }[] = [];
   let order = 0;
 
-  for (const chunk of contextChunks.slice(0, 4)) {
+  for (const chunk of contextChunks.slice(0, 8)) {
     const titleLower = chunk.sourceTitle.toLowerCase();
     const blocks = chunk.content
       .split(/\n{2,}/)
@@ -146,8 +147,10 @@ function buildDirectLocalAnswer(
       const lexWithTitle = lexicalOverlapScore(userMessage, `${chunk.sourceTitle}\n${cleanedBlock}`);
       const asksForList = /(apa saja|siapa saja|daftar|sebutkan|what are|list)/i.test(userMessage);
       const hasBulletList = cleanedBlock.includes("\n- ") || cleanedBlock.includes("\n• ");
-      const listBonus = asksForList && hasBulletList ? 0.18 : 0;
-      const rankBoost = chunk.score * 0.25 + lexBlock * 0.55 + lexWithTitle * 0.2 + listBonus;
+      const listBonus = asksForList && hasBulletList ? 0.3 : 0;
+      const blockLang = detectLanguage(cleanedBlock, "id");
+      const langBonus = blockLang === language ? 0.15 : -0.25;
+      const rankBoost = chunk.score * 0.25 + lexBlock * 0.55 + lexWithTitle * 0.2 + listBonus + langBonus;
       candidates.push({ text: cleanedBlock, score: rankBoost, order: order++ });
     }
   }

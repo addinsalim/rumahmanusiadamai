@@ -341,7 +341,7 @@ export async function POST(request: Request) {
     }
 
     // 7. Jalankan RAG Semantic Retrieval & Streaming Jawaban AI
-    const rag = await retrieveRelevantContext(cleanMessage, 5);
+    const rag = await retrieveRelevantContext(cleanMessage, 8);
 
     const stream = new ReadableStream({
       async start(controller) {
