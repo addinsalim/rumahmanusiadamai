@@ -147,14 +147,10 @@ export async function upsertAndIndexSource(params: {
   const cleanContent = params.rawContent.trim();
   const contentHash = sha256(`${cleanTitle}::${cleanContent}`);
 
-  // Cek duplikasi berdasarkan sourceUrl + sourceType atau title
-  const existing = params.sourceUrl
-    ? await prisma.chatbotKnowledgeSource.findFirst({
-        where: { sourceUrl: params.sourceUrl, sourceType: params.sourceType }
-      })
-    : await prisma.chatbotKnowledgeSource.findFirst({
-        where: { title: cleanTitle, sourceType: params.sourceType }
-      });
+  // Cek duplikasi berdasarkan title + sourceType agar halaman dengan anchor/section berbeda tidak saling menimpa
+  const existing = await prisma.chatbotKnowledgeSource.findFirst({
+    where: { title: cleanTitle, sourceType: params.sourceType }
+  });
 
   if (existing) {
     if (
