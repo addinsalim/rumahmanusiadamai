@@ -17,7 +17,15 @@ export async function GET() {
       include: { campaign: true, requester: { select: { id: true, name: true } }, approvalEvent: { include: { reviewer: { select: { name: true } } } } },
       orderBy: { requestedAt: "desc" }
     });
-    return NextResponse.json({ allocations });
+    const safeAllocations = allocations.map((item) => ({
+      ...item,
+      amount: item.amount.toString(),
+      campaign: {
+        ...item.campaign,
+        targetAmount: item.campaign.targetAmount.toString()
+      }
+    }));
+    return NextResponse.json({ allocations: safeAllocations });
   } catch (error) { return errorResponse(error); }
 }
 
@@ -37,6 +45,8 @@ export async function POST(request: Request) {
         requestedBy: user.id
       }
     });
-    return NextResponse.json({ allocation }, { status: 201 });
+    return NextResponse.json({
+      allocation: { ...allocation, amount: allocation.amount.toString() }
+    }, { status: 201 });
   } catch (error) { return errorResponse(error); }
 }

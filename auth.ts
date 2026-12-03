@@ -14,6 +14,7 @@ class InvalidCredentialsError extends CredentialsSignin {
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
+  trustHost: true,
   session: { strategy: "jwt" },
   pages: {
     signIn: "/login",
@@ -166,10 +167,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           await prisma.user.update({
             where: { id: dbUser.id },
             data: {
-              name: user.name || dbUser.name,
-              image: user.image || dbUser.image
+              name: user.name || (profile?.name as string) || dbUser.name,
+              image: user.image || (profile?.picture as string) || dbUser.image
             }
           });
+
+          // Pastikan memiliki role DONOR jika belum punya role sama sekali
+          if (dbUser.userRoles.length === 0 && donorRole) {
+            await prisma.userRole.create({
+              data: { userId: dbUser.id, roleId: donorRole.id }
+            });
+          }
 
           // Hubungkan akun Google jika belum tersambung
           const existingAccount = await prisma.account.findUnique({

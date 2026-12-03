@@ -27,6 +27,32 @@ export async function createAndStoreOtp(email: string): Promise<string> {
   return code;
 }
 
+export function isSmtpConfigured(): boolean {
+  return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS);
+}
+
+export async function verifySmtpConnection(): Promise<{ ok: boolean; error?: string }> {
+  if (!isSmtpConfigured()) {
+    return { ok: false, error: "SMTP_HOST, SMTP_USER, atau SMTP_PASS belum diisi di .env." };
+  }
+  try {
+    const smtpPort = Number(process.env.SMTP_PORT) || 587;
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS
+      }
+    });
+    await transporter.verify();
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
 export async function sendVerificationEmail(email: string, name: string, code: string) {
   const cleanEmail = email.trim().toLowerCase();
 
