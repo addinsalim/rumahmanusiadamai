@@ -120,7 +120,7 @@ function buildDirectLocalAnswer(
   const candidates: { text: string; score: number; order: number }[] = [];
   let order = 0;
 
-  for (const chunk of contextChunks.slice(0, 8)) {
+  for (const chunk of contextChunks.slice(0, 12)) {
     const titleLower = chunk.sourceTitle.toLowerCase();
     const blocks = chunk.content
       .split(/\n{2,}/)
