@@ -97,6 +97,11 @@ model User {
   donationStatusChanges    DonationStatusHistory[] @relation("DonationStatusActor")
   approvedRefunds          Refund[] @relation("RefundApprover")
   createdPolicies          CampaignFundPolicy[] @relation("PolicyCreator")
+  chatbotConversations     ChatbotConversation[] @relation("ChatbotUser")
+  chatbotAssignedConvs     ChatbotConversation[] @relation("ChatbotAssignedAdmin")
+  chatbotSentMessages      ChatbotMessage[] @relation("ChatbotMessageSenderUser")
+  chatbotKnowledgeSources  ChatbotKnowledgeSource[] @relation("ChatbotKnowledgeCreator")
+  chatbotAssignments       ChatbotAdminAssignment[] @relation("ChatbotAdminAssignee")
 
   @@map("users")
 }
@@ -428,4 +433,223 @@ model AuditLog {
   @@index([actorUserId, createdAt])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+// ==========================================
+// AI CHATBOT & RAG SYSTEM MODELS
+// ==========================================
+
+enum ChatbotConversationStatus {
+  AI_ACTIVE
+  WAITING_FOR_ADMIN
+  ASSIGNED_TO_ADMIN
+  RESOLVED
+  CLOSED
+}
+
+enum ChatbotMessageSender {
+  USER
+  AI
+  ADMIN
+  SYSTEM
+}
+
+enum ChatbotFeedbackRating {
+  POSITIVE
+  NEGATIVE
+}
+
+enum ChatbotKnowledgeType {
+  WEBSITE_PAGE
+  ARTICLE
+  FAQ
+  PROGRAM_SERVICE
+  DOCUMENT
+  CUSTOM
+}
+
+enum ChatbotIndexStatus {
+  PENDING
+  INDEXING
+  INDEXED
+  FAILED
+}
+
+enum ChatbotAiProvider {
+  GEMINI
+  OPENAI
+}
+
+enum ChatbotAssignmentStatus {
+  ACTIVE
+  TRANSFERRED
+  RETURNED_TO_AI
+  CLOSED
+}
+
+model ChatbotConversation {
+  id               String                    @id @default(uuid()) @db.Char(36)
+  userId           String?                   @map("user_id") @db.Char(36)
+  visitorSessionId String                    @map("visitor_session_id") @db.VarChar(128)
+  visitorName      String?                   @map("visitor_name") @db.VarChar(150)
+  visitorEmail     String?                   @map("visitor_email") @db.VarChar(191)
+  title            String                    @default("Percakapan Baru") @db.VarChar(200)
+  language         String                    @default("id") @db.VarChar(10)
+  status           ChatbotConversationStatus @default(AI_ACTIVE)
+  assignedAdminId  String?                   @map("assigned_admin_id") @db.Char(36)
+  isDeletedByUser  Boolean                   @default(false) @map("is_deleted_by_user")
+  lastMessageAt    DateTime                  @default(now()) @map("last_message_at") @db.DateTime(3)
+  createdAt        DateTime                  @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt        DateTime                  @updatedAt @map("updated_at") @db.DateTime(3)
+
+  user             User?                     @relation("ChatbotUser", fields: [userId], references: [id], onDelete: SetNull)
+  assignedAdmin    User?                     @relation("ChatbotAssignedAdmin", fields: [assignedAdminId], references: [id], onDelete: SetNull)
+  messages         ChatbotMessage[]
+  feedbacks        ChatbotFeedback[]
+  assignments      ChatbotAdminAssignment[]
+
+  @@index([visitorSessionId, isDeletedByUser, lastMessageAt])
+  @@index([userId, isDeletedByUser, lastMessageAt])
+  @@index([status, lastMessageAt])
+  @@index([assignedAdminId, status])
+  @@map("chatbot_conversations")
+}
+
+model ChatbotMessage {
+  id              String               @id @default(uuid()) @db.Char(36)
+  conversationId  String               @map("conversation_id") @db.Char(36)
+  senderType      ChatbotMessageSender @map("sender_type")
+  senderUserId    String?              @map("sender_user_id") @db.Char(36)
+  content         String               @db.LongText
+  citationsJson   Json?                @map("citations_json")
+  confidenceScore Float?               @map("confidence_score")
+  responseTimeMs  Int?                 @map("response_time_ms")
+  tokenCount      Int?                 @map("token_count")
+  isUnanswered    Boolean              @default(false) @map("is_unanswered")
+  createdAt       DateTime             @default(now()) @map("created_at") @db.DateTime(3)
+
+  conversation    ChatbotConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderUser      User?                @relation("ChatbotMessageSenderUser", fields: [senderUserId], references: [id], onDelete: SetNull)
+  feedback        ChatbotFeedback?
+
+  @@index([conversationId, createdAt])
+  @@index([senderType, isUnanswered, createdAt])
+  @@map("chatbot_messages")
+}
+
+model ChatbotFeedback {
+  id             String                @id @default(uuid()) @db.Char(36)
+  messageId      String                @unique @map("message_id") @db.Char(36)
+  conversationId String                @map("conversation_id") @db.Char(36)
+  rating         ChatbotFeedbackRating
+  comment        String?               @db.Text
+  createdAt      DateTime              @default(now()) @map("created_at") @db.DateTime(3)
+
+  message        ChatbotMessage        @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  conversation   ChatbotConversation   @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, rating])
+  @@index([createdAt])
+  @@map("chatbot_feedback")
+}
+
+model ChatbotKnowledgeSource {
+  id            String                @id @default(uuid()) @db.Char(36)
+  title         String                @db.VarChar(250)
+  sourceType    ChatbotKnowledgeType  @map("source_type")
+  sourceUrl     String?               @map("source_url") @db.VarChar(500)
+  rawContent    String                @map("raw_content") @db.LongText
+  contentHash   String                @map("content_hash") @db.VarChar(64)
+  isActive      Boolean               @default(true) @map("is_active")
+  indexStatus   ChatbotIndexStatus    @default(PENDING) @map("index_status")
+  lastError     String?               @map("last_error") @db.Text
+  chunkCount    Int                   @default(0) @map("chunk_count")
+  lastIndexedAt DateTime?             @map("last_indexed_at") @db.DateTime(3)
+  createdBy     String?               @map("created_by") @db.Char(36)
+  createdAt     DateTime              @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt     DateTime              @updatedAt @map("updated_at") @db.DateTime(3)
+
+  creator       User?                 @relation("ChatbotKnowledgeCreator", fields: [createdBy], references: [id], onDelete: SetNull)
+  chunks        ChatbotKnowledgeChunk[]
+
+  @@index([sourceType, isActive])
+  @@index([indexStatus, updatedAt])
+  @@index([contentHash])
+  @@map("chatbot_knowledge_sources")
+}
+
+model ChatbotKnowledgeChunk {
+  id             String                 @id @default(uuid()) @db.Char(36)
+  sourceId       String                 @map("source_id") @db.Char(36)
+  chunkIndex     Int                    @map("chunk_index")
+  content        String                 @db.Text
+  contentHash    String                 @map("content_hash") @db.VarChar(64)
+  embeddingJson  Json                   @map("embedding_json")
+  embeddingModel String                 @default("local-hybrid-384") @map("embedding_model") @db.VarChar(80)
+  tokenCount     Int                    @default(0) @map("token_count")
+  metadataJson   Json?                  @map("metadata_json")
+  isActive       Boolean                @default(true) @map("is_active")
+  createdAt      DateTime               @default(now()) @map("created_at") @db.DateTime(3)
+
+  source         ChatbotKnowledgeSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, chunkIndex])
+  @@index([isActive, sourceId])
+  @@map("chatbot_knowledge_chunks")
+}
+
+model ChatbotSetting {
+  id                         String            @id @default("default") @db.VarChar(50)
+  botName                    String            @default("Asisten RMD") @map("bot_name") @db.VarChar(100)
+  avatarUrl                  String?           @map("avatar_url") @db.VarChar(500)
+  welcomeMessageId           String            @map("welcome_message_id") @db.Text
+  welcomeMessageEn           String            @map("welcome_message_en") @db.Text
+  defaultLanguage            String            @default("auto") @map("default_language") @db.VarChar(10)
+  widgetColor                String            @default("#118B44") @map("widget_color") @db.VarChar(20)
+  widgetPosition             String            @default("bottom-right") @map("widget_position") @db.VarChar(20)
+  aiProvider                 ChatbotAiProvider @default(GEMINI) @map("ai_provider")
+  aiModel                    String            @default("gemini-2.5-flash") @map("ai_model") @db.VarChar(80)
+  temperature                Float             @default(0.2)
+  maxTokens                  Int               @default(800) @map("max_tokens")
+  rateLimitPerMinute         Int               @default(20) @map("rate_limit_per_minute")
+  dailyMessageLimit          Int               @default(150) @map("daily_message_limit")
+  handoverEnabled            Boolean           @default(true) @map("handover_enabled")
+  autoHandoverOnLowConfidence Boolean          @default(true) @map("auto_handover_on_low_confidence")
+  crawlAllowedPaths          String            @default("/,/program,/campaign,/transparansi") @map("crawl_allowed_paths") @db.Text
+  updatedBy                  String?           @map("updated_by") @db.Char(36)
+  updatedAt                  DateTime          @updatedAt @map("updated_at") @db.DateTime(3)
+
+  @@map("chatbot_settings")
+}
+
+model ChatbotAdminAssignment {
+  id             String                  @id @default(uuid()) @db.Char(36)
+  conversationId String                  @map("conversation_id") @db.Char(36)
+  adminUserId    String                  @map("admin_user_id") @db.Char(36)
+  assignedBy     String?                 @map("assigned_by") @db.Char(36)
+  status         ChatbotAssignmentStatus @default(ACTIVE)
+  note           String?                 @db.Text
+  assignedAt     DateTime                @default(now()) @map("assigned_at") @db.DateTime(3)
+  endedAt        DateTime?               @map("ended_at") @db.DateTime(3)
+
+  conversation   ChatbotConversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  adminUser      User                    @relation("ChatbotAdminAssignee", fields: [adminUserId], references: [id], onDelete: Restrict)
+
+  @@index([conversationId, status])
+  @@index([adminUserId, status])
+  @@map("chatbot_admin_assignments")
+}
+
+model ChatbotAnalyticsEvent {
+  id             String   @id @default(uuid()) @db.Char(36)
+  eventType      String   @map("event_type") @db.VarChar(60)
+  conversationId String?  @map("conversation_id") @db.Char(36)
+  language       String?  @db.VarChar(10)
+  queryText      String?  @map("query_text") @db.VarChar(300)
+  metadataJson   Json?    @map("metadata_json")
+  createdAt      DateTime @default(now()) @map("created_at") @db.DateTime(3)
+
+  @@index([eventType, createdAt])
+  @@index([createdAt])
+  @@map("chatbot_analytics_events")
 }

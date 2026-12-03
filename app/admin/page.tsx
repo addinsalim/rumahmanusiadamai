@@ -30,6 +30,7 @@ export default async function AdminHomePage() {
     pendingAllocationCount,
     publishedCampaignCount,
     userCount,
+    waitingChatbotCount,
     recentLogs
   ] = await Promise.all([
     prisma.user.findUnique({ where: { id: session.user.id } }),
@@ -38,6 +39,7 @@ export default async function AdminHomePage() {
     prisma.allocation.count({ where: { status: "PENDING" } }),
     prisma.campaign.count({ where: { status: "PUBLISHED" } }),
     prisma.user.count(),
+    prisma.chatbotConversation.count({ where: { status: "WAITING_FOR_ADMIN" } }),
     prisma.auditLog.findMany({
       include: { actor: { select: { name: true, email: true } } },
       orderBy: { createdAt: "desc" },
@@ -106,7 +108,25 @@ export default async function AdminHomePage() {
       </section>
 
       {/* Menu Modul Admin */}
-      <section className="grid gap-5 md:grid-cols-3">
+      <section className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <Link
+          href="/admin/chatbot"
+          className="group rounded-3xl border border-emerald-200 bg-emerald-50/30 p-6 shadow-sm transition hover:border-brand-green hover:shadow-md"
+        >
+          <span className="inline-block rounded-xl bg-brand-green px-3 py-1 text-xs font-bold text-white">
+            AI CHATBOT & RAG
+          </span>
+          <h2 className="mt-3 text-xl font-bold text-slate-900 group-hover:text-brand-green">
+            Kelola AI Chatbot & Live Chat
+          </h2>
+          <p className="mt-2 text-sm text-slate-500">
+            Balas handover pengguna, kelola Knowledge Base RAG, lihat analitik & pengaturan AI.
+          </p>
+          <p className="mt-4 text-xs font-bold text-brand-green">
+            Buka AI Chatbot ({waitingChatbotCount} menunggu admin) &rarr;
+          </p>
+        </Link>
+
         {isSuperAdmin && (
           <Link
             href="/admin/users"

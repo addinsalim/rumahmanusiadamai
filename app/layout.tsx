@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
+import { ChatWidget } from "@/components/chatbot/chat-widget";
 
 export const metadata: Metadata = {
   title: "Rumah Manusia Damai — Bersama Menebar Kebaikan",
@@ -15,6 +16,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Navbar />
         <div className="flex-1">{children}</div>
         <Footer />
+        <ChatWidget />
       </body>
     </html>
   );

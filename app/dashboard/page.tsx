@@ -124,6 +124,9 @@ export default async function DashboardPage() {
             <Link href="/admin" className="btn-primary">
               Buka Panel Admin
             </Link>
+            <Link href="/admin/chatbot" className="btn-secondary bg-white">
+              AI Chatbot & Live Chat
+            </Link>
             {roles.includes("SUPER_ADMIN") && (
               <Link href="/admin/users" className="btn-secondary bg-white">
                 Kelola Akun Admin & Donatur
