@@ -24,7 +24,7 @@ export function tokenize(text: string): string[] {
   ]);
   return normalizeTextForSearch(text)
     .split(" ")
-    .filter((w) => w.length >= 2 && !stopWords.has(w));
+    .filter((w) => (w.length >= 2 || /^\d+$/.test(w)) && !stopWords.has(w));
 }
 
 /**
@@ -53,9 +53,11 @@ export function chunkText(
         chunks.push(current);
       }
       if (p.length <= maxChars) {
-        // Bawa ekor overlap dari chunk sebelumnya jika memungkinkan
-        const tail = current.slice(-overlapChars).trim();
-        current = tail && tail.length + p.length + 1 <= maxChars ? `${tail}\n${p}` : p;
+        // Ambil overlap pada batas kata/kalimat agar tidak memotong kata di tengah
+        const rawTail = current.slice(-overlapChars);
+        const firstSpace = rawTail.indexOf(" ");
+        const tail = firstSpace >= 0 ? rawTail.slice(firstSpace + 1).trim() : "";
+        current = tail && tail.length + p.length + 2 <= maxChars ? `${tail}\n\n${p}` : p;
       } else {
         // Pecah paragraf sangat panjang per kalimat
         const sentences = p.split(/(?<=[.!?])\s+/);

@@ -64,7 +64,7 @@ export async function indexKnowledgeSource(sourceId: string): Promise<{ chunkCou
     }
 
     const combinedText = `${source.title}\n\n${source.rawContent}`;
-    const chunks = chunkText(combinedText, 700, 120);
+    const chunks = chunkText(combinedText, 650, 80);
 
     // Hapus chunk lama agar konten lama/dihapus tidak pernah tersisa
     await prisma.chatbotKnowledgeChunk.deleteMany({ where: { sourceId } });
@@ -258,45 +258,87 @@ export async function syncWebsiteKnowledge(
     rawContent: string;
   }[] = [];
 
-  // 1. Profil Resmi, Kantor, Rekening, Kontak & Pengurus Yayasan
+  // Hapus sumber lama gabungan '/' bila ada agar diganti sumber terpisah yang tajam & langsung ke inti
+  await prisma.chatbotKnowledgeSource.deleteMany({
+    where: {
+      sourceUrl: { in: ["/", "/#tentang"] },
+      sourceType: "WEBSITE_PAGE",
+      title: {
+        in: [
+          "Profil Resmi, Kontak, Rekening & Pengurus Yayasan Rumah Manusia Damai",
+          "Profil Yayasan Rumah Manusia Damai"
+        ]
+      }
+    }
+  });
+
+  // 1A. Profil Resmi Yayasan & 4 Pilar Program
   sources.push({
-    title: "Profil Resmi, Kontak, Rekening & Pengurus Yayasan Rumah Manusia Damai",
+    title: "4 Pilar Program & Profil Yayasan Rumah Manusia Damai",
     sourceType: "WEBSITE_PAGE",
-    sourceUrl: "/",
-    rawContent: `Yayasan Rumah Manusia Damai (RMD) adalah Lembaga Sosial dan Kemanusiaan yang memiliki tagline "Menebar Kebaikan, Membangun Kemanusiaan, Mewujudkan Kedamaian."
-Yayasan berikhtiar menghimpun, mengelola, dan menyalurkan dana ZISWAF (Zakat, Infak, Sedekah, dan Wakaf) serta kepedulian masyarakat melalui program pemberdayaan berkelanjutan di bidang Wakaf Al-Qur'an, Pendidikan, Kesehatan, dan Sosial Kemanusiaan.
+    sourceUrl: "/#program",
+    rawContent: `**Yayasan Rumah Manusia Damai (RMD)** adalah Lembaga Sosial dan Kemanusiaan yang mengusung tagline *"Menebar Kebaikan, Membangun Kemanusiaan, Mewujudkan Kedamaian."*
 
-Alamat Kantor Cabang (Branch Office):
-Yayasan Rumah Manusia Damai (RMD)
-Jln. Madrasah 2 No. 28 B, RT 06 RW 10, Duren Sawit, Jakarta Timur 13440.
-Lokasi dapat dilihat di Google Maps pada bagian Kantor & Rekening di halaman utama website.
+**4 Pilar Program Utama Yayasan Rumah Manusia Damai:**
+- **1. Wakaf Al-Qur'an** — Penyediaan, distribusi mushaf ke pelosok, dan pembinaan baca Al-Qur'an.
+- **2. Pendidikan** — Beasiswa anak yatim & dhuafa, sarana sekolah, rumah belajar, dan pelatihan vokasi.
+- **3. Kesehatan** — Bantuan biaya pengobatan, pemeriksaan kesehatan gratis, obat-obatan, dan sanitasi air bersih.
+- **4. Sosial Kemanusiaan** — Tanggap bencana, paket sembako prasejahtera, dan santunan sosial.`
+  });
 
-Rekening Donasi Resmi:
-Bank Syariah Indonesia (BSI)
-Nomor Rekening: 7383733288
-Atas Nama: Yayasan Rumah Manusia Damai
-Menerima dana sosial, zakat, infak, sedekah, dan wakaf (ZISWAF).
+  // 1B. Alamat Kantor, Rekening Resmi & Kontak WhatsApp
+  sources.push({
+    title: "Rekening Resmi BSI, Alamat Kantor & Kontak WhatsApp RMD",
+    sourceType: "WEBSITE_PAGE",
+    sourceUrl: "/#kontak",
+    rawContent: `**Rekening Donasi Resmi:**
+- Bank Syariah Indonesia (**BSI**)
+- Nomor Rekening: **7383733288**
+- Atas Nama: **Yayasan Rumah Manusia Damai**
+- Menerima ZISWAF (Zakat, Infak, Sedekah, Wakaf) dan donasi kemanusiaan.
 
-Layanan Informasi & Konfirmasi WhatsApp:
-1. 0811 897 319
-2. 0811 1512 174
-3. 0813 8983 2223
+**Alamat Kantor Cabang (Branch Office):**
+Jln. Madrasah 2 No. 28 B, RT 06 RW 10, Duren Sawit, Jakarta Timur 13440 (lokasi tersedia di Google Maps pada halaman utama).
 
-Susunan Pengurus Yayasan Rumah Manusia Damai:
-Dewan Pembina:
-- Ketua Pembina: Dr. KH. Rusli Efendi, S.Pd.I.
-- Anggota Pembina: Prof. Dr. Ir. Muhammad Nadratuzzaman Hosen, MS., M.Sc., Ph.D.
-- Anggota Pembina: Prof. Dr. H. Waryono Abdul Ghofur, M.Ag.
+**Kontak Resmi / WhatsApp:**
+- **0811 897 319**
+- **0811 1512 174**
+- **0813 8983 2223**`
+  });
 
-Dewan Pengawas:
-- Ketua Pengawas: Irjen Pol (Purn) Dra. Desy Andriani
-- Anggota Pengawas: Brigjen TNI Heri Abriyadi, SE., M.Han.
-- Anggota Pengawas: Betha A. Djardjis
+  // 1C. Susunan Pengurus Yayasan
+  sources.push({
+    title: "Susunan Pengurus Yayasan Rumah Manusia Damai",
+    sourceType: "WEBSITE_PAGE",
+    sourceUrl: "/#pengurus",
+    rawContent: `**Susunan Pengurus Yayasan Rumah Manusia Damai:**
+- **Ketua Pembina:** Dr. KH. Rusli Efendi, S.Pd.I.
+- **Anggota Pembina:** Prof. Dr. Ir. Muhammad Nadratuzzaman Hosen, MS., M.Sc., Ph.D.
+- **Anggota Pembina:** Prof. Dr. H. Waryono Abdul Ghofur, M.Ag.
+- **Ketua Pengawas:** Irjen Pol (Purn) Dra. Desy Andriani
+- **Anggota Pengawas:** Brigjen TNI Heri Abriyadi, SE., M.Han.
+- **Anggota Pengawas:** Betha A. Djardjis
+- **Ketua Pengurus Harian:** Irsal, SH.
+- **Sekretaris:** Poppy Jane Intania, M.Kes., MM.
+- **Bendahara:** Dinul Hasan`
+  });
 
-Pengurus Harian:
-- Ketua: Irsal, SH.
-- Sekretaris: Poppy Jane Intania, M.Kes., MM.
-- Bendahara: Dinul Hasan`
+  // 1D. Ringkasan Bahasa Inggris (untuk pertanyaan bilingual EN)
+  sources.push({
+    title: "About Yayasan Rumah Manusia Damai (English)",
+    sourceType: "WEBSITE_PAGE",
+    sourceUrl: "/#program",
+    rawContent: `**Rumah Manusia Damai Foundation (RMD)** is a social and humanitarian organization dedicated to empowering communities through 4 main programs:
+- **Wakaf Al-Qur'an** (Quran distribution and literacy empowerment)
+- **Pendidikan / Education** (Scholarships for orphans and learning centers)
+- **Kesehatan / Healthcare** (Free medical care, medicines, and sanitation)
+- **Sosial Kemanusiaan / Humanitarian Aid** (Disaster relief and food packages)
+
+**Official Donation Bank Account:**
+Bank Syariah Indonesia (**BSI**) — Account Number: **7383733288** (a.n. Yayasan Rumah Manusia Damai).
+
+**Office & Contact:**
+Jln. Madrasah 2 No. 28 B, RT 06 RW 10, Duren Sawit, Jakarta Timur 13440. WhatsApp: **0811 897 319** / **0811 1512 174**.`
   });
 
   // 2. Ke-4 Pilar Program & Dokumentasi Lengkap dari PROGRAM_DETAILS
