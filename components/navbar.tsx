@@ -1,6 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import { auth, signOut } from "@/auth";
+import { auth } from "@/auth";
+import { isAdminRoles } from "@/lib/auth-helpers";
+import { LogoutButton } from "@/components/logout-button";
 import { MobileNav } from "@/components/mobile-nav";
 
 export async function Navbar() {
@@ -9,9 +11,7 @@ export async function Navbar() {
   const userImage = session?.user?.image;
   const initial = userName.trim().charAt(0).toUpperCase() || "D";
   const roles = session?.user?.roles ?? [];
-  const isAdmin = roles.some((role) =>
-    ["CONTENT_ADMIN", "CAMPAIGN_ADMIN", "FINANCE_ADMIN", "SUPER_ADMIN"].includes(role)
-  );
+  const isAdmin = isAdminRoles(roles);
 
   return (
     <header className="sticky top-0 z-20 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -65,11 +65,7 @@ export async function Navbar() {
                 <span className="hidden sm:inline max-w-[130px] truncate">{userName}</span>
                 <span className="sm:hidden text-xs">Profil</span>
               </Link>
-              <form action={async () => { "use server"; await signOut({ redirectTo: "/" }); }}>
-                <button className="text-xs sm:text-sm text-slate-600 hover:text-red-600 font-medium">
-                  Keluar
-                </button>
-              </form>
+              <LogoutButton className="hidden md:inline-flex text-sm text-slate-600 hover:text-red-600 font-medium disabled:opacity-50" />
             </>
           ) : (
             <div className="hidden md:flex items-center gap-3">

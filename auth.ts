@@ -4,6 +4,7 @@ import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { createAndStoreOtp, sendVerificationEmail } from "@/lib/mail";
+import { findUserByIdentifier } from "@/lib/auth-helpers";
 
 class EmailNotVerifiedError extends CredentialsSignin {
   code = "EMAIL_NOT_VERIFIED";
@@ -46,38 +47,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           throw new InvalidCredentialsError();
         }
 
-        const isEmail = identifier.includes("@");
-        let user = null;
-
-        if (isEmail) {
-          user = await prisma.user.findUnique({
-            where: { email: identifier.toLowerCase() },
-            include: { userRoles: { include: { role: true } } }
-          });
-        } else {
-          // Cari berdasarkan variasi nomor ponsel
-          const clean = identifier.replace(/[^0-9+]/g, "");
-          const cleanDigits = identifier.replace(/[^0-9]/g, "");
-          const variants = Array.from(
-            new Set([
-              identifier,
-              clean,
-              cleanDigits,
-              cleanDigits.startsWith("0") ? "62" + cleanDigits.slice(1) : cleanDigits,
-              cleanDigits.startsWith("0") ? "+62" + cleanDigits.slice(1) : "+62" + cleanDigits,
-              cleanDigits.startsWith("62") ? "0" + cleanDigits.slice(2) : cleanDigits,
-              cleanDigits.startsWith("62") ? "+" + cleanDigits : cleanDigits,
-              "+" + cleanDigits
-            ])
-          );
-
-          user = await prisma.user.findFirst({
-            where: {
-              phone: { in: variants }
-            },
-            include: { userRoles: { include: { role: true } } }
-          });
-        }
+        const user = await findUserByIdentifier(identifier);
 
         if (!user || !user.isActive || !user.passwordHash) {
           throw new InvalidCredentialsError();
@@ -163,6 +133,10 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           // Arahkan ke halaman verifikasi email
           return `/verify-email?email=${encodeURIComponent(email)}&firstGoogle=true`;
         } else {
+          if (!dbUser.isActive) {
+            return false;
+          }
+
           // Pengguna sudah ada: perbarui profil (nama & foto) dari akun Google
           await prisma.user.update({
             where: { id: dbUser.id },

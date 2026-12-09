@@ -33,20 +33,24 @@ function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
     const formData = new FormData(e.currentTarget);
     try {
       const res = await loginWithCredentials(formData);
+      if (res?.success) {
+        window.location.assign(res.redirectTo || "/dashboard");
+        return;
+      }
       if (res && !res.success) {
         setLoginState(res);
       }
     } catch (err: any) {
       if (err?.digest?.startsWith("NEXT_REDIRECT") || err?.message?.includes("NEXT_REDIRECT")) {
+        window.location.assign("/dashboard");
         return;
       }
       setLoginState({
         success: false,
         error: "Terjadi gangguan koneksi ke server."
       });
-    } finally {
-      setBusy(false);
     }
+    setBusy(false);
   }
 
   return (

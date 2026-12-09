@@ -1,0 +1,12 @@
+# Never deploy local environment files to Vercel (production uses Vercel Project Env Vars)
+.env
+.env.*
+!.env.example
+
+node_modules
+.next
+.git
+scratch
+cloudflared.exe
+*.log
+*.tsbuildinfo
