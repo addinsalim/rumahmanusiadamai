@@ -63,35 +63,13 @@ export function Footer() {
             <ul className="space-y-2 text-xs text-slate-600">
               <li>
                 <a
-                  href="https://wa.me/62811897319"
+                  href="https://wa.me/6287851222239?text=Assalamu%27alaikum%20Admin%20Yayasan%20Rumah%20Manusia%20Damai%2C%20saya%20ingin%20bertanya%20seputar%20donasi%20dan%20program."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-brand-green hover:text-brand-green transition w-full"
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:border-brand-green hover:text-brand-green transition w-full"
                 >
                   <span className="text-brand-green font-bold">📞</span>
-                  <span>0811 897 319</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://wa.me/628111512174"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-brand-green hover:text-brand-green transition w-full"
-                >
-                  <span className="text-brand-green font-bold">📞</span>
-                  <span>0811 1512 174</span>
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://wa.me/6281389832223"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:border-brand-green hover:text-brand-green transition w-full"
-                >
-                  <span className="text-brand-green font-bold">📞</span>
-                  <span>0813 8983 2223</span>
+                  <span>+62878 5122 2239 (WhatsApp Admin)</span>
                 </a>
               </li>
             </ul>

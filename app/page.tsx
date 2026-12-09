@@ -600,31 +600,16 @@ export default async function HomePage() {
                 </p>
                 <div className="mt-4 space-y-2">
                   <a
-                    href="https://wa.me/62811897319"
+                    href="https://wa.me/6287851222239?text=Assalamu%27alaikum%20Admin%20Yayasan%20Rumah%20Manusia%20Damai%2C%20saya%20ingin%20berkomunikasi%20terkait%20donasi%20%2F%20informasi%20program."
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 hover:border-brand-green hover:bg-brand-mint transition"
+                    className="flex items-center justify-between rounded-xl border border-brand-green/30 bg-brand-mint/40 px-4 py-3 text-sm font-bold text-slate-900 hover:border-brand-green hover:bg-brand-mint transition"
                   >
-                    <span>0811 897 319</span>
-                    <span className="text-xs font-bold text-brand-green">WhatsApp →</span>
-                  </a>
-                  <a
-                    href="https://wa.me/628111512174"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 hover:border-brand-green hover:bg-brand-mint transition"
-                  >
-                    <span>0811 1512 174</span>
-                    <span className="text-xs font-bold text-brand-green">WhatsApp →</span>
-                  </a>
-                  <a
-                    href="https://wa.me/6281389832223"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm font-semibold text-slate-800 hover:border-brand-green hover:bg-brand-mint transition"
-                  >
-                    <span>0813 8983 2223</span>
-                    <span className="text-xs font-bold text-brand-green">WhatsApp →</span>
+                    <div>
+                      <div className="text-xs font-semibold text-brand-green">WhatsApp Resmi Admin Yayasan</div>
+                      <div className="mt-0.5 text-base tracking-tight">+62878 5122 2239</div>
+                    </div>
+                    <span className="text-xs font-bold text-brand-green">Chat WhatsApp →</span>
                   </a>
                 </div>
               </div>

@@ -296,10 +296,8 @@ export async function syncWebsiteKnowledge(
 **Alamat Kantor Cabang (Branch Office):**
 Jln. Madrasah 2 No. 28 B, RT 06 RW 10, Duren Sawit, Jakarta Timur 13440 (lokasi tersedia di Google Maps pada halaman utama).
 
-**Kontak Resmi / WhatsApp:**
-- **0811 897 319**
-- **0811 1512 174**
-- **0813 8983 2223**`
+**Kontak Resmi / WhatsApp Admin Yayasan:**
+- **+62878 5122 2239** (https://wa.me/6287851222239)`
   });
 
   // 1C. Susunan Pengurus Yayasan
@@ -334,7 +332,7 @@ Jln. Madrasah 2 No. 28 B, RT 06 RW 10, Duren Sawit, Jakarta Timur 13440 (lokasi 
 Bank Syariah Indonesia (**BSI**) — Account Number: **7383733288** (a.n. Yayasan Rumah Manusia Damai).
 
 **Office & Contact:**
-Jln. Madrasah 2 No. 28 B, RT 06 RW 10, Duren Sawit, Jakarta Timur 13440. WhatsApp: **0811 897 319** / **0811 1512 174**.`
+Jln. Madrasah 2 No. 28 B, RT 06 RW 10, Duren Sawit, Jakarta Timur 13440. Official Admin WhatsApp: **+62878 5122 2239**.`
   });
 
   // 2. Ke-4 Pilar Program & Dokumentasi Lengkap dari PROGRAM_DETAILS
@@ -443,10 +441,10 @@ Buka halaman /register (klik tombol Daftar), isi Nama Lengkap, Email Aktif, Nomo
 Buka halaman /login (klik tombol Masuk). Anda bisa masuk menggunakan Email ATAU Nomor Telepon beserta Password, atau memilih tombol "Lanjutkan dengan Akun Google" (Gmail). Untuk pengguna Gmail yang baru pertama kali masuk, sistem akan memverifikasi email satu kali saja dan menyinkronkan nama serta foto profil Gmail Anda.
 
 3. Bagaimana cara berdonasi?
-Masuk ke akun donatur, pilih salah satu campaign aktif di beranda atau halaman /program, klik "Donasi Sekarang", tentukan nominal donasi (bisa anonim/Hamba Allah atau tampilkan nama), lalu transfer ke Rekening BSI 7383733288 a.n. Yayasan Rumah Manusia Damai dan konfirmasi lewat WhatsApp Admin 0811 897 319 atau pantau statusnya di halaman /dashboard.
+Masuk ke akun donatur, pilih salah satu campaign aktif di beranda atau halaman /program, klik "Donasi Sekarang", tentukan nominal donasi (bisa anonim/Hamba Allah atau tampilkan nama), lalu transfer ke Rekening BSI 7383733288 a.n. Yayasan Rumah Manusia Damai dan konfirmasi lewat WhatsApp Admin +62878 5122 2239 atau pantau statusnya di halaman /dashboard.
 
 4. Bagaimana jika ingin berbicara dengan Admin atau Pengurus secara langsung?
-Anda dapat langsung meminta bantuan admin melalui chatbot ini (klik tombol "Hubungi Admin") atau menghubungi layanan informasi WhatsApp di 0811 897 319, 0811 1512 174, atau 0813 8983 2223.`
+Anda dapat langsung meminta bantuan admin melalui chatbot ini (klik tombol "Hubungi Admin") atau menghubungi WhatsApp resmi Admin Yayasan di +62878 5122 2239.`
   });
 
   let totalChunks = 0;

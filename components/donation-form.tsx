@@ -123,12 +123,12 @@ export function DonationForm({ campaignId }: { campaignId: string }) {
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <a
-            href={`https://wa.me/62811897319?text=${waText}`}
+            href={`https://wa.me/6287851222239?text=${waText}`}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-primary flex-1 text-center"
           >
-            Konfirmasi via WhatsApp Admin
+            Konfirmasi via WhatsApp Admin (+62878 5122 2239)
           </a>
           <Link href="/dashboard" className="btn-secondary flex-1 text-center">
             Pantau di Ruang Donatur
