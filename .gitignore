@@ -8,3 +8,6 @@ coverage
 cloudflared.exe
 scratch/
 *.tsbuildinfo
+
+.vercel
+.env*
