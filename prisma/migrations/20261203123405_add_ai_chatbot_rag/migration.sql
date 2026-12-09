@@ -115,7 +115,7 @@ CREATE TABLE `chatbot_settings` (
     `daily_message_limit` INTEGER NOT NULL DEFAULT 150,
     `handover_enabled` BOOLEAN NOT NULL DEFAULT true,
     `auto_handover_on_low_confidence` BOOLEAN NOT NULL DEFAULT true,
-    `crawl_allowed_paths` TEXT NOT NULL DEFAULT '/,/program,/campaign,/transparansi',
+    `crawl_allowed_paths` VARCHAR(500) NOT NULL DEFAULT '/,/program,/campaign,/transparansi',
     `updated_by` CHAR(36) NULL,
     `updated_at` DATETIME(3) NOT NULL,
 

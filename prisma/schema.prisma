@@ -615,7 +615,7 @@ model ChatbotSetting {
   dailyMessageLimit          Int               @default(150) @map("daily_message_limit")
   handoverEnabled            Boolean           @default(true) @map("handover_enabled")
   autoHandoverOnLowConfidence Boolean          @default(true) @map("auto_handover_on_low_confidence")
-  crawlAllowedPaths          String            @default("/,/program,/campaign,/transparansi") @map("crawl_allowed_paths") @db.Text
+  crawlAllowedPaths          String            @default("/,/program,/campaign,/transparansi") @map("crawl_allowed_paths") @db.VarChar(500)
   updatedBy                  String?           @map("updated_by") @db.Char(36)
   updatedAt                  DateTime          @updatedAt @map("updated_at") @db.DateTime(3)
 
