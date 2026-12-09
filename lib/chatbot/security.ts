@@ -165,6 +165,12 @@ export function validateCrawlUrl(
   }
 
   const allowedHosts = new Set<string>(["localhost", "127.0.0.1"]);
+  if (process.env.VERCEL_URL) {
+    allowedHosts.add(process.env.VERCEL_URL.toLowerCase());
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    allowedHosts.add(process.env.VERCEL_PROJECT_PRODUCTION_URL.toLowerCase());
+  }
   if (process.env.AUTH_URL) {
     try {
       allowedHosts.add(new URL(process.env.AUTH_URL).hostname.toLowerCase());

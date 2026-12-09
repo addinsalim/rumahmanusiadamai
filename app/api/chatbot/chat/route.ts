@@ -20,6 +20,7 @@ import { retrieveRelevantContext } from "@/lib/chatbot/retrieval";
 import { recordAnalyticsEvent } from "@/lib/chatbot/analytics";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 const chatSchema = z.object({
   conversationId: z.string().uuid().optional().nullable(),

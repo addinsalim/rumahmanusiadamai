@@ -5,6 +5,8 @@ import { requireAnyRole } from "@/lib/rbac";
 import { errorResponse } from "@/lib/http";
 import { indexKnowledgeSource, syncWebsiteKnowledge } from "@/lib/chatbot/crawler";
 
+export const maxDuration = 30;
+
 const ALLOWED = ["CONTENT_ADMIN", "CAMPAIGN_ADMIN", "FINANCE_ADMIN", "SUPER_ADMIN"] as const;
 
 const schema = z.object({
