@@ -9,6 +9,7 @@ function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
   const searchParams = useSearchParams();
 
   const isVerifiedSuccess = searchParams.get("verified") === "true";
+  const isResetSuccess = searchParams.get("reset") === "true";
   const initialEmail = searchParams.get("email") || "";
   const authError = searchParams.get("error");
 
@@ -67,13 +68,21 @@ function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
         Masuk untuk berdonasi, memantau riwayat kebaikan, dan penyaluran program Anda.
       </p>
 
-      {/* Banner Notifikasi Setelah Verifikasi Berhasil */}
+      {/* Banner Notifikasi Setelah Verifikasi / Reset Password Berhasil */}
       {isVerifiedSuccess && (
         <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800 flex items-center gap-2">
           <svg className="h-5 w-5 text-brand-green shrink-0" fill="currentColor" viewBox="0 0 20 20">
             <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
           </svg>
           Alamat email Anda telah aktif dan terverifikasi. Silakan masuk sekarang (gunakan password atau tombol Akun Google).
+        </div>
+      )}
+      {isResetSuccess && (
+        <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800 flex items-center gap-2">
+          <svg className="h-5 w-5 text-brand-green shrink-0" fill="currentColor" viewBox="0 0 20 20">
+            <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+          </svg>
+          Password akun Anda telah berhasil diperbarui. Silakan masuk menggunakan password baru.
         </div>
       )}
 
@@ -156,6 +165,14 @@ function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
             required
             autoComplete="current-password"
           />
+          <div className="mt-1.5 flex justify-end">
+            <Link
+              href="/lupa-password"
+              className="text-xs font-semibold text-brand-green hover:underline"
+            >
+              Lupa Password?
+            </Link>
+          </div>
         </div>
 
         <button
