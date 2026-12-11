@@ -22,22 +22,33 @@ export default async function AdminHomePage() {
     ["CAMPAIGN_ADMIN", "FINANCE_ADMIN", "SUPER_ADMIN"].includes(r)
   );
   const canManageFinance = roles.some((r) => ["FINANCE_ADMIN", "SUPER_ADMIN"].includes(r));
+  const canManageContent = roles.some((r) =>
+    ["CONTENT_ADMIN", "CAMPAIGN_ADMIN", "SUPER_ADMIN"].includes(r)
+  );
 
   const [
     adminRecord,
     paidAgg,
+    disbursedAgg,
     pendingDonationCount,
     pendingAllocationCount,
     publishedCampaignCount,
+    programDocCount,
     userCount,
     waitingChatbotCount,
     recentLogs
   ] = await Promise.all([
     prisma.user.findUnique({ where: { id: session.user.id } }),
     prisma.donation.aggregate({ where: { status: "PAID" }, _sum: { amount: true }, _count: true }),
+    prisma.disbursement.aggregate({
+      where: { status: "COMPLETED" },
+      _sum: { amount: true },
+      _count: true
+    }),
     prisma.donation.count({ where: { status: "PENDING_PAYMENT" } }),
     prisma.allocation.count({ where: { status: "PENDING" } }),
     prisma.campaign.count({ where: { status: "PUBLISHED" } }),
+    prisma.programDocumentation.count(),
     prisma.user.count(),
     prisma.chatbotConversation.count({ where: { status: "WAITING_FOR_ADMIN" } }),
     prisma.auditLog.findMany({
@@ -46,6 +57,10 @@ export default async function AdminHomePage() {
       take: 8
     })
   ]);
+
+  const totalPaid = paidAgg._sum.amount ?? 0n;
+  const totalDisbursed = disbursedAgg._sum.amount ?? 0n;
+  const balanceRemaining = totalPaid > totalDisbursed ? totalPaid - totalDisbursed : 0n;
 
   return (
     <main className="container-page py-10 space-y-8">
@@ -56,7 +71,9 @@ export default async function AdminHomePage() {
           </p>
           <h1 className="mt-1 text-3xl font-extrabold text-slate-900">Panel Kontrol Admin</h1>
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-            <span>Masuk sebagai <strong>{adminRecord?.name || session.user.name}</strong></span>
+            <span>
+              Masuk sebagai <strong>{adminRecord?.name || session.user.name}</strong>
+            </span>
             <span>•</span>
             {roles.map((r) => (
               <span
@@ -68,59 +85,132 @@ export default async function AdminHomePage() {
             ))}
           </div>
         </div>
-        <Link href="/dashboard" className="btn-secondary">
-          &larr; Kembali ke Ruang Donatur
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/transparansi" className="btn-secondary">
+            Lihat Pusat Transparansi
+          </Link>
+          <Link href="/dashboard" className="btn-secondary">
+            &larr; Ruang Donatur
+          </Link>
+        </div>
       </div>
 
-      {/* Ringkasan Statistik */}
+      {/* Ringkasan Keuangan & Capaian Asli (Database) */}
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="rounded-2xl bg-brand-green p-6 text-white shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-wider text-white/80">
             Total Donasi Terverifikasi
           </p>
-          <p className="mt-2 text-2xl font-extrabold">{rupiah(paidAgg._sum.amount ?? 0n)}</p>
+          <p className="mt-2 text-2xl font-extrabold">{rupiah(totalPaid)}</p>
           <p className="mt-1 text-xs text-white/75">
             {paidAgg._count} lunas · {pendingDonationCount} menunggu konfirmasi
           </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-6">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Campaign Aktif
+            Total Donasi Tersalurkan
           </p>
-          <p className="mt-2 text-2xl font-extrabold text-slate-900">{publishedCampaignCount}</p>
-          <p className="mt-1 text-xs text-slate-400">Program donasi dipublikasikan</p>
+          <p className="mt-2 text-2xl font-extrabold text-emerald-700">{rupiah(totalDisbursed)}</p>
+          <p className="mt-1 text-xs text-slate-400">
+            {disbursedAgg._count} realisasi penyaluran selesai
+          </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-6">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Pengajuan Penyaluran
+            Saldo Program Tersedia
           </p>
-          <p className="mt-2 text-2xl font-extrabold text-amber-600">{pendingAllocationCount}</p>
-          <p className="mt-1 text-xs text-slate-400">Menunggu keputusan keuangan</p>
+          <p className="mt-2 text-2xl font-extrabold text-slate-900">{rupiah(balanceRemaining)}</p>
+          <p className="mt-1 text-xs text-slate-400">
+            {pendingAllocationCount} pengajuan penyaluran pending
+          </p>
         </div>
         <div className="rounded-2xl border border-slate-200 bg-white p-6">
           <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Total Akun Terdaftar
+            Campaign, Capaian &amp; Akun
           </p>
-          <p className="mt-2 text-2xl font-extrabold text-slate-900">{userCount}</p>
-          <p className="mt-1 text-xs text-slate-400">Donatur & pengurus admin</p>
+          <p className="mt-2 text-2xl font-extrabold text-slate-900">
+            {publishedCampaignCount} / {programDocCount}
+          </p>
+          <p className="mt-1 text-xs text-slate-400">
+            Campaign aktif · capaian kegiatan · {userCount} akun
+          </p>
         </div>
       </section>
 
       {/* Menu Modul Admin */}
-      <section className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+      <section className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {canManageCampaign && (
+          <Link
+            href="/admin/campaigns"
+            className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-brand-green hover:shadow-md"
+          >
+            <span className="inline-block rounded-xl bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
+              CAMPAIGN &amp; DONASI
+            </span>
+            <h2 className="mt-3 text-xl font-bold text-slate-900 group-hover:text-brand-green">
+              Atur Campaign &amp; Nominal Donasi
+            </h2>
+            <p className="mt-2 text-sm text-slate-500">
+              Buat/edit target &amp; detail campaign, catat donasi masuk manual (WA/offline), ubah nominal donasi, dan verifikasi transfer.
+            </p>
+            <p className="mt-4 text-xs font-bold text-brand-green">
+              Kelola Campaign &amp; Donasi ({pendingDonationCount} pending) &rarr;
+            </p>
+          </Link>
+        )}
+
+        {(canManageFinance || canManageCampaign) && (
+          <Link
+            href="/admin/allocations"
+            className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-brand-green hover:shadow-md"
+          >
+            <span className="inline-block rounded-xl bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">
+              REKAP PENYALURAN
+            </span>
+            <h2 className="mt-3 text-xl font-bold text-slate-900 group-hover:text-brand-green">
+              Pengajuan &amp; Rekap Dana Tersalurkan
+            </h2>
+            <p className="mt-2 text-sm text-slate-500">
+              Lihat rekap donasi masuk vs tersalurkan per campaign, setujui alokasi, dan catat realisasi dana yang tersalurkan.
+            </p>
+            <p className="mt-4 text-xs font-bold text-brand-green">
+              Buka Rekap Penyaluran ({pendingAllocationCount} pending) &rarr;
+            </p>
+          </Link>
+        )}
+
+        {canManageContent && (
+          <Link
+            href="/admin/programs"
+            className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-brand-green hover:shadow-md"
+          >
+            <span className="inline-block rounded-xl bg-purple-50 px-3 py-1 text-xs font-bold text-purple-700">
+              PILAR &amp; CAPAIAN
+            </span>
+            <h2 className="mt-3 text-xl font-bold text-slate-900 group-hover:text-brand-green">
+              Capaian &amp; Dokumentasi Program
+            </h2>
+            <p className="mt-2 text-sm text-slate-500">
+              Atur pilar program serta tambah, ubah, atau hapus dokumentasi &amp; capaian kegiatan nyata di tiap program.
+            </p>
+            <p className="mt-4 text-xs font-bold text-brand-green">
+              Kelola Capaian Program ({programDocCount} catatan) &rarr;
+            </p>
+          </Link>
+        )}
+
         <Link
           href="/admin/chatbot"
           className="group rounded-3xl border border-emerald-200 bg-emerald-50/30 p-6 shadow-sm transition hover:border-brand-green hover:shadow-md"
         >
           <span className="inline-block rounded-xl bg-brand-green px-3 py-1 text-xs font-bold text-white">
-            AI CHATBOT & RAG
+            AI CHATBOT &amp; RAG
           </span>
           <h2 className="mt-3 text-xl font-bold text-slate-900 group-hover:text-brand-green">
-            Kelola AI Chatbot & Live Chat
+            Kelola AI Chatbot &amp; Live Chat
           </h2>
           <p className="mt-2 text-sm text-slate-500">
-            Balas handover pengguna, kelola Knowledge Base RAG, lihat analitik & pengaturan AI.
+            Balas handover pengguna, kelola Knowledge Base RAG, lihat analitik &amp; pengaturan AI.
           </p>
           <p className="mt-4 text-xs font-bold text-brand-green">
             Buka AI Chatbot ({waitingChatbotCount} menunggu admin) &rarr;
@@ -136,52 +226,12 @@ export default async function AdminHomePage() {
               SUPER_ADMIN
             </span>
             <h2 className="mt-3 text-xl font-bold text-slate-900 group-hover:text-brand-green">
-              Kelola Akun Admin & Donatur
+              Kelola Akun Admin &amp; Donatur
             </h2>
             <p className="mt-2 text-sm text-slate-500">
               Tambah akun pengurus admin baru, atur hak akses role, reset password, atau verifikasi akun donatur.
             </p>
             <p className="mt-4 text-xs font-bold text-brand-green">Buka Manajemen Akun &rarr;</p>
-          </Link>
-        )}
-
-        {canManageCampaign && (
-          <Link
-            href="/admin/campaigns"
-            className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-brand-green hover:shadow-md"
-          >
-            <span className="inline-block rounded-xl bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
-              PROGRAM & DONASI
-            </span>
-            <h2 className="mt-3 text-xl font-bold text-slate-900 group-hover:text-brand-green">
-              Kelola Campaign & Konfirmasi Donasi
-            </h2>
-            <p className="mt-2 text-sm text-slate-500">
-              Buat program donasi baru di tiap pilar dan konfirmasi pembayaran donasi transfer masuk.
-            </p>
-            <p className="mt-4 text-xs font-bold text-brand-green">
-              Buka Campaign & Donasi ({pendingDonationCount} pending) &rarr;
-            </p>
-          </Link>
-        )}
-
-        {(canManageFinance || canManageCampaign) && (
-          <Link
-            href="/admin/allocations"
-            className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-brand-green hover:shadow-md"
-          >
-            <span className="inline-block rounded-xl bg-amber-50 px-3 py-1 text-xs font-bold text-amber-700">
-              KEUANGAN
-            </span>
-            <h2 className="mt-3 text-xl font-bold text-slate-900 group-hover:text-brand-green">
-              Pengajuan & Penyaluran Dana
-            </h2>
-            <p className="mt-2 text-sm text-slate-500">
-              Ajukan pencairan dana program serta tinjau dan setujui pengajuan penyaluran dana.
-            </p>
-            <p className="mt-4 text-xs font-bold text-brand-green">
-              Buka Penyaluran ({pendingAllocationCount} pending) &rarr;
-            </p>
           </Link>
         )}
       </section>
@@ -202,9 +252,11 @@ export default async function AdminHomePage() {
 
         {/* Log Audit Aktivitas Terbaru */}
         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <h2 className="text-xl font-extrabold text-slate-900">Riwayat Aktivitas Admin (Audit Log)</h2>
+          <h2 className="text-xl font-extrabold text-slate-900">
+            Riwayat Aktivitas Admin (Audit Log)
+          </h2>
           <p className="mt-1 mb-5 text-sm text-slate-500">
-            Catatan perubahan penting pada akun, donasi, campaign, dan persetujuan dana.
+            Catatan perubahan penting pada akun, donasi, penyaluran, campaign, dan capaian program.
           </p>
           <div className="space-y-3">
             {recentLogs.map((log) => (

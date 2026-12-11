@@ -32,15 +32,24 @@ export default async function ProgramDetailPage({
   const program = PROGRAM_DETAILS[slug];
   if (!program) notFound();
 
-  // Ambil campaign aktif di database yang terkait dengan pilar ini
-  const campaigns = await prisma.campaign.findMany({
-    where: {
-      status: "PUBLISHED",
-      pillar: { slug }
-    },
-    include: { pillar: true },
-    orderBy: { publishedAt: "desc" }
-  });
+  // Ambil campaign aktif & dokumentasi nyata dari database untuk pilar ini
+  const [campaigns, dbDocs] = await Promise.all([
+    prisma.campaign.findMany({
+      where: {
+        status: "PUBLISHED",
+        pillar: { slug }
+      },
+      include: { pillar: true },
+      orderBy: { publishedAt: "desc" }
+    }),
+    prisma.programDocumentation.findMany({
+      where: {
+        isPublished: true,
+        pillar: { slug }
+      },
+      orderBy: { createdAt: "desc" }
+    })
+  ]);
   const collectedMap = await getCollectedAmountMap(campaigns.map((c) => c.id));
 
   // Ambil 3 pilar lainnya untuk navigasi lintas program
@@ -195,44 +204,78 @@ export default async function ProgramDetailPage({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-brand-green">Bukti Lapangan</span>
-            <h2 className="mt-2 text-3xl font-extrabold text-slate-900">Dokumentasi Aksi & Penyaluran</h2>
+            <h2 className="mt-2 text-3xl font-extrabold text-slate-900">Dokumentasi Aksi & Capaian</h2>
           </div>
           <p className="max-w-md text-sm text-slate-500">
-            Amanah masyarakat yang telah dan terus direalisasikan oleh tim relawan Rumah Manusia Damai di berbagai titik.
+            Seluruh catatan kegiatan dan capaian nyata yang direalisasikan oleh tim Yayasan Rumah Manusia Damai.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {program.documentations.map((doc) => (
-            <article
-              key={doc.id}
-              className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 shadow-xs transition hover:shadow-md"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-brand-mint px-3 py-1 text-[11px] font-bold text-brand-green uppercase">
-                    {doc.tag}
-                  </span>
-                  <span className="text-xs text-slate-400 font-medium">{doc.date}</span>
+        {dbDocs.length > 0 ? (
+          <div className="mt-10 grid gap-6 md:grid-cols-3">
+            {dbDocs.map((doc) => (
+              <article
+                key={doc.id}
+                className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 shadow-xs transition hover:shadow-md"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-brand-mint px-3 py-1 text-[11px] font-bold text-brand-green uppercase">
+                      {doc.tag}
+                    </span>
+                    <span className="text-xs text-slate-400 font-medium">{doc.activityDate}</span>
+                  </div>
+                  <h3 className="mt-4 text-lg font-bold text-slate-900 leading-snug">
+                    {doc.title}
+                  </h3>
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 font-semibold">
+                    <span>📍</span>
+                    <span>{doc.location}</span>
+                  </p>
+                  <p className="mt-4 text-xs leading-6 text-slate-600">
+                    {doc.summary}
+                  </p>
+                  {doc.imageUrl && (
+                    <a
+                      href={doc.imageUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-3 inline-block text-xs font-semibold text-brand-green hover:underline"
+                    >
+                      Lihat Dokumentasi &rarr;
+                    </a>
+                  )}
                 </div>
-                <h3 className="mt-4 text-lg font-bold text-slate-900 leading-snug">
-                  {doc.title}
-                </h3>
-                <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500 font-semibold">
-                  <span>📍</span>
-                  <span>{doc.location}</span>
-                </p>
-                <p className="mt-4 text-xs leading-6 text-slate-600">
-                  {doc.summary}
-                </p>
-              </div>
-              <div className="mt-6 rounded-2xl bg-slate-50 p-3.5 border border-slate-100 flex items-center justify-between">
-                <span className="text-xs text-slate-500">Capaian:</span>
-                <span className="text-xs font-bold text-brand-green">{doc.metric}</span>
-              </div>
-            </article>
-          ))}
-        </div>
+                <div className="mt-6 rounded-2xl bg-slate-50 p-3.5 border border-slate-100 flex items-center justify-between">
+                  <span className="text-xs text-slate-500">Capaian:</span>
+                  <span className="text-xs font-bold text-brand-green">{doc.metric}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-10 rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center">
+            <p className="text-base font-bold text-slate-800">
+              Belum Ada Capaian & Dokumentasi Kegiatan
+            </p>
+            <p className="mx-auto mt-2 max-w-xl text-sm leading-relaxed text-slate-500">
+              Saat ini program <strong>{program.name}</strong> belum memiliki kegiatan lapangan yang terlaksana. Setiap penyaluran dan capaian nyata akan langsung ditampilkan secara transparan di halaman ini setelah kegiatan dilaksanakan.
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <Link href="/transparansi" className="btn-secondary text-xs">
+                Pantau Pusat Transparansi
+              </Link>
+              <a
+                href={`https://wa.me/6287851222239?text=${encodeURIComponent(`Assalamu'alaikum Admin Yayasan Rumah Manusia Damai, saya ingin mendukung program ${program.name}.`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-primary text-xs"
+              >
+                Hubungi Admin Yayasan
+              </a>
+            </div>
+          </div>
+        )}
       </section>
 
       {/* Campaign Pilihan Terkait (Database) */}

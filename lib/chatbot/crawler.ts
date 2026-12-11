@@ -335,14 +335,27 @@ Bank Syariah Indonesia (**BSI**) — Account Number: **7383733288** (a.n. Yayasa
 Jln. Madrasah 2 No. 28 B, RT 06 RW 10, Duren Sawit, Jakarta Timur 13440. Official Admin WhatsApp: **+62878 5122 2239**.`
   });
 
-  // 2. Ke-4 Pilar Program & Dokumentasi Lengkap dari PROGRAM_DETAILS
+  // 2. Ke-4 Pilar Program & Dokumentasi Nyata dari Database (program_documentations)
+  const dbProgramDocs = await prisma.programDocumentation.findMany({
+    where: { isPublished: true },
+    include: { pillar: true },
+    orderBy: { createdAt: "desc" }
+  });
+
   for (const detail of Object.values(PROGRAM_DETAILS)) {
     const activitiesText = detail.activities
       .map((a) => `${a.code}. ${a.title}: ${a.desc}`)
       .join("\n");
-    const docsText = detail.documentations
-      .map((d) => `- ${d.title} (${d.date}, ${d.location}) [${d.metric}]: ${d.summary}`)
-      .join("\n");
+    const pillarDocs = dbProgramDocs.filter((d) => d.pillar.slug === detail.slug);
+    const docsText =
+      pillarDocs.length > 0
+        ? pillarDocs
+            .map(
+              (d) =>
+                `- ${d.title} (${d.activityDate}, ${d.location}) [${d.metric}]: ${d.summary}`
+            )
+            .join("\n")
+        : "- Belum ada kegiatan atau capaian penyaluran lapangan yang tercatat untuk program ini saat ini.";
 
     sources.push({
       title: `Pilar Program ${detail.name} — Rumah Manusia Damai`,
@@ -359,7 +372,7 @@ ${detail.targetBeneficiaries.map((b) => `- ${b}`).join("\n")}
 Kegiatan Utama Program ${detail.name}:
 ${activitiesText}
 
-Dokumentasi & Capaian Lapangan:
+Dokumentasi & Capaian Lapangan Nyata:
 ${docsText}`
     });
   }

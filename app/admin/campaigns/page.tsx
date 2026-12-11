@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { getCollectedAmountMap } from "@/lib/campaigns";
+import { getCollectedAmountMap, getDisbursedAmountMap } from "@/lib/campaigns";
 import {
   AdminCampaignsClient,
   type CampaignItem,
@@ -33,10 +33,15 @@ export default async function AdminCampaignsPage() {
         user: { select: { name: true, email: true } }
       },
       orderBy: { createdAt: "desc" },
-      take: 30
+      take: 50
     })
   ]);
-  const collectedMap = await getCollectedAmountMap(campaigns.map((c) => c.id));
+
+  const campaignIds = campaigns.map((c) => c.id);
+  const [collectedMap, disbursedMap] = await Promise.all([
+    getCollectedAmountMap(campaignIds),
+    getDisbursedAmountMap(campaignIds)
+  ]);
 
   const pillarOptions: PillarOption[] = pillars.map((p) => ({
     id: p.id,
@@ -46,18 +51,26 @@ export default async function AdminCampaignsPage() {
 
   const campaignItems: CampaignItem[] = campaigns.map((c) => ({
     id: c.id,
+    pillarId: c.pillarId,
     title: c.title,
     slug: c.slug,
+    shortDescription: c.shortDescription,
+    description: c.description,
     pillarName: c.pillar.name,
     status: c.status,
     targetAmount: c.targetAmount.toString(),
-    collectedAmount: (collectedMap.get(c.id) ?? 0n).toString()
+    collectedAmount: (collectedMap.get(c.id) ?? 0n).toString(),
+    disbursedAmount: (disbursedMap.get(c.id) ?? 0n).toString()
   }));
 
   const donationItems: DonationItem[] = donations.map((d) => ({
     id: d.id,
     donationNumber: d.donationNumber,
-    donorName: d.isAnonymous ? `${d.user.name} (Anonim di publik)` : d.donorDisplayName || d.user.name,
+    donorName: d.isAnonymous
+      ? `${d.donorDisplayName || d.user.name} (Anonim di publik)`
+      : d.donorDisplayName || d.user.name,
+    donorDisplayName: d.donorDisplayName || d.user.name,
+    isAnonymous: d.isAnonymous,
     donorEmail: d.user.email,
     campaignTitle: d.campaign.title,
     amount: d.amount.toString(),
@@ -70,15 +83,20 @@ export default async function AdminCampaignsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-widest text-brand-green">
-            Administrasi Program & Keuangan
+            Administrasi Program &amp; Keuangan
           </p>
           <h1 className="mt-1 text-3xl font-extrabold text-slate-900">
-            Campaign & Konfirmasi Donasi
+            Atur Campaign, Target &amp; Nominal Donasi
           </h1>
         </div>
-        <Link href="/admin" className="btn-secondary">
-          &larr; Kembali ke Panel Admin
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/allocations" className="btn-secondary">
+            Rekap Penyaluran &rarr;
+          </Link>
+          <Link href="/admin" className="btn-secondary">
+            &larr; Panel Admin
+          </Link>
+        </div>
       </div>
 
       <AdminCampaignsClient

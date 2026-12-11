@@ -69,35 +69,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         desc: "Pengembangan sistem transparansi penerimaan dan penyaluran wakaf mushaf secara digital, agar pewakaf dapat memantau titik lokasi penyaluran mushaf."
       }
     ],
-    documentations: [
-      {
-        id: "doc-wq-1",
-        title: "Ekspedisi Penyaluran Mushaf Pelosok Jawa Barat & Banten",
-        date: "Oktober 2026",
-        location: "Lebak & Pandeglang, Banten",
-        summary: "Penyaluran 1 juta mushaf Al-Qur'an baru dan buku Iqro untuk 24 musholla dan pondok pesantren salafiyah dan modern.",
-        metric: "1 Juta Mushaf Tersalurkan",
-        tag: "Distribusi Pelosok"
-      },
-      {
-        id: "doc-wq-2",
-        title: "Paket Mushaf Santri Yatim & Rumah Tahfidz Duren Sawit",
-        date: "November 2026",
-        location: "Jakarta Timur",
-        summary: "Pembagian mushaf hafalan berstandar tajwid warna kepada santri tahfidz yatim dan dhuafa.",
-        metric: "250 Santri Penerima",
-        tag: "Tahfidz Mandiri"
-      },
-      {
-        id: "doc-wq-3",
-        title: "Pelatihan Tahsin & Pembinaan Guru Ngaji Kampung",
-        date: "September 2026",
-        location: "Kabupaten Bogor",
-        summary: "Program pembinaan intensif metode tartil dan penyerahan sarana belajar Al-Qur'an bagi 35 guru ngaji tradisional.",
-        metric: "35 Guru Ngaji Dibina",
-        tag: "Edukasi & Pembinaan"
-      }
-    ]
+    documentations: []
   },
 
   pendidikan: {
@@ -148,35 +120,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         desc: "Pengelolaan dana wakaf dan infak produktif untuk menjamin keberlanjutan beasiswa anak binaan hingga tuntas pendidikannya."
       }
     ],
-    documentations: [
-      {
-        id: "doc-edu-1",
-        title: "Penyaluran Beasiswa Asa Cemerlang Semester Gasal",
-        date: "November 2026",
-        location: "DKI Jakarta & Bekasi",
-        summary: "Bantuan pendidikan langsung bagi 120 siswa yatim dan dhuafa jenjang SD hingga SMA/SMK sederajat.",
-        metric: "120 Anak Penerima Beasiswa",
-        tag: "Beasiswa Anak Asuh"
-      },
-      {
-        id: "doc-edu-2",
-        title: "Peresmian Pojok Literasi & Rumah Belajar Damai",
-        date: "Oktober 2026",
-        location: "Duren Sawit, Jakarta Timur",
-        summary: "Penyediaan 800 judul buku bacaan edukatif, perlengkapan belajar, dan bimbingan belajar gratis 3 kali sepekan.",
-        metric: "65 Anak Aktif Belajar",
-        tag: "Rumah Belajar"
-      },
-      {
-        id: "doc-edu-3",
-        title: "Bantuan Perlengkapan Sekolah Siswa Korban Banjir",
-        date: "Agustus 2026",
-        location: "Karawang, Jawa Barat",
-        summary: "Distribusi seragam, buku tulis, dan tas sekolah bagi anak-anak yang sarana belajarnya terdampak musibah.",
-        metric: "200 Paket Belajar Lengkap",
-        tag: "Sarana Sekolah"
-      }
-    ]
+    documentations: []
   },
 
   kesehatan: {
@@ -227,35 +171,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         desc: "Sosialisasi pola hidup bersih sehat (PHBS), pencegahan penyakit menular, dan sanitasi lingkungan pemukiman."
       }
     ],
-    documentations: [
-      {
-        id: "doc-kes-1",
-        title: "Aksi Layanan Medis & Cek Kesehatan Gratis Lansia",
-        date: "November 2026",
-        location: "Duren Sawit, Jakarta Timur",
-        summary: "Pemeriksaan gula darah, asam urat, kolesterol, dan pembagian paket vitamin serta suplemen bagi 180 warga lansia.",
-        metric: "180 Lansia Terlayani",
-        tag: "Layanan Medis Keliling"
-      },
-      {
-        id: "doc-kes-2",
-        title: "Pembangunan Sumur Bor Air Bersih Sumber Kehidupan",
-        date: "September 2026",
-        location: "Gunungkidul, D.I. Yogyakarta",
-        summary: "Pengeboran sumur sedalam 60 meter beserta tandon air 5.000 liter untuk memenuhi kebutuhan 85 kepala keluarga saat kemarau.",
-        metric: "85 KK Terbebas Krisis Air",
-        tag: "Air Bersih & Sanitasi"
-      },
-      {
-        id: "doc-kes-3",
-        title: "Program Nutrisi Cegah Stunting Ibu & Balita",
-        date: "Juli 2026",
-        location: "Cilincing, Jakarta Utara",
-        summary: "Pendistribusian paket susu ibu hamil, biskuit gizi, dan telur bagi 90 balita dari keluarga prasejahtera.",
-        metric: "90 Balita Diberikan PMT",
-        tag: "Ibu & Anak"
-      }
-    ]
+    documentations: []
   },
 
   "sosial-kemanusiaan": {
@@ -311,34 +227,6 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         desc: "Menggalang kebersamaan antar-elemen bangsa melalui dialog kemanusiaan, gotong royong, dan syiar kedamaian sosial."
       }
     ],
-    documentations: [
-      {
-        id: "doc-sos-1",
-        title: "Penyaluran Paket Sembako Berkah Dhuafa & Lansia",
-        date: "November 2026",
-        location: "Jakarta Timur & Bekasi",
-        summary: "Pembagian 350 paket beras premium, minyak goreng, dan sarden bagi lansia dan janda prasejahtera.",
-        metric: "350 Paket Sembako Disalurkan",
-        tag: "Ketahanan Pangan"
-      },
-      {
-        id: "doc-sos-2",
-        title: "Aksi Tanggap Darurat Bantuan Korban Banjir Bandang",
-        date: "September 2026",
-        location: "Sukabumi, Jawa Barat",
-        summary: "Pendirian dapur umum darurat, pembagian 1.200 porsi makanan siap saji, dan penyaluran selimut serta obat luka.",
-        metric: "1.200 Porsi Makanan Siap Saji",
-        tag: "Tanggap Bencana"
-      },
-      {
-        id: "doc-sos-3",
-        title: "Bedah Rumah Layak Huni Nenek Rohayah",
-        date: "Agustus 2026",
-        location: "Kabupaten Cianjur",
-        summary: "Renovasi total rumah panggung yang nyaris roboh menjadi rumah bata permanen yang kokoh, beratap genteng, dan berlantai semen bersih.",
-        metric: "1 Rumah Rampung Dibedah",
-        tag: "Rumah Layak Huni"
-      }
-    ]
+    documentations: []
   }
 };
