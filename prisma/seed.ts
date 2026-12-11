@@ -52,9 +52,9 @@ async function main() {
     const starterCampaigns = [
       {
         pillarSlug: "wakaf-al-quran",
-        title: "Wakaf 1.000 Mushaf Al-Qur'an untuk Pelosok Negeri",
-        slug: "wakaf-1000-mushaf-al-quran",
-        shortDescription: "Penyaluran mushaf Al-Qur'an layak baca bagi masjid, musholla, pesantren, dan rumah belajar Al-Qur'an di daerah terpencil.",
+        title: "Wakaf 1 Juta Al-Qur'an untuk Pelosok Negeri",
+        slug: "wakaf-1-juta-al-quran-pelosok-negeri",
+        shortDescription: "Penyaluran mushaf Al-Qur'an layak baca bagi masjid, musholla, pesantren salafiyah dan modern, serta rumah belajar Al-Qur'an di daerah terpencil.",
         description: "Program Wakaf Al-Qur'an Yayasan Rumah Manusia Damai berikhtiar menghadirkan mushaf Al-Qur'an yang layak dan berkualitas bagi santri yatim, dhuafa, serta masyarakat di wilayah pelosok yang masih kekurangan mushaf. Setiap wakaf disalurkan secara langsung disertai pembinaan membaca Al-Qur'an.",
         targetAmount: 100000000n,
         policyTitle: "Kebijakan Penyaluran Wakaf Al-Qur'an",

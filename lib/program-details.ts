@@ -75,8 +75,8 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         title: "Ekspedisi Penyaluran Mushaf Pelosok Jawa Barat & Banten",
         date: "Oktober 2026",
         location: "Lebak & Pandeglang, Banten",
-        summary: "Penyaluran 1.500 mushaf Al-Qur'an baru dan buku Iqro untuk 24 musholla dan pondok pesantren salafiyah.",
-        metric: "1.500 Mushaf Tersalurkan",
+        summary: "Penyaluran 1 juta mushaf Al-Qur'an baru dan buku Iqro untuk 24 musholla dan pondok pesantren salafiyah dan modern.",
+        metric: "1 Juta Mushaf Tersalurkan",
         tag: "Distribusi Pelosok"
       },
       {

@@ -211,7 +211,7 @@ export function AdminCampaignsClient({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Contoh: Wakaf 1.000 Mushaf Al-Qur'an untuk Pesantren Pelosok"
+              placeholder="Contoh: Wakaf 1 Juta Al-Qur'an untuk Pesantren Pelosok"
               className="input mt-1.5 w-full"
               required
               minLength={5}
