@@ -461,17 +461,25 @@ Anda dapat langsung meminta bantuan admin melalui chatbot ini (klik tombol "Hubu
   });
 
   let totalChunks = 0;
-  for (const s of sources) {
-    const res = await upsertAndIndexSource({
-      title: s.title,
-      sourceType: s.sourceType,
-      sourceUrl: s.sourceUrl,
-      rawContent: s.rawContent,
-      isActive: true,
-      createdBy: actorUserId,
-      forceReindex
-    });
-    totalChunks += res.chunkCount;
+  const BATCH_SIZE = 4;
+  for (let i = 0; i < sources.length; i += BATCH_SIZE) {
+    const batch = sources.slice(i, i + BATCH_SIZE);
+    const results = await Promise.all(
+      batch.map((s) =>
+        upsertAndIndexSource({
+          title: s.title,
+          sourceType: s.sourceType,
+          sourceUrl: s.sourceUrl,
+          rawContent: s.rawContent,
+          isActive: true,
+          createdBy: actorUserId,
+          forceReindex
+        })
+      )
+    );
+    for (const res of results) {
+      totalChunks += res.chunkCount;
+    }
   }
 
   return { totalSources: sources.length, indexedChunks: totalChunks };

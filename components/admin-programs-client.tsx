@@ -214,7 +214,7 @@ export function AdminProgramsClient({
       const res = await fetch("/api/admin/chatbot/knowledge/reindex", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ force: true })
+        body: JSON.stringify({ force: false })
       });
       const data = await res.json();
       if (res.ok) {
