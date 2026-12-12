@@ -199,6 +199,26 @@ export default async function AdminHomePage() {
           </Link>
         )}
 
+        {canManageContent && (
+          <Link
+            href="/admin/organization"
+            className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-brand-green hover:shadow-md"
+          >
+            <span className="inline-block rounded-xl bg-teal-50 px-3 py-1 text-xs font-bold text-teal-700">
+              STRUKTUR YAYASAN
+            </span>
+            <h2 className="mt-3 text-xl font-bold text-slate-900 group-hover:text-brand-green">
+              Struktur Organisasi &amp; Pengurus
+            </h2>
+            <p className="mt-2 text-sm text-slate-500">
+              Ubah nama, jabatan, dan foto profil para pendiri, pembina, pengawas, serta pengurus yayasan.
+            </p>
+            <p className="mt-4 text-xs font-bold text-brand-green">
+              Kelola Struktur Organisasi &rarr;
+            </p>
+          </Link>
+        )}
+
         <Link
           href="/admin/chatbot"
           className="group rounded-3xl border border-emerald-200 bg-emerald-50/30 p-6 shadow-sm transition hover:border-brand-green hover:shadow-md"

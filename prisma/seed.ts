@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { hash } from "bcryptjs";
+import { DEFAULT_ORGANIZATION_MEMBERS } from "../lib/organization";
 
 const prisma = new PrismaClient();
 
@@ -125,6 +126,14 @@ async function main() {
     console.log("Starter campaigns siap.");
   } else {
     console.log("Role dan pilar dibuat. Atur BOOTSTRAP_ADMIN_EMAIL/PASSWORD untuk membuat Super Admin awal.");
+  }
+
+  const orgCount = await prisma.organizationMember.count();
+  if (orgCount === 0) {
+    await prisma.organizationMember.createMany({
+      data: DEFAULT_ORGANIZATION_MEMBERS
+    });
+    console.log("Struktur organisasi awal (9 pengurus) siap.");
   }
 }
 

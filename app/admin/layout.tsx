@@ -17,12 +17,14 @@ export default async function AdminLayout({
   const roles = session.user.roles ?? [];
   if (!isAdminRoles(roles)) redirect("/dashboard");
 
-  const [pendingDonations, pendingAllocations, waitingChatbot, programDocs] = await Promise.all([
-    prisma.donation.count({ where: { status: "PENDING_PAYMENT" } }),
-    prisma.allocation.count({ where: { status: "PENDING" } }),
-    prisma.chatbotConversation.count({ where: { status: "WAITING_FOR_ADMIN" } }),
-    prisma.programDocumentation.count()
-  ]);
+  const [pendingDonations, pendingAllocations, waitingChatbot, programDocs, orgMembers] =
+    await Promise.all([
+      prisma.donation.count({ where: { status: "PENDING_PAYMENT" } }),
+      prisma.allocation.count({ where: { status: "PENDING" } }),
+      prisma.chatbotConversation.count({ where: { status: "WAITING_FOR_ADMIN" } }),
+      prisma.programDocumentation.count(),
+      prisma.organizationMember.count({ where: { isActive: true } })
+    ]);
 
   return (
     <div className="min-h-[calc(100vh-4rem)] bg-slate-50/70 lg:flex">
@@ -33,7 +35,8 @@ export default async function AdminLayout({
           pendingDonations,
           pendingAllocations,
           waitingChatbot,
-          programDocs
+          programDocs,
+          orgMembers
         }}
       />
       <div className="min-w-0 flex-1">{children}</div>

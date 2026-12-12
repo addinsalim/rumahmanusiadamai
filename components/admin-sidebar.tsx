@@ -9,6 +9,7 @@ export type AdminSidebarCounts = {
   pendingAllocations: number;
   waitingChatbot: number;
   programDocs: number;
+  orgMembers: number;
 };
 
 type NavItem = {
@@ -73,6 +74,15 @@ export function AdminSidebar({
       description: "Dokumentasi & pilar kebaikan",
       icon: "📋",
       badge: counts.programDocs,
+      badgeTone: "slate",
+      visible: canManageContent
+    },
+    {
+      href: "/admin/organization",
+      label: "Struktur Organisasi",
+      description: "Pendiri, pengurus & foto profil",
+      icon: "🏛️",
+      badge: counts.orgMembers,
       badgeTone: "slate",
       visible: canManageContent
     },

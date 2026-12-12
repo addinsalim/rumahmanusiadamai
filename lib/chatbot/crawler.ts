@@ -300,21 +300,20 @@ Jln. Madrasah 2 No. 28 B, RT 06 RW 10, Duren Sawit, Jakarta Timur 13440 (lokasi 
 - **+62878 5122 2239** (https://wa.me/6287851222239)`
   });
 
-  // 1C. Susunan Pengurus Yayasan
+  // 1C. Susunan Pengurus & Struktur Organisasi Yayasan dari Database
+  const orgMembers = await prisma.organizationMember.findMany({
+    where: { isActive: true },
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }]
+  });
+  const orgLines =
+    orgMembers.length > 0
+      ? orgMembers.map((m) => `- **${m.roleTitle}:** ${m.fullName}`).join("\n")
+      : "- Belum ada data pengurus yang tercatat.";
   sources.push({
     title: "Susunan Pengurus Yayasan Rumah Manusia Damai",
     sourceType: "WEBSITE_PAGE",
     sourceUrl: "/#pengurus",
-    rawContent: `**Susunan Pengurus Yayasan Rumah Manusia Damai:**
-- **Ketua Pembina:** Dr. KH. Rusli Efendi, S.Pd.I.
-- **Anggota Pembina:** Prof. Dr. Ir. Muhammad Nadratuzzaman Hosen, MS., M.Sc., Ph.D.
-- **Anggota Pembina:** Prof. Dr. H. Waryono Abdul Ghofur, M.Ag.
-- **Ketua Pengawas:** Irjen Pol (Purn) Dra. Desy Andriani
-- **Anggota Pengawas:** Brigjen TNI Heri Abriyadi, SE., M.Han.
-- **Anggota Pengawas:** Betha A. Djardjis
-- **Ketua Pengurus Harian:** Irsal, SH.
-- **Sekretaris:** Poppy Jane Intania, M.Kes., MM.
-- **Bendahara:** Dinul Hasan`
+    rawContent: `**Susunan Pengurus Yayasan Rumah Manusia Damai:**\n${orgLines}`
   });
 
   // 1D. Ringkasan Bahasa Inggris (untuk pertanyaan bilingual EN)

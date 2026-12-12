@@ -3,16 +3,23 @@ import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { rupiah } from "@/lib/format";
 import { getCollectedAmountMap } from "@/lib/campaigns";
+import { ORG_GROUP_META } from "@/lib/organization";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const campaigns = await prisma.campaign.findMany({
-    where: { status: "PUBLISHED" },
-    include: { pillar: true },
-    orderBy: { publishedAt: "desc" },
-    take: 6
-  });
+  const [campaigns, orgMembers] = await Promise.all([
+    prisma.campaign.findMany({
+      where: { status: "PUBLISHED" },
+      include: { pillar: true },
+      orderBy: { publishedAt: "desc" },
+      take: 6
+    }),
+    prisma.organizationMember.findMany({
+      where: { isActive: true },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }]
+    })
+  ]);
   const collectedMap = await getCollectedAmountMap(campaigns.map((c) => c.id));
 
   const programs = [
@@ -281,248 +288,79 @@ export default async function HomePage() {
         </div>
 
         <div className="mt-14 space-y-14">
-          {/* Dewan Pembina */}
-          <div>
-            <div className="flex items-center gap-3">
-              <span className="h-2 w-2 rounded-full bg-brand-green"></span>
-              <h3 className="text-lg font-bold text-slate-800 uppercase tracking-wider">Dewan Pembina</h3>
-            </div>
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {/* Dr. KH. Rusli Effendi */}
-              <div className="group overflow-hidden rounded-3xl border border-brand-green/30 bg-white p-5 shadow-sm transition hover:shadow-md flex flex-col justify-between">
-                <div>
-                  <div className="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-slate-100">
-                    <Image
-                      src="/pengurus/rusli-effendi.jpg"
-                      alt="Dr. KH. Rusli Effendi, S.Pd.I., S.E., M.Si."
-                      fill
-                      className="object-cover object-top transition duration-300 group-hover:scale-105"
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                    />
-                  </div>
-                  <span className="inline-block rounded-full bg-brand-green px-3 py-1 text-[11px] font-bold text-white uppercase tracking-wide">
-                    Ketua Pembina
-                  </span>
-                  <h4 className="mt-3 font-bold text-slate-900 text-base leading-snug">
-                    Dr. KH. Rusli Effendi, S.Pd.I., S.E., M.Si.
-                  </h4>
-                </div>
-                <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                  Ketua Dewan Pembina Yayasan
-                </p>
-              </div>
+          {ORG_GROUP_META.map((group) => {
+            const members = orgMembers.filter((m) => m.groupType === group.key);
+            if (members.length === 0) return null;
 
-              {/* Prof. Dr. Ir. Muhammad Nadratuzzaman Hosen */}
-              <div className="group overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md flex flex-col justify-between">
-                <div>
-                  <div className="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-slate-100">
-                    <Image
-                      src="/pengurus/nadratuzzaman-hosen.jpg"
-                      alt="Prof. Dr. Ir. Muhammad Nadratuzzaman Hosen, M.S., M.Sc., Ph.D."
-                      fill
-                      className="object-cover object-top transition duration-300 group-hover:scale-105"
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                    />
-                  </div>
-                  <span className="inline-block rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700 uppercase tracking-wide">
-                    Anggota Pembina
-                  </span>
-                  <h4 className="mt-3 font-bold text-slate-900 text-base leading-snug">
-                    Prof. Dr. Ir. Muhammad Nadratuzzaman Hosen, M.S., M.Sc., Ph.D.
-                  </h4>
+            return (
+              <div key={group.key}>
+                <div className="flex items-center gap-3">
+                  <span className="h-2 w-2 rounded-full bg-brand-green"></span>
+                  <h3 className="text-lg font-bold text-slate-800 uppercase tracking-wider">
+                    {group.label}
+                  </h3>
                 </div>
-                <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                  Anggota Dewan Pembina
-                </p>
-              </div>
+                <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {members.map((member) => {
+                    const initial = member.fullName.trim().charAt(0).toUpperCase() || "R";
+                    const isLocalStatic = Boolean(member.photoUrl?.startsWith("/"));
 
-              {/* Prof. Dr. H. Waryono Abdul Ghofur */}
-              <div className="group overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md flex flex-col justify-between">
-                <div>
-                  <div className="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-slate-100">
-                    <Image
-                      src="/pengurus/waryono-abdul-ghofur.jpg"
-                      alt="Prof. Dr. H. Waryono Abdul Ghofur, M.Ag."
-                      fill
-                      className="object-cover object-top transition duration-300 group-hover:scale-105"
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                    />
-                  </div>
-                  <span className="inline-block rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700 uppercase tracking-wide">
-                    Anggota Pembina
-                  </span>
-                  <h4 className="mt-3 font-bold text-slate-900 text-base leading-snug">
-                    Prof. Dr. H. Waryono Abdul Ghofur, M.Ag.
-                  </h4>
+                    return (
+                      <div
+                        key={member.id}
+                        className={`group overflow-hidden rounded-3xl border bg-white p-5 shadow-sm transition hover:shadow-md flex flex-col justify-between ${
+                          member.isHighlighted ? "border-brand-green/30" : "border-slate-200"
+                        }`}
+                      >
+                        <div>
+                          <div className="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-slate-100">
+                            {member.photoUrl ? (
+                              isLocalStatic ? (
+                                <Image
+                                  src={member.photoUrl}
+                                  alt={member.fullName}
+                                  fill
+                                  loading="lazy"
+                                  className="object-cover object-top transition duration-300 group-hover:scale-105"
+                                  sizes="(max-width: 768px) 100vw, 33vw"
+                                />
+                              ) : (
+                                <img
+                                  src={member.photoUrl}
+                                  alt={member.fullName}
+                                  loading="lazy"
+                                  className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-105"
+                                />
+                              )
+                            ) : (
+                              <div className="grid h-full w-full place-items-center bg-brand-mint text-5xl font-black text-brand-green">
+                                {initial}
+                              </div>
+                            )}
+                          </div>
+                          <span
+                            className={`inline-block rounded-full px-3 py-1 text-[11px] uppercase tracking-wide ${
+                              member.isHighlighted
+                                ? "bg-brand-green font-bold text-white"
+                                : "bg-slate-100 font-semibold text-slate-700"
+                            }`}
+                          >
+                            {member.roleTitle}
+                          </span>
+                          <h4 className="mt-3 font-bold text-slate-900 text-base leading-snug">
+                            {member.fullName}
+                          </h4>
+                        </div>
+                        <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                          {member.subtitle || group.description}
+                        </p>
+                      </div>
+                    );
+                  })}
                 </div>
-                <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                  Anggota Dewan Pembina
-                </p>
               </div>
-            </div>
-          </div>
-
-          {/* Dewan Pengawas */}
-          <div>
-            <div className="flex items-center gap-3">
-              <span className="h-2 w-2 rounded-full bg-brand-green"></span>
-              <h3 className="text-lg font-bold text-slate-800 uppercase tracking-wider">Dewan Pengawas</h3>
-            </div>
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {/* Irjen Pol (Purn) Dra. Desy Andriani */}
-              <div className="group overflow-hidden rounded-3xl border border-brand-green/30 bg-white p-5 shadow-sm transition hover:shadow-md flex flex-col justify-between">
-                <div>
-                  <div className="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-slate-100">
-                    <Image
-                      src="/pengurus/desy-andriani.jpg"
-                      alt="Irjen Pol (Purn) Dra. Desy Andriani"
-                      fill
-                      className="object-cover object-top transition duration-300 group-hover:scale-105"
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                    />
-                  </div>
-                  <span className="inline-block rounded-full bg-brand-green px-3 py-1 text-[11px] font-bold text-white uppercase tracking-wide">
-                    Ketua Pengawas
-                  </span>
-                  <h4 className="mt-3 font-bold text-slate-900 text-base leading-snug">
-                    Irjen Pol (Purn) Dra. Desy Andriani
-                  </h4>
-                </div>
-                <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                  Ketua Dewan Pengawas Yayasan
-                </p>
-              </div>
-
-              {/* Brigjen TNI Heri Abriyadi */}
-              <div className="group overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md flex flex-col justify-between">
-                <div>
-                  <div className="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-slate-100">
-                    <Image
-                      src="/pengurus/heri-abriyadi.jpg"
-                      alt="Brigjen TNI Heri Abriyadi, S.E., M.Han."
-                      fill
-                      className="object-cover object-top transition duration-300 group-hover:scale-105"
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                    />
-                  </div>
-                  <span className="inline-block rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700 uppercase tracking-wide">
-                    Anggota Pengawas
-                  </span>
-                  <h4 className="mt-3 font-bold text-slate-900 text-base leading-snug">
-                    Brigjen TNI Heri Abriyadi, S.E., M.Han.
-                  </h4>
-                </div>
-                <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                  Anggota Dewan Pengawas
-                </p>
-              </div>
-
-              {/* Betha A. Djardjis */}
-              <div className="group overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md flex flex-col justify-between">
-                <div>
-                  <div className="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-slate-100">
-                    <Image
-                      src="/pengurus/betha-djardjis.jpg"
-                      alt="Betha A. Djardjis"
-                      fill
-                      className="object-cover object-top transition duration-300 group-hover:scale-105"
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                    />
-                  </div>
-                  <span className="inline-block rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700 uppercase tracking-wide">
-                    Anggota Pengawas
-                  </span>
-                  <h4 className="mt-3 font-bold text-slate-900 text-base leading-snug">
-                    Betha A. Djardjis
-                  </h4>
-                </div>
-                <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                  Anggota Dewan Pengawas
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Pengurus Harian */}
-          <div>
-            <div className="flex items-center gap-3">
-              <span className="h-2 w-2 rounded-full bg-brand-green"></span>
-              <h3 className="text-lg font-bold text-slate-800 uppercase tracking-wider">Pengurus Harian</h3>
-            </div>
-            <div className="mt-6 grid gap-6 sm:grid-cols-3">
-              {/* Irsal, S.H. */}
-              <div className="group overflow-hidden rounded-3xl border border-brand-green/30 bg-white p-5 shadow-sm transition hover:shadow-md flex flex-col justify-between">
-                <div>
-                  <div className="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-slate-100">
-                    <Image
-                      src="/pengurus/irsal.jpg"
-                      alt="Irsal, S.H."
-                      fill
-                      className="object-cover object-top transition duration-300 group-hover:scale-105"
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                    />
-                  </div>
-                  <span className="inline-block rounded-full bg-brand-green/10 px-3 py-1 text-[11px] font-bold text-brand-green uppercase tracking-wide">
-                    Ketua
-                  </span>
-                  <h4 className="mt-3 font-bold text-slate-900 text-base leading-snug">
-                    Irsal, S.H.
-                  </h4>
-                </div>
-                <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                  Ketua Yayasan
-                </p>
-              </div>
-
-              {/* Poppy Jane Intania */}
-              <div className="group overflow-hidden rounded-3xl border border-brand-green/30 bg-white p-5 shadow-sm transition hover:shadow-md flex flex-col justify-between">
-                <div>
-                  <div className="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-slate-100">
-                    <Image
-                      src="/pengurus/poppy-jane-intania.jpg"
-                      alt="Poppy Jane Intania, M.Kes., M.M."
-                      fill
-                      className="object-cover object-top transition duration-300 group-hover:scale-105"
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                    />
-                  </div>
-                  <span className="inline-block rounded-full bg-brand-green/10 px-3 py-1 text-[11px] font-bold text-brand-green uppercase tracking-wide">
-                    Sekretaris
-                  </span>
-                  <h4 className="mt-3 font-bold text-slate-900 text-base leading-snug">
-                    Poppy Jane Intania, M.Kes., M.M.
-                  </h4>
-                </div>
-                <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                  Sekretaris Yayasan
-                </p>
-              </div>
-
-              {/* Dinul Hasan */}
-              <div className="group overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md flex flex-col justify-between">
-                <div>
-                  <div className="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-slate-100">
-                    <Image
-                      src="/pengurus/dinul-hasan.jpg"
-                      alt="Dinul Hasan"
-                      fill
-                      className="object-cover object-top transition duration-300 group-hover:scale-105"
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                    />
-                  </div>
-                  <span className="inline-block rounded-full bg-brand-green/10 px-3 py-1 text-[11px] font-bold text-brand-green uppercase tracking-wide">
-                    Bendahara
-                  </span>
-                  <h4 className="mt-3 font-bold text-slate-900 text-base leading-snug">
-                    Dinul Hasan
-                  </h4>
-                </div>
-                <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
-                  Bendahara Yayasan
-                </p>
-              </div>
-            </div>
-          </div>
+            );
+          })}
         </div>
       </section>
 
