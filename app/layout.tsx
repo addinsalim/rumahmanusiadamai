@@ -4,6 +4,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { NavigationProgress } from "@/components/navigation-progress";
 import { LazyChatWidget } from "@/components/chatbot/lazy-chat-widget";
+import { PublicShell } from "@/components/public-shell";
 
 export const metadata: Metadata = {
   title: "Rumah Manusia Damai — Bersama Menebar Kebaikan",
@@ -16,10 +17,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="id">
       <body className="flex min-h-screen flex-col">
         <NavigationProgress />
-        <Navbar />
-        <div className="flex-1">{children}</div>
-        <Footer />
-        <LazyChatWidget />
+        <PublicShell
+          navbar={<Navbar />}
+          footer={<Footer />}
+          chatWidget={<LazyChatWidget />}
+        >
+          {children}
+        </PublicShell>
       </body>
     </html>
   );

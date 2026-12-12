@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { AdminModal } from "@/components/admin-modal";
 
 export type AdminPillarItem = {
   id: string;
@@ -37,7 +38,8 @@ export function AdminProgramsClient({
 }) {
   const router = useRouter();
 
-  // Tambah dokumentasi/capaian baru
+  // Modal tambah dokumentasi/capaian baru
+  const [showCreateModal, setShowCreateModal] = useState(false);
   const [pillarId, setPillarId] = useState(pillars[0]?.id || "");
   const [title, setTitle] = useState("");
   const [activityDate, setActivityDate] = useState("");
@@ -48,7 +50,7 @@ export function AdminProgramsClient({
   const [imageUrl, setImageUrl] = useState("");
   const [isPublished, setIsPublished] = useState(true);
 
-  // Edit dokumentasi
+  // Modal edit dokumentasi
   const [editingDocId, setEditingDocId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDate, setEditDate] = useState("");
@@ -59,7 +61,7 @@ export function AdminProgramsClient({
   const [editImg, setEditImg] = useState("");
   const [editPublished, setEditPublished] = useState(true);
 
-  // Edit pilar
+  // Inline edit pilar (3 field -> tetap inline)
   const [editingPillarId, setEditingPillarId] = useState<string | null>(null);
   const [pName, setPName] = useState("");
   const [pDesc, setPDesc] = useState("");
@@ -99,6 +101,7 @@ export function AdminProgramsClient({
         setTag("");
         setSummary("");
         setImageUrl("");
+        setShowCreateModal(false);
         router.refresh();
       } else {
         setMessage({ text: data.error || "Gagal menyimpan capaian.", type: "error" });
@@ -244,168 +247,34 @@ export function AdminProgramsClient({
         </div>
       )}
 
-      {/* Sinkron AI Chatbot */}
+      {/* Bar Aksi Atas & Sinkron AI Chatbot */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-emerald-200 bg-emerald-50/40 p-5">
         <div>
           <p className="text-sm font-bold text-slate-900">
-            Sinkronisasi Data Nyata ke AI Chatbot
+            Kelola Capaian Nyata &amp; Sinkronisasi AI Chatbot
           </p>
           <p className="text-xs text-slate-600">
-            Setelah menambah/mengubah capaian kegiatan atau donasi, klik tombol ini agar AI Chatbot menjawab sesuai data terbaru.
+            Catat dokumentasi kegiatan nyata melalui modal form, lalu sinkronkan ke AI Chatbot.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleSyncChatbotKnowledge}
-          disabled={syncingAi}
-          className="btn-primary text-xs"
-        >
-          {syncingAi ? "Menyinkronkan..." : "Sinkronkan Knowledge AI Chatbot"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setShowCreateModal(true)}
+            className="btn-primary text-xs"
+          >
+            + Tambah Capaian Kegiatan
+          </button>
+          <button
+            type="button"
+            onClick={handleSyncChatbotKnowledge}
+            disabled={syncingAi}
+            className="btn-secondary bg-white text-xs"
+          >
+            {syncingAi ? "Menyinkronkan..." : "Sinkronkan AI Chatbot"}
+          </button>
+        </div>
       </div>
-
-      {/* Form Tambah Capaian & Dokumentasi Nyata */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <h2 className="text-xl font-extrabold text-slate-900">
-          + Tambah Capaian &amp; Dokumentasi Kegiatan Nyata
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Catatan berstatus Published akan tampil langsung di bagian &quot;Dokumentasi Aksi &amp; Capaian&quot; pada halaman detail program terkait.
-        </p>
-
-        <form onSubmit={handleCreateDoc} className="mt-5 space-y-4">
-          <div className="grid gap-4 md:grid-cols-3">
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                Pilar Program
-              </label>
-              <select
-                value={pillarId}
-                onChange={(e) => setPillarId(e.target.value)}
-                className="input mt-1.5 w-full"
-                required
-              >
-                {pillars.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                Tanggal / Periode
-              </label>
-              <input
-                type="text"
-                value={activityDate}
-                onChange={(e) => setActivityDate(e.target.value)}
-                placeholder="Contoh: Desember 2026"
-                className="input mt-1.5 w-full"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                Kategori / Tag
-              </label>
-              <input
-                type="text"
-                value={tag}
-                onChange={(e) => setTag(e.target.value)}
-                placeholder="Contoh: Distribusi Pelosok"
-                className="input mt-1.5 w-full"
-                required
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            <div className="md:col-span-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                Judul Kegiatan Nyata
-              </label>
-              <input
-                type="text"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="Contoh: Penyaluran Mushaf Al-Qur'an Tahap 1"
-                className="input mt-1.5 w-full"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                Capaian / Metrik Nyata
-              </label>
-              <input
-                type="text"
-                value={metric}
-                onChange={(e) => setMetric(e.target.value)}
-                placeholder="Contoh: 100 Mushaf Tersalurkan"
-                className="input mt-1.5 w-full"
-                required
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2">
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                Lokasi Kegiatan
-              </label>
-              <input
-                type="text"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="Contoh: Duren Sawit, Jakarta Timur"
-                className="input mt-1.5 w-full"
-                required
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                URL Foto / Dokumentasi (Opsional)
-              </label>
-              <input
-                type="text"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="https://... (opsional)"
-                className="input mt-1.5 w-full"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-              Ringkasan Pelaksanaan
-            </label>
-            <textarea
-              value={summary}
-              onChange={(e) => setSummary(e.target.value)}
-              placeholder="Jelaskan rincian pelaksanaan, penerima manfaat, dan hasil lapangan..."
-              className="input mt-1.5 min-h-24 w-full"
-              minLength={10}
-              required
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-              <input
-                type="checkbox"
-                checked={isPublished}
-                onChange={(e) => setIsPublished(e.target.checked)}
-              />
-              Publikasikan langsung di halaman program
-            </label>
-            <button type="submit" disabled={busy} className="btn-primary">
-              {busy ? "Menyimpan..." : "+ Simpan Capaian Kegiatan"}
-            </button>
-          </div>
-        </form>
-      </section>
 
       {/* Daftar Capaian & Dokumentasi Tercatat */}
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
@@ -414,130 +283,55 @@ export function AdminProgramsClient({
         </h2>
 
         <div className="mt-5 space-y-3">
-          {documentations.map((doc) => {
-            const isEditing = editingDocId === doc.id;
-            return (
-              <div key={doc.id} className="rounded-2xl border border-slate-200 p-4 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold text-brand-green">{doc.pillarName}</span>
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
-                        {doc.tag}
-                      </span>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                          doc.isPublished
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-amber-50 text-amber-700"
-                        }`}
-                      >
-                        {doc.isPublished ? "PUBLISHED" : "DRAFT"}
-                      </span>
-                    </div>
-                    <h3 className="mt-1 font-bold text-slate-900">{doc.title}</h3>
-                    <p className="text-xs text-slate-500">
-                      {doc.activityDate} · {doc.location} ·{" "}
-                      <strong className="text-brand-green">{doc.metric}</strong>
-                    </p>
-                    <p className="mt-1 text-xs text-slate-600">{doc.summary}</p>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => (isEditing ? setEditingDocId(null) : startEditDoc(doc))}
-                      className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-brand-green hover:text-brand-green"
-                    >
-                      {isEditing ? "Tutup Edit" : "Edit"}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => handleDeleteDoc(doc.id)}
-                      className="rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50"
-                    >
-                      Hapus
-                    </button>
-                  </div>
-                </div>
-
-                {isEditing && (
-                  <form
-                    onSubmit={handleSaveDocEdit}
-                    className="space-y-3 border-t border-slate-100 pt-3"
+          {documentations.map((doc) => (
+            <div
+              key={doc.id}
+              className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 p-4"
+            >
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold text-brand-green">{doc.pillarName}</span>
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] font-bold text-slate-600">
+                    {doc.tag}
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                      doc.isPublished
+                        ? "bg-emerald-50 text-emerald-700"
+                        : "bg-amber-50 text-amber-700"
+                    }`}
                   >
-                    <div className="grid gap-3 md:grid-cols-3">
-                      <input
-                        type="text"
-                        value={editTitle}
-                        onChange={(e) => setEditTitle(e.target.value)}
-                        className="input md:col-span-2"
-                        required
-                      />
-                      <input
-                        type="text"
-                        value={editMetric}
-                        onChange={(e) => setEditMetric(e.target.value)}
-                        className="input"
-                        required
-                      />
-                    </div>
-                    <div className="grid gap-3 md:grid-cols-3">
-                      <input
-                        type="text"
-                        value={editDate}
-                        onChange={(e) => setEditDate(e.target.value)}
-                        className="input"
-                        required
-                      />
-                      <input
-                        type="text"
-                        value={editLoc}
-                        onChange={(e) => setEditLoc(e.target.value)}
-                        className="input"
-                        required
-                      />
-                      <input
-                        type="text"
-                        value={editTag}
-                        onChange={(e) => setEditTag(e.target.value)}
-                        className="input"
-                        required
-                      />
-                    </div>
-                    <input
-                      type="text"
-                      value={editImg}
-                      onChange={(e) => setEditImg(e.target.value)}
-                      placeholder="URL Foto/Bukti (opsional)"
-                      className="input w-full"
-                    />
-                    <textarea
-                      value={editSummary}
-                      onChange={(e) => setEditSummary(e.target.value)}
-                      className="input min-h-20 w-full"
-                      required
-                    />
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-                        <input
-                          type="checkbox"
-                          checked={editPublished}
-                          onChange={(e) => setEditPublished(e.target.checked)}
-                        />
-                        Publikasikan di halaman program
-                      </label>
-                      <button type="submit" disabled={busy} className="btn-primary text-xs py-2">
-                        Simpan Perubahan
-                      </button>
-                    </div>
-                  </form>
-                )}
+                    {doc.isPublished ? "PUBLISHED" : "DRAFT"}
+                  </span>
+                </div>
+                <h3 className="mt-1 font-bold text-slate-900">{doc.title}</h3>
+                <p className="text-xs text-slate-500">
+                  {doc.activityDate} · {doc.location} ·{" "}
+                  <strong className="text-brand-green">{doc.metric}</strong>
+                </p>
+                <p className="mt-1 text-xs text-slate-600">{doc.summary}</p>
               </div>
-            );
-          })}
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => startEditDoc(doc)}
+                  className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-brand-green hover:text-brand-green"
+                >
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => handleDeleteDoc(doc.id)}
+                  className="rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50"
+                >
+                  Hapus
+                </button>
+              </div>
+            </div>
+          ))}
           {documentations.length === 0 && (
             <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm text-slate-500">
               Belum ada capaian kegiatan tercatat. Semua halaman pilar program saat ini menampilkan status kosong (belum ada kegiatan).
@@ -546,7 +340,7 @@ export function AdminProgramsClient({
         </div>
       </section>
 
-      {/* Pengaturan Pilar Program */}
+      {/* Pengaturan Pilar Program (Inline ringkas — hanya 3 field) */}
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <h2 className="text-xl font-extrabold text-slate-900">
           Daftar Pilar Program Yayasan ({pillars.length})
@@ -620,6 +414,261 @@ export function AdminProgramsClient({
           })}
         </div>
       </section>
+
+      {/* MODAL: Tambah Capaian */}
+      <AdminModal
+        open={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        title="Tambah Capaian & Dokumentasi Kegiatan Nyata"
+        description="Catatan berstatus Published akan langsung tampil pada halaman program terkait."
+      >
+        <form onSubmit={handleCreateDoc} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Pilar Program
+              </label>
+              <select
+                value={pillarId}
+                onChange={(e) => setPillarId(e.target.value)}
+                className="input mt-1.5 w-full"
+                required
+              >
+                {pillars.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Tanggal / Periode
+              </label>
+              <input
+                type="text"
+                value={activityDate}
+                onChange={(e) => setActivityDate(e.target.value)}
+                placeholder="Contoh: Desember 2026"
+                className="input mt-1.5 w-full"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Kategori / Tag
+              </label>
+              <input
+                type="text"
+                value={tag}
+                onChange={(e) => setTag(e.target.value)}
+                placeholder="Contoh: Distribusi Pelosok"
+                className="input mt-1.5 w-full"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Judul Kegiatan Nyata
+              </label>
+              <input
+                type="text"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Contoh: Penyaluran Mushaf Al-Qur'an Tahap 1"
+                className="input mt-1.5 w-full"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Capaian / Metrik Nyata
+              </label>
+              <input
+                type="text"
+                value={metric}
+                onChange={(e) => setMetric(e.target.value)}
+                placeholder="Contoh: 100 Mushaf"
+                className="input mt-1.5 w-full"
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Lokasi Kegiatan
+              </label>
+              <input
+                type="text"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder="Contoh: Duren Sawit, Jakarta Timur"
+                className="input mt-1.5 w-full"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                URL Foto / Dokumentasi (Opsional)
+              </label>
+              <input
+                type="text"
+                value={imageUrl}
+                onChange={(e) => setImageUrl(e.target.value)}
+                placeholder="https://... (opsional)"
+                className="input mt-1.5 w-full"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+              Ringkasan Pelaksanaan
+            </label>
+            <textarea
+              value={summary}
+              onChange={(e) => setSummary(e.target.value)}
+              placeholder="Jelaskan rincian pelaksanaan, penerima manfaat, dan hasil lapangan..."
+              className="input mt-1.5 min-h-24 w-full"
+              minLength={10}
+              required
+            />
+          </div>
+
+          <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+            <input
+              type="checkbox"
+              checked={isPublished}
+              onChange={(e) => setIsPublished(e.target.checked)}
+            />
+            Publikasikan langsung di halaman program
+          </label>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(false)}
+              className="btn-secondary text-xs"
+            >
+              Batal
+            </button>
+            <button type="submit" disabled={busy} className="btn-primary text-xs">
+              {busy ? "Menyimpan..." : "+ Simpan Capaian Kegiatan"}
+            </button>
+          </div>
+        </form>
+      </AdminModal>
+
+      {/* MODAL: Edit Capaian */}
+      <AdminModal
+        open={Boolean(editingDocId)}
+        onClose={() => setEditingDocId(null)}
+        title="Edit Capaian & Dokumentasi Kegiatan"
+      >
+        <form onSubmit={handleSaveDocEdit} className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold uppercase text-slate-500">Judul</label>
+              <input
+                type="text"
+                value={editTitle}
+                onChange={(e) => setEditTitle(e.target.value)}
+                className="input mt-1 w-full"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500">Capaian</label>
+              <input
+                type="text"
+                value={editMetric}
+                onChange={(e) => setEditMetric(e.target.value)}
+                className="input mt-1 w-full"
+                required
+              />
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500">Tanggal</label>
+              <input
+                type="text"
+                value={editDate}
+                onChange={(e) => setEditDate(e.target.value)}
+                className="input mt-1 w-full"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500">Lokasi</label>
+              <input
+                type="text"
+                value={editLoc}
+                onChange={(e) => setEditLoc(e.target.value)}
+                className="input mt-1 w-full"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase text-slate-500">Tag</label>
+              <input
+                type="text"
+                value={editTag}
+                onChange={(e) => setEditTag(e.target.value)}
+                className="input mt-1 w-full"
+                required
+              />
+            </div>
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500">
+              URL Foto/Bukti (Opsional)
+            </label>
+            <input
+              type="text"
+              value={editImg}
+              onChange={(e) => setEditImg(e.target.value)}
+              className="input mt-1 w-full"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-bold uppercase text-slate-500">
+              Ringkasan Pelaksanaan
+            </label>
+            <textarea
+              value={editSummary}
+              onChange={(e) => setEditSummary(e.target.value)}
+              className="input mt-1 min-h-20 w-full"
+              required
+            />
+          </div>
+          <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+            <input
+              type="checkbox"
+              checked={editPublished}
+              onChange={(e) => setEditPublished(e.target.checked)}
+            />
+            Publikasikan di halaman program
+          </label>
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setEditingDocId(null)}
+              className="btn-secondary text-xs"
+            >
+              Batal
+            </button>
+            <button type="submit" disabled={busy} className="btn-primary text-xs">
+              Simpan Perubahan
+            </button>
+          </div>
+        </form>
+      </AdminModal>
     </div>
   );
 }

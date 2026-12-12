@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { rupiah } from "@/lib/format";
-import { AdminProfileForm } from "@/components/admin-profile-form";
 
 export const dynamic = "force-dynamic";
 
@@ -86,11 +85,11 @@ export default async function AdminHomePage() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link href="/transparansi" className="btn-secondary">
-            Lihat Pusat Transparansi
+          <Link href="/admin/cms" className="btn-secondary">
+            CMS Konten Web
           </Link>
-          <Link href="/dashboard" className="btn-secondary">
-            &larr; Ruang Donatur
+          <Link href="/admin/settings" className="btn-primary text-xs">
+            Pengaturan Akun Admin
           </Link>
         </div>
       </div>
@@ -237,6 +236,24 @@ export default async function AdminHomePage() {
           </p>
         </Link>
 
+        {canManageContent && (
+          <Link
+            href="/admin/cms"
+            className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-brand-green hover:shadow-md"
+          >
+            <span className="inline-block rounded-xl bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
+              CMS KONTEN
+            </span>
+            <h2 className="mt-3 text-xl font-bold text-slate-900 group-hover:text-brand-green">
+              CMS Section Website
+            </h2>
+            <p className="mt-2 text-sm text-slate-500">
+              Ubah teks Hero, Tentang Kami, Alamat Kantor, Google Maps, Rekening, WhatsApp &amp; Footer.
+            </p>
+            <p className="mt-4 text-xs font-bold text-brand-green">Kelola CMS Konten &rarr;</p>
+          </Link>
+        )}
+
         {isSuperAdmin && (
           <Link
             href="/admin/users"
@@ -254,53 +271,54 @@ export default async function AdminHomePage() {
             <p className="mt-4 text-xs font-bold text-brand-green">Buka Manajemen Akun &rarr;</p>
           </Link>
         )}
+
+        <Link
+          href="/admin/settings"
+          className="group rounded-3xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-brand-green hover:shadow-md"
+        >
+          <span className="inline-block rounded-xl bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
+            AKUN SAYA
+          </span>
+          <h2 className="mt-3 text-xl font-bold text-slate-900 group-hover:text-brand-green">
+            Pengaturan Akun Admin
+          </h2>
+          <p className="mt-2 text-sm text-slate-500">
+            Atur nama tampilan, nomor ponsel untuk login, dan perbarui kata sandi akun admin Anda.
+          </p>
+          <p className="mt-4 text-xs font-bold text-brand-green">Buka Pengaturan Akun &rarr;</p>
+        </Link>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        {/* Pengaturan Akun Admin yang Sedang Login */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <h2 className="text-xl font-extrabold text-slate-900">Pengaturan Akun Admin Saya</h2>
-          <p className="mt-1 mb-5 text-sm text-slate-500">
-            Atur nama tampilan, tambahkan nomor ponsel untuk login, atau perbarui password akun Anda secara berkala.
-          </p>
-          <AdminProfileForm
-            initialName={adminRecord?.name || session.user.name || "Admin"}
-            email={adminRecord?.email || session.user.email || ""}
-            initialPhone={adminRecord?.phone || ""}
-          />
-        </section>
-
-        {/* Log Audit Aktivitas Terbaru */}
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <h2 className="text-xl font-extrabold text-slate-900">
-            Riwayat Aktivitas Admin (Audit Log)
-          </h2>
-          <p className="mt-1 mb-5 text-sm text-slate-500">
-            Catatan perubahan penting pada akun, donasi, penyaluran, campaign, dan capaian program.
-          </p>
-          <div className="space-y-3">
-            {recentLogs.map((log) => (
-              <div
-                key={log.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-100 bg-slate-50/70 p-3 text-xs"
-              >
-                <div>
-                  <p className="font-bold text-slate-800">{log.action}</p>
-                  <p className="text-slate-500">
-                    Oleh: {log.actor?.name || log.actor?.email || "Sistem"} · {log.entityType}
-                  </p>
-                </div>
-                <span className="text-[11px] text-slate-400">
-                  {new Date(log.createdAt).toLocaleString("id-ID")}
-                </span>
+      {/* Log Audit Aktivitas Terbaru */}
+      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <h2 className="text-xl font-extrabold text-slate-900">
+          Riwayat Aktivitas Admin (Audit Log)
+        </h2>
+        <p className="mt-1 mb-5 text-sm text-slate-500">
+          Catatan perubahan penting pada akun, donasi, penyaluran, campaign, CMS, struktur, dan capaian program.
+        </p>
+        <div className="grid gap-3 md:grid-cols-2">
+          {recentLogs.map((log) => (
+            <div
+              key={log.id}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-100 bg-slate-50/70 p-3 text-xs"
+            >
+              <div>
+                <p className="font-bold text-slate-800">{log.action}</p>
+                <p className="text-slate-500">
+                  Oleh: {log.actor?.name || log.actor?.email || "Sistem"} · {log.entityType}
+                </p>
               </div>
-            ))}
-            {recentLogs.length === 0 && (
-              <p className="text-sm text-slate-500">Belum ada aktivitas audit tercatat.</p>
-            )}
-          </div>
-        </section>
-      </div>
+              <span className="text-[11px] text-slate-400">
+                {new Date(log.createdAt).toLocaleString("id-ID")}
+              </span>
+            </div>
+          ))}
+          {recentLogs.length === 0 && (
+            <p className="text-sm text-slate-500">Belum ada aktivitas audit tercatat.</p>
+          )}
+        </div>
+      </section>
     </main>
   );
 }

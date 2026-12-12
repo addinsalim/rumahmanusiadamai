@@ -45,8 +45,8 @@ export function AdminSidebar({
   const rawItems: NavItem[] = [
     {
       href: "/admin",
-      label: "Ringkasan & Profil",
-      description: "Statistik utama, profil & audit log",
+      label: "Ringkasan Panel",
+      description: "Statistik utama & audit log",
       icon: "📊",
       visible: true
     },
@@ -87,6 +87,13 @@ export function AdminSidebar({
       visible: canManageContent
     },
     {
+      href: "/admin/cms",
+      label: "CMS Konten Web",
+      description: "Hero, Tentang, Kontak & Footer",
+      icon: "📝",
+      visible: canManageContent
+    },
+    {
       href: "/admin/chatbot",
       label: "AI Chatbot & Live Chat",
       description: "Handover, RAG & analitik",
@@ -101,6 +108,13 @@ export function AdminSidebar({
       description: "Kelola admin & donatur",
       icon: "👥",
       visible: isSuperAdmin
+    },
+    {
+      href: "/admin/settings",
+      label: "Pengaturan Akun",
+      description: "Profil, No. HP & password saya",
+      icon: "⚙️",
+      visible: true
     }
   ];
 
@@ -198,32 +212,28 @@ export function AdminSidebar({
       {/* Tautan Cepat Publik */}
       <div className="mt-6 space-y-1.5 border-t border-slate-200 pt-4 text-xs">
         <p className="px-2 text-[10px] font-bold uppercase tracking-widest text-slate-400">
-          Tautan Cepat
+          Pratinjau Publik (Tab Baru)
         </p>
-        <Link
+        <a
           href="/transparansi"
+          target="_blank"
+          rel="noopener noreferrer"
           onClick={onSelect}
           className="flex items-center justify-between rounded-xl px-3 py-2 font-semibold text-slate-600 hover:bg-slate-100 hover:text-brand-green transition"
         >
           <span>Pusat Transparansi</span>
-          <span>&rarr;</span>
-        </Link>
-        <Link
-          href="/dashboard"
-          onClick={onSelect}
-          className="flex items-center justify-between rounded-xl px-3 py-2 font-semibold text-slate-600 hover:bg-slate-100 hover:text-brand-green transition"
-        >
-          <span>Ruang Donatur</span>
-          <span>&rarr;</span>
-        </Link>
-        <Link
+          <span>↗</span>
+        </a>
+        <a
           href="/"
+          target="_blank"
+          rel="noopener noreferrer"
           onClick={onSelect}
           className="flex items-center justify-between rounded-xl px-3 py-2 font-semibold text-slate-600 hover:bg-slate-100 hover:text-brand-green transition"
         >
           <span>Lihat Website Publik</span>
-          <span>&rarr;</span>
-        </Link>
+          <span>↗</span>
+        </a>
       </div>
     </div>
   );

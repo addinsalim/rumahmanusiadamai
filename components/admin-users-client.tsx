@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AdminModal } from "@/components/admin-modal";
 
 export type AdminUserItem = {
   id: string;
@@ -35,7 +36,8 @@ export function AdminUsersClient({
   const [busyId, setBusyId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ text: string; type: "success" | "error" } | null>(null);
 
-  // Form buat admin baru
+  // Modal & Form buat admin baru
+  const [showCreateModal, setShowCreateModal] = useState(false);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -85,6 +87,7 @@ export function AdminUsersClient({
         setEmail("");
         setPhone("");
         setPassword("");
+        setShowCreateModal(false);
         await refreshUsers();
       } else {
         setFeedback({ text: data.error || "Gagal membuat akun admin.", type: "error" });
@@ -153,67 +156,87 @@ export function AdminUsersClient({
         </div>
       )}
 
-      {/* Form Tambah Akun Admin Baru */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <h2 className="text-xl font-extrabold text-slate-900">Tambah Akun Admin / Pengurus</h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Akun admin dibuat langsung aktif dan terverifikasi untuk login menggunakan email atau nomor ponsel.
-        </p>
+      {/* Bar Aksi Atas */}
+      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
+        <div>
+          <h2 className="text-base font-extrabold text-slate-900">Manajemen Akun Pengguna</h2>
+          <p className="text-xs text-slate-500">
+            Tambahkan pengurus admin baru lewat modal form, atau ubah role &amp; status langsung di tabel di bawah.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowCreateModal(true)}
+          className="btn-primary text-xs"
+        >
+          + Tambah Akun Admin
+        </button>
+      </div>
 
-        <form onSubmit={handleCreateAdmin} className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-              Nama Lengkap
-            </label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Nama pengurus"
-              className="input mt-1.5 w-full"
-              required
-              minLength={2}
-            />
+      {/* Modal Form Tambah Akun Admin Baru */}
+      <AdminModal
+        open={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        title="Tambah Akun Admin / Pengurus"
+        description="Akun admin dibuat langsung aktif dan terverifikasi untuk login menggunakan email atau nomor ponsel."
+      >
+        <form onSubmit={handleCreateAdmin} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Nama Lengkap
+              </label>
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Nama pengurus"
+                className="input mt-1.5 w-full"
+                required
+                minLength={2}
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Email Login
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@rumahmanusiadamai.id"
+                className="input mt-1.5 w-full"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Nomor Ponsel (Opsional)
+              </label>
+              <input
+                type="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="0812xxxxxxxx"
+                className="input mt-1.5 w-full"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                Password Awal
+              </label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Minimal 8 karakter"
+                className="input mt-1.5 w-full"
+                required
+                minLength={8}
+              />
+            </div>
           </div>
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-              Email Login
-            </label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@rumahmanusiadamai.id"
-              className="input mt-1.5 w-full"
-              required
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-              Nomor Ponsel (Opsional)
-            </label>
-            <input
-              type="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="0812xxxxxxxx"
-              className="input mt-1.5 w-full"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-              Password Awal
-            </label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimal 8 karakter"
-              className="input mt-1.5 w-full"
-              required
-              minLength={8}
-            />
-          </div>
+
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
               Role / Hak Akses
@@ -230,13 +253,21 @@ export function AdminUsersClient({
               ))}
             </select>
           </div>
-          <div className="flex items-end">
-            <button type="submit" disabled={creating} className="btn-primary w-full py-2.5">
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(false)}
+              className="btn-secondary text-xs"
+            >
+              Batal
+            </button>
+            <button type="submit" disabled={creating} className="btn-primary text-xs">
               {creating ? "Menyimpan..." : "+ Buat Akun Admin"}
             </button>
           </div>
         </form>
-      </section>
+      </AdminModal>
 
       {/* Daftar Pengguna & Filter */}
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">

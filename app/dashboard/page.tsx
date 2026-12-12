@@ -22,6 +22,7 @@ export default async function DashboardPage() {
   const isAdmin = roles.some((role) =>
     ["CONTENT_ADMIN", "CAMPAIGN_ADMIN", "FINANCE_ADMIN", "SUPER_ADMIN"].includes(role)
   );
+  if (isAdmin) redirect("/admin");
   const hasGoogle = dbUser?.accounts.some((acc) => acc.provider === "google") ?? false;
 
   const donations = await prisma.donation.findMany({

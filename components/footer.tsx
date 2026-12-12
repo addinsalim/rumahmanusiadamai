@@ -1,7 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
+import { getCmsSectionsMap } from "@/lib/cms";
 
-export function Footer() {
+export async function Footer() {
+  const cms = await getCmsSectionsMap();
+  const footerData = cms.footer.content;
+  const contactData = cms.contact.content;
+
   return (
     <footer className="mt-20 border-t border-slate-200 bg-white pt-16 pb-12">
       <div className="container-page">
@@ -18,11 +23,9 @@ export function Footer() {
               />
             </Link>
             <p className="text-sm font-semibold text-brand-green italic">
-              &ldquo;Menebar Kebaikan, Membangun Kemanusiaan, Mewujudkan Kedamaian.&rdquo;
+              &ldquo;{footerData.tagline}&rdquo;
             </p>
-            <p className="text-xs leading-6 text-slate-500">
-              Lembaga Sosial dan Kemanusiaan yang berikhtiar menghimpun, mengelola, dan menyalurkan dana ZISWAF serta kepedulian masyarakat melalui program pemberdayaan berkelanjutan.
-            </p>
+            <p className="text-xs leading-6 text-slate-500">{footerData.summary}</p>
           </div>
 
           {/* Kolom 2: Kantor Cabang */}
@@ -31,8 +34,8 @@ export function Footer() {
               Kantor Cabang (Branch Office)
             </h3>
             <div className="rounded-2xl bg-slate-50 p-4 border border-slate-100 text-xs text-slate-600 leading-relaxed space-y-2">
-              <p className="font-bold text-slate-900">YAYASAN RUMAH MANUSIA DAMAI (RMD)</p>
-              <p>Jln. Madrasah 2 No. 28 B RT 06 RW 10, Duren Sawit, Jakarta Timur 13440.</p>
+              <p className="font-bold text-slate-900">{contactData.officeName}</p>
+              <p>{contactData.officeAddress}</p>
             </div>
           </div>
 
@@ -43,14 +46,18 @@ export function Footer() {
             </h3>
             <div className="rounded-2xl border border-brand-green/30 bg-brand-mint/50 p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[11px] font-bold text-brand-green uppercase tracking-wide">Bank Syariah Indonesia</span>
-                <span className="rounded-md bg-brand-green/10 px-2 py-0.5 text-[10px] font-bold text-brand-green">BSI</span>
+                <span className="text-[11px] font-bold text-brand-green uppercase tracking-wide">
+                  {contactData.bankName}
+                </span>
+                <span className="rounded-md bg-brand-green/10 px-2 py-0.5 text-[10px] font-bold text-brand-green">
+                  {contactData.bankShort}
+                </span>
               </div>
               <div className="font-mono text-lg font-extrabold text-slate-900 tracking-wider">
-                7383733288
+                {contactData.bankAccountNumber}
               </div>
               <p className="text-[11px] text-slate-500">
-                a.n. <strong className="text-slate-700">Yayasan Rumah Manusia Damai</strong>
+                a.n. <strong className="text-slate-700">{contactData.bankAccountHolder}</strong>
               </p>
             </div>
           </div>
@@ -58,18 +65,18 @@ export function Footer() {
           {/* Kolom 4: Kontak & Telepon */}
           <div className="space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-              Layanan Informasi & Konfirmasi
+              Layanan Informasi &amp; Konfirmasi
             </h3>
             <ul className="space-y-2 text-xs text-slate-600">
               <li>
                 <a
-                  href="https://wa.me/6287851222239?text=Assalamu%27alaikum%20Admin%20Yayasan%20Rumah%20Manusia%20Damai%2C%20saya%20ingin%20bertanya%20seputar%20donasi%20dan%20program."
+                  href={`https://wa.me/${contactData.whatsappDigits}?text=Assalamu%27alaikum%20Admin%20Yayasan%20Rumah%20Manusia%20Damai%2C%20saya%20ingin%20bertanya%20seputar%20donasi%20dan%20program.`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:border-brand-green hover:text-brand-green transition w-full"
                 >
                   <span className="text-brand-green font-bold">📞</span>
-                  <span>+62878 5122 2239 (WhatsApp Admin)</span>
+                  <span>{contactData.whatsappNumber} (WhatsApp Admin)</span>
                 </a>
               </li>
             </ul>
@@ -78,12 +85,22 @@ export function Footer() {
 
         {/* Bar Bawah Footer */}
         <div className="mt-8 flex flex-col items-center justify-between gap-4 text-xs text-slate-500 sm:flex-row">
-          <p>© {new Date().getFullYear()} Yayasan Rumah Manusia Damai (RMD). All rights reserved.</p>
+          <p>
+            © {new Date().getFullYear()} Yayasan Rumah Manusia Damai (RMD). All rights reserved.
+          </p>
           <div className="flex gap-6">
-            <Link href="/#tentang" className="hover:text-brand-green">Tentang Kami</Link>
-            <Link href="/#program" className="hover:text-brand-green">Program</Link>
-            <Link href="/#pengurus" className="hover:text-brand-green">Pengurus</Link>
-            <Link href="/transparansi" className="hover:text-brand-green">Transparansi</Link>
+            <Link href="/#tentang" className="hover:text-brand-green">
+              Tentang Kami
+            </Link>
+            <Link href="/#program" className="hover:text-brand-green">
+              Program
+            </Link>
+            <Link href="/#pengurus" className="hover:text-brand-green">
+              Pengurus
+            </Link>
+            <Link href="/transparansi" className="hover:text-brand-green">
+              Transparansi
+            </Link>
           </div>
         </div>
       </div>

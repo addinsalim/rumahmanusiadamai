@@ -4,11 +4,12 @@ import { prisma } from "@/lib/prisma";
 import { rupiah } from "@/lib/format";
 import { getCollectedAmountMap } from "@/lib/campaigns";
 import { ORG_GROUP_META } from "@/lib/organization";
+import { getCmsSectionsMap } from "@/lib/cms";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [campaigns, orgMembers] = await Promise.all([
+  const [campaigns, orgMembers, cms] = await Promise.all([
     prisma.campaign.findMany({
       where: { status: "PUBLISHED" },
       include: { pillar: true },
@@ -18,9 +19,18 @@ export default async function HomePage() {
     prisma.organizationMember.findMany({
       where: { isActive: true },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }]
-    })
+    }),
+    getCmsSectionsMap()
   ]);
   const collectedMap = await getCollectedAmountMap(campaigns.map((c) => c.id));
+  const hero = cms.hero.content;
+  const about = cms.about;
+  const contact = cms.contact.content;
+  const transparency = cms.transparency_banner;
+  const aboutValues = about.content.valuesCsv
+    .split(",")
+    .map((v) => v.trim())
+    .filter(Boolean);
 
   const programs = [
     {
@@ -93,13 +103,13 @@ export default async function HomePage() {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-brand-lime/20 px-4 py-2 text-xs font-bold uppercase tracking-wider text-brand-green">
               <span className="h-2 w-2 rounded-full bg-brand-green"></span>
-              Yayasan Rumah Manusia Damai
+              {hero.badge}
             </span>
             <h1 className="mt-6 max-w-2xl text-4xl font-extrabold leading-tight tracking-tight text-slate-900 md:text-5xl lg:text-6xl">
-              Bersama Menebar Kebaikan, Membangun Kemandirian.
+              {hero.title}
             </h1>
             <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
-              Lembaga sosial dan kemanusiaan yang berikhtiar menghimpun, mengelola, dan menyalurkan potensi ZISWAF dan kepedulian masyarakat melalui program pemberdayaan berkelanjutan.
+              {hero.subtitle}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <a href="#program" className="btn-primary">Jelajahi Program</a>
@@ -109,20 +119,20 @@ export default async function HomePage() {
             <div className="mt-8 flex items-center gap-6 border-t border-slate-200/60 pt-6 text-xs text-slate-500">
               <div>✓ ZISWAF Amanah</div>
               <div>✓ Berkelanjutan</div>
-              <div>✓ Terbuka & Akuntabel</div>
+              <div>✓ Terbuka &amp; Akuntabel</div>
             </div>
           </div>
           <div className="relative">
             <div className="rounded-[2.5rem] bg-gradient-to-br from-brand-green to-[#0a6631] p-8 md:p-10 text-white shadow-2xl">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold tracking-widest text-brand-lime uppercase">Prinsip & Landasan</span>
-                <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/90">Lembaga Sosial & Kemanusiaan</span>
+                <span className="text-xs font-bold tracking-widest text-brand-lime uppercase">{hero.cardBadge}</span>
+                <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/90">{hero.cardCategory}</span>
               </div>
               <h2 className="mt-8 text-2xl md:text-3xl font-bold leading-snug">
-                Menjadi jalan hadirnya manfaat nyata yang berkelanjutan bagi masyarakat.
+                {hero.cardHeading}
               </h2>
               <p className="mt-5 text-sm md:text-base leading-relaxed text-white/85">
-                Bukan hanya berorientasi pada bantuan sesaat, tetapi membangun kemandirian agar manfaatnya dapat terus dirasakan oleh generasi sekarang maupun masa depan.
+                {hero.cardBody}
               </p>
               <div className="mt-8 grid grid-cols-2 gap-3">
                 <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
@@ -140,44 +150,48 @@ export default async function HomePage() {
       </section>
 
       {/* Profil dan Latar Belakang */}
-      <section id="tentang" className="container-page py-20">
-        <div className="max-w-3xl">
-          <p className="text-xs font-bold uppercase tracking-widest text-brand-green">Tentang Kami</p>
-          <h2 className="mt-2 text-3xl font-extrabold text-slate-900 md:text-4xl">Profil dan Latar Belakang</h2>
-        </div>
-        <div className="mt-8 grid gap-10 md:grid-cols-2 items-start">
-          <div className="space-y-5 text-base leading-8 text-slate-600">
-            <p>
-              <strong className="text-slate-900">Yayasan Rumah Manusia Damai</strong> merupakan Lembaga Sosial dan Kemanusiaan yang didirikan atas dasar kepedulian terhadap nilai-nilai kemanusiaan dan kesejahteraan masyarakat.
+      {about.isPublished && (
+        <section id="tentang" className="container-page py-20">
+          <div className="max-w-3xl">
+            <p className="text-xs font-bold uppercase tracking-widest text-brand-green">
+              {about.content.badge}
             </p>
-            <p>
-              Yayasan hadir sebagai wadah untuk menghimpun, mengelola, dan menyalurkan potensi kebaikan masyarakat melalui berbagai program pemberdayaan yang berkelanjutan, dengan mengedepankan nilai-nilai keimanan, kepedulian, persaudaraan, gotong royong, dan perdamaian.
-            </p>
-            <p>
-              Kami meyakini bahwa setiap manusia memiliki hak untuk memperoleh kehidupan yang layak, pendidikan yang berkualitas, pelayanan kesehatan, serta kesempatan untuk berkembang dan hidup secara bermartabat.
-            </p>
+            <h2 className="mt-2 text-3xl font-extrabold text-slate-900 md:text-4xl">
+              {about.content.title}
+            </h2>
           </div>
-          <div className="rounded-3xl border border-slate-200 bg-white p-7 md:p-8 shadow-sm">
-            <h3 className="text-lg font-bold text-slate-900">Komitmen Pengelolaan ZISWAF</h3>
-            <p className="mt-3 text-sm leading-7 text-slate-600">
-              Yayasan Rumah Manusia Damai berkomitmen membangun gerakan kebaikan melalui pengelolaan dana sosial, zakat, infak, sedekah, dan wakaf (ZISWAF), serta berkolaborasi dengan berbagai pihak untuk menghadirkan manfaat yang nyata bagi masyarakat.
-            </p>
-            <div className="mt-6 rounded-2xl bg-brand-mint p-5">
-              <div className="text-xs font-bold uppercase tracking-wider text-brand-green">Nilai-Nilai Utama</div>
-              <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
-                <span className="rounded-lg bg-white px-3 py-1.5 shadow-xs">Keimanan</span>
-                <span className="rounded-lg bg-white px-3 py-1.5 shadow-xs">Kepedulian</span>
-                <span className="rounded-lg bg-white px-3 py-1.5 shadow-xs">Persaudaraan</span>
-                <span className="rounded-lg bg-white px-3 py-1.5 shadow-xs">Gotong Royong</span>
-                <span className="rounded-lg bg-white px-3 py-1.5 shadow-xs">Perdamaian</span>
-              </div>
+          <div className="mt-8 grid gap-10 md:grid-cols-2 items-start">
+            <div className="space-y-5 text-base leading-8 text-slate-600">
+              <p>{about.content.paragraph1}</p>
+              <p>{about.content.paragraph2}</p>
+              <p>{about.content.paragraph3}</p>
             </div>
-            <p className="mt-5 text-xs text-slate-500 leading-relaxed">
-              *Yayasan tidak hanya berorientasi pada pemberian bantuan sesaat, tetapi juga membangun program pemberdayaan dan kemandirian agar manfaatnya berkelanjutan.
-            </p>
+            <div className="rounded-3xl border border-slate-200 bg-white p-7 md:p-8 shadow-sm">
+              <h3 className="text-lg font-bold text-slate-900">
+                {about.content.commitmentTitle}
+              </h3>
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                {about.content.commitmentBody}
+              </p>
+              <div className="mt-6 rounded-2xl bg-brand-mint p-5">
+                <div className="text-xs font-bold uppercase tracking-wider text-brand-green">
+                  Nilai-Nilai Utama
+                </div>
+                <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-slate-700">
+                  {aboutValues.map((val) => (
+                    <span key={val} className="rounded-lg bg-white px-3 py-1.5 shadow-xs">
+                      {val}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <p className="mt-5 text-xs text-slate-500 leading-relaxed">
+                {about.content.commitmentNote}
+              </p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Program Utama & Rincian Kegiatan */}
       <section id="program" className="bg-slate-50 py-20 border-y border-slate-200">
@@ -375,7 +389,7 @@ export default async function HomePage() {
               Kantor & Rekening Yayasan
             </h2>
             <p className="mt-2 text-sm font-semibold text-brand-green italic">
-              &ldquo;Menebar Kebaikan, Membangun Kemanusiaan, Mewujudkan Kedamaian.&rdquo;
+              &ldquo;{contact.tagline}&rdquo;
             </p>
           </div>
 
@@ -388,10 +402,10 @@ export default async function HomePage() {
                 </div>
                 <h3 className="mt-5 text-base font-bold text-slate-900">Kantor Cabang (Branch Office)</h3>
                 <p className="mt-1 text-xs font-bold text-brand-green uppercase">
-                  Yayasan Rumah Manusia Damai (RMD)
+                  {contact.officeName}
                 </p>
                 <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                  Jln. Madrasah 2 No. 28 B, RT 06 RW 10, Duren Sawit, Jakarta Timur 13440.
+                  {contact.officeAddress}
                 </p>
               </div>
               <div className="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-400">
@@ -410,14 +424,16 @@ export default async function HomePage() {
                     Rekening Resmi
                   </span>
                 </div>
-                <h3 className="mt-5 text-base font-bold text-slate-900">Bank Syariah Indonesia (BSI)</h3>
+                <h3 className="mt-5 text-base font-bold text-slate-900">
+                  {contact.bankName} ({contact.bankShort})
+                </h3>
                 <div className="mt-3 rounded-2xl bg-white p-4 border border-brand-green/20">
                   <p className="text-xs text-slate-500">Nomor Rekening Donasi:</p>
                   <p className="mt-1 font-mono text-2xl font-black text-brand-green tracking-wider">
-                    7383733288
+                    {contact.bankAccountNumber}
                   </p>
                   <p className="mt-2 text-xs font-semibold text-slate-700">
-                    a.n. Yayasan Rumah Manusia Damai
+                    a.n. {contact.bankAccountHolder}
                   </p>
                 </div>
               </div>
@@ -432,27 +448,27 @@ export default async function HomePage() {
                 <div className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-mint text-2xl">
                   📞
                 </div>
-                <h3 className="mt-5 text-base font-bold text-slate-900">Layanan Informasi & Konfirmasi</h3>
+                <h3 className="mt-5 text-base font-bold text-slate-900">Layanan Informasi &amp; Konfirmasi</h3>
                 <p className="mt-1 text-xs text-slate-500">
                   Hubungi kami untuk konfirmasi donasi, kemitraan, atau informasi program:
                 </p>
                 <div className="mt-4 space-y-2">
                   <a
-                    href="https://wa.me/6287851222239?text=Assalamu%27alaikum%20Admin%20Yayasan%20Rumah%20Manusia%20Damai%2C%20saya%20ingin%20berkomunikasi%20terkait%20donasi%20%2F%20informasi%20program."
+                    href={`https://wa.me/${contact.whatsappDigits}?text=Assalamu%27alaikum%20Admin%20Yayasan%20Rumah%20Manusia%20Damai%2C%20saya%20ingin%20berkomunikasi%20terkait%20donasi%20%2F%20informasi%20program.`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-between rounded-xl border border-brand-green/30 bg-brand-mint/40 px-4 py-3 text-sm font-bold text-slate-900 hover:border-brand-green hover:bg-brand-mint transition"
                   >
                     <div>
                       <div className="text-xs font-semibold text-brand-green">WhatsApp Resmi Admin Yayasan</div>
-                      <div className="mt-0.5 text-base tracking-tight">+62878 5122 2239</div>
+                      <div className="mt-0.5 text-base tracking-tight">{contact.whatsappNumber}</div>
                     </div>
                     <span className="text-xs font-bold text-brand-green">Chat WhatsApp →</span>
                   </a>
                 </div>
               </div>
               <div className="mt-4 text-xs text-slate-400">
-                Layanan aktif setiap hari kerja (08.00 - 17.00 WIB).
+                {contact.serviceHours}
               </div>
             </div>
           </div>
@@ -465,14 +481,14 @@ export default async function HomePage() {
                   <span>📍</span> Lokasi Kantor Cabang
                 </span>
                 <h3 className="mt-2 text-xl font-bold text-slate-900">
-                  Yayasan Rumah Manusia Damai (RMD)
+                  {contact.officeName}
                 </h3>
                 <p className="mt-1 text-sm text-slate-600">
-                  Jln. Madrasah 2 No. 28 B, RT 06 RW 10, Duren Sawit, Jakarta Timur 13440.
+                  {contact.officeAddress}
                 </p>
               </div>
               <a
-                href="https://www.google.com/maps/search/?api=1&query=Jln.+Madrasah+2+No.+28+B+RT+06+RW+10+Duren+Sawit+Jakarta+Timur+13440"
+                href={contact.mapsSearchUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary inline-flex shrink-0 items-center gap-2 text-xs font-bold shadow-sm"
@@ -486,7 +502,7 @@ export default async function HomePage() {
             <div className="mt-6 h-[400px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-inner">
               <iframe
                 title="Peta Lokasi Yayasan Rumah Manusia Damai"
-                src="https://maps.google.com/maps?q=Jln.+Madrasah+2+No.+28+B+RT+06+RW+10+Duren+Sawit+Jakarta+Timur+13440&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                src={contact.mapsEmbedUrl}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
@@ -500,19 +516,21 @@ export default async function HomePage() {
       </section>
 
       {/* Transparansi Banner */}
-      <section id="transparansi" className="bg-brand-mint py-16 border-t border-slate-200">
-        <div className="container-page flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
-          <div>
-            <h2 className="text-2xl font-extrabold text-slate-900">Amanah Perlu Dibuktikan dengan Keterbukaan</h2>
-            <p className="mt-2 text-slate-600 max-w-xl">
-              Laporan penyaluran dana dan rekapitulasi bantuan dipublikasikan secara akuntabel demi menjaga kepercayaan para donatur dan masyarakat.
-            </p>
+      {transparency.isPublished && (
+        <section id="transparansi" className="bg-brand-mint py-16 border-t border-slate-200">
+          <div className="container-page flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
+            <div>
+              <h2 className="text-2xl font-extrabold text-slate-900">{transparency.content.title}</h2>
+              <p className="mt-2 text-slate-600 max-w-xl">
+                {transparency.content.description}
+              </p>
+            </div>
+            <Link href="/transparansi" className="btn-primary shrink-0">
+              {transparency.content.buttonLabel}
+            </Link>
           </div>
-          <Link href="/transparansi" className="btn-primary shrink-0">
-            Pusat Transparansi
-          </Link>
-        </div>
-      </section>
+        </section>
+      )}
     </main>
   );
 }

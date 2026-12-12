@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ORG_GROUP_META } from "@/lib/organization";
+import { AdminModal } from "@/components/admin-modal";
 
 export type OrgGroupKey = "PENDIRI" | "PEMBINA" | "PENGAWAS" | "PENGURUS_HARIAN";
 
@@ -18,10 +19,6 @@ export type OrganizationMemberItem = {
   sortOrder: number;
 };
 
-/**
- * Mengompres foto profil di sisi klien (maks lebar 640px, JPEG 0.85) agar tersimpan rapi & cepat
- * baik di database Vercel Serverless maupun lokal tanpa butuh storage eksternal tambahan.
- */
 async function compressPortraitFile(file: File): Promise<string> {
   if (!file.type.startsWith("image/")) {
     throw new Error("File harus berupa gambar (JPG, PNG, atau WebP).");
@@ -66,7 +63,8 @@ export function AdminOrganizationClient({
 }) {
   const router = useRouter();
 
-  // Form tambah anggota baru
+  // Modal tambah anggota
+  const [showCreateModal, setShowCreateModal] = useState(false);
   const [groupType, setGroupType] = useState<OrgGroupKey>("PENDIRI");
   const [roleTitle, setRoleTitle] = useState("");
   const [fullName, setFullName] = useState("");
@@ -75,7 +73,7 @@ export function AdminOrganizationClient({
   const [sortOrder, setSortOrder] = useState(String((members.length || 0) + 1));
   const [isHighlighted, setIsHighlighted] = useState(false);
 
-  // Edit anggota inline
+  // Modal edit anggota
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editGroup, setEditGroup] = useState<OrgGroupKey>("PEMBINA");
   const [editRole, setEditRole] = useState("");
@@ -136,6 +134,7 @@ export function AdminOrganizationClient({
         setPhotoUrl("");
         setSortOrder(String(members.length + 2));
         setIsHighlighted(false);
+        setShowCreateModal(false);
         router.refresh();
       } else {
         setMessage({ text: data.error || "Gagal menambahkan anggota.", type: "error" });
@@ -269,40 +268,151 @@ export function AdminOrganizationClient({
         </div>
       )}
 
-      {/* Sinkron ke AI Chatbot */}
+      {/* Bar Aksi Atas */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-emerald-200 bg-emerald-50/40 p-5">
         <div>
           <p className="text-sm font-bold text-slate-900">
-            Sinkronisasi Struktur Organisasi ke AI Chatbot
+            Kelola Pendiri &amp; Pengurus Yayasan
           </p>
           <p className="text-xs text-slate-600">
-            Setiap perubahan langsung tampil di halaman Beranda. Klik tombol ini agar AI Chatbot juga ikut mengetahui nama &amp; jabatan pengurus terbaru.
+            Tambahkan anggota baru atau ganti nama &amp; foto profil melalui modal form.
           </p>
         </div>
-        <button
-          type="button"
-          onClick={handleSyncChatbot}
-          disabled={syncingAi}
-          className="btn-primary text-xs"
-        >
-          {syncingAi ? "Menyinkronkan..." : "Sinkronkan ke AI Chatbot"}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setShowCreateModal(true)}
+            className="btn-primary text-xs"
+          >
+            + Tambah Pendiri / Pengurus
+          </button>
+          <button
+            type="button"
+            onClick={handleSyncChatbot}
+            disabled={syncingAi}
+            className="btn-secondary bg-white text-xs"
+          >
+            {syncingAi ? "Menyinkronkan..." : "Sinkronkan ke AI Chatbot"}
+          </button>
+        </div>
       </div>
 
-      {/* Tambah Pendiri / Pengurus Baru */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <h2 className="text-xl font-extrabold text-slate-900">
-          + Tambah Pendiri / Anggota Yayasan Baru
-        </h2>
-        <p className="mt-1 text-sm text-slate-500">
-          Anda dapat menambahkan data Pendiri Yayasan, Dewan Pembina, Dewan Pengawas, maupun Pengurus Harian beserta foto profilnya.
-        </p>
+      {/* Daftar Struktur Organisasi per Kelompok */}
+      <section className="space-y-6">
+        {ORG_GROUP_META.map((group) => {
+          const groupMembers = members.filter((m) => m.groupType === group.key);
+          return (
+            <div
+              key={group.key}
+              className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+            >
+              <div>
+                <h2 className="text-xl font-extrabold text-slate-900">
+                  {group.label} ({groupMembers.length})
+                </h2>
+                <p className="text-xs text-slate-500">{group.description}</p>
+              </div>
 
-        <form onSubmit={handleCreate} className="mt-5 space-y-4">
-          <div className="grid gap-4 md:grid-cols-3">
+              <div className="mt-5 space-y-3">
+                {groupMembers.map((m) => {
+                  const initial = m.fullName.trim().charAt(0).toUpperCase() || "R";
+                  return (
+                    <div
+                      key={m.id}
+                      className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 p-4"
+                    >
+                      <div className="flex items-center gap-4 min-w-0">
+                        <div className="h-16 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 grid place-items-center">
+                          {m.photoUrl ? (
+                            <img
+                              src={m.photoUrl}
+                              alt={m.fullName}
+                              loading="lazy"
+                              className="h-full w-full object-cover object-top"
+                            />
+                          ) : (
+                            <span className="text-lg font-black text-brand-green">{initial}</span>
+                          )}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                                m.isHighlighted
+                                  ? "bg-brand-green text-white"
+                                  : "bg-slate-100 text-slate-700"
+                              }`}
+                            >
+                              {m.roleTitle}
+                            </span>
+                            <span className="text-[11px] text-slate-400">
+                              Urutan #{m.sortOrder}
+                            </span>
+                            {!m.isActive && (
+                              <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700 border border-amber-200">
+                                Disembunyikan
+                              </span>
+                            )}
+                          </div>
+                          <h3 className="mt-1 font-bold text-slate-900">{m.fullName}</h3>
+                          {m.subtitle && (
+                            <p className="text-xs text-slate-500">{m.subtitle}</p>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => startEdit(m)}
+                          className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-brand-green hover:text-brand-green"
+                        >
+                          Edit Nama &amp; Foto
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleToggleActive(m)}
+                          className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                        >
+                          {m.isActive ? "Sembunyikan" : "Tampilkan"}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleDelete(m)}
+                          className="rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50"
+                        >
+                          Hapus
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+                {groupMembers.length === 0 && (
+                  <p className="rounded-2xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+                    Belum ada anggota pada kategori {group.label}.
+                  </p>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </section>
+
+      {/* MODAL: Tambah Pendiri / Anggota */}
+      <AdminModal
+        open={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        title="Tambah Pendiri / Anggota Yayasan"
+        description="Isi identitas jabatan dan unggah foto profil dari perangkat Anda."
+      >
+        <form onSubmit={handleCreate} className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-3">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                Kategori Struktur
+                Kategori
               </label>
               <select
                 value={groupType}
@@ -324,7 +434,7 @@ export function AdminOrganizationClient({
                 type="text"
                 value={roleTitle}
                 onChange={(e) => setRoleTitle(e.target.value)}
-                placeholder="Contoh: Pendiri / Ketua Pembina"
+                placeholder="Pendiri / Ketua Pembina"
                 className="input mt-1.5 w-full"
                 required
               />
@@ -344,7 +454,7 @@ export function AdminOrganizationClient({
             </div>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
                 Nama Lengkap &amp; Gelar
@@ -353,36 +463,36 @@ export function AdminOrganizationClient({
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Contoh: H. Ahmad Fauzi, M.Si."
+                placeholder="H. Ahmad Fauzi, M.Si."
                 className="input mt-1.5 w-full"
                 required
               />
             </div>
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                Keterangan Jabatan (Opsional)
+                Keterangan Singkat (Opsional)
               </label>
               <input
                 type="text"
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
-                placeholder="Contoh: Pendiri Yayasan Rumah Manusia Damai"
+                placeholder="Pendiri Yayasan"
                 className="input mt-1.5 w-full"
               />
             </div>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-[1fr_auto] items-center rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+          <div className="grid gap-4 sm:grid-cols-[1fr_auto] items-center rounded-2xl border border-slate-200 bg-slate-50 p-4">
             <div className="space-y-2">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
-                Foto Profil (Upload dari HP/Laptop atau URL)
+                Foto Profil (Upload atau URL)
               </label>
               <div className="flex flex-wrap items-center gap-3">
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={(e) => handleFileSelect(e, setPhotoUrl)}
-                  className="text-xs text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-brand-green file:px-4 file:py-1.5 file:text-xs file:font-bold file:text-white hover:file:bg-emerald-700"
+                  className="text-xs text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-brand-green file:px-4 file:py-1.5 file:text-xs file:font-bold file:text-white"
                 />
                 {photoUrl && (
                   <button
@@ -398,301 +508,192 @@ export function AdminOrganizationClient({
                 type="text"
                 value={photoUrl.startsWith("data:") ? "" : photoUrl}
                 onChange={(e) => setPhotoUrl(e.target.value)}
-                placeholder="Atau tempel URL foto: /pengurus/... atau https://..."
+                placeholder="/pengurus/... atau https://..."
                 className="input bg-white text-xs"
               />
             </div>
             <div className="h-24 w-20 overflow-hidden rounded-2xl border border-slate-200 bg-white grid place-items-center shrink-0">
               {photoUrl ? (
-                <img
-                  src={photoUrl}
-                  alt="Preview"
-                  className="h-full w-full object-cover object-top"
-                />
+                <img src={photoUrl} alt="Preview" className="h-full w-full object-cover object-top" />
               ) : (
                 <span className="text-[11px] text-slate-400">Preview</span>
               )}
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
-              <input
-                type="checkbox"
-                checked={isHighlighted}
-                onChange={(e) => setIsHighlighted(e.target.checked)}
-              />
-              Sorot kartu dengan lencana hijau (misal: Ketua / Pendiri Utama)
-            </label>
-            <button type="submit" disabled={busy} className="btn-primary">
-              {busy ? "Menyimpan..." : "+ Tambah ke Struktur Organisasi"}
+          <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+            <input
+              type="checkbox"
+              checked={isHighlighted}
+              onChange={(e) => setIsHighlighted(e.target.checked)}
+            />
+            Sorot kartu dengan lencana hijau
+          </label>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setShowCreateModal(false)}
+              className="btn-secondary text-xs"
+            >
+              Batal
+            </button>
+            <button type="submit" disabled={busy} className="btn-primary text-xs">
+              {busy ? "Menyimpan..." : "+ Tambah Anggota"}
             </button>
           </div>
         </form>
-      </section>
+      </AdminModal>
 
-      {/* Daftar Struktur Organisasi per Kelompok */}
-      <section className="space-y-6">
-        {ORG_GROUP_META.map((group) => {
-          const groupMembers = members.filter((m) => m.groupType === group.key);
-          return (
-            <div
-              key={group.key}
-              className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-xl font-extrabold text-slate-900">
-                    {group.label} ({groupMembers.length})
-                  </h2>
-                  <p className="text-xs text-slate-500">{group.description}</p>
-                </div>
-              </div>
+      {/* MODAL: Edit Pendiri / Anggota */}
+      <AdminModal
+        open={Boolean(editingId)}
+        onClose={() => setEditingId(null)}
+        title="Edit Nama, Jabatan & Foto Profil"
+      >
+        <form onSubmit={handleSaveEdit} className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-slate-500">
+                Kategori
+              </label>
+              <select
+                value={editGroup}
+                onChange={(e) => setEditGroup(e.target.value as OrgGroupKey)}
+                className="input mt-1 w-full"
+              >
+                {ORG_GROUP_META.map((g) => (
+                  <option key={g.key} value={g.key}>
+                    {g.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-slate-500">
+                Jabatan
+              </label>
+              <input
+                type="text"
+                value={editRole}
+                onChange={(e) => setEditRole(e.target.value)}
+                className="input mt-1 w-full"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-slate-500">
+                Urutan
+              </label>
+              <input
+                type="number"
+                min={0}
+                value={editSort}
+                onChange={(e) => setEditSort(e.target.value)}
+                className="input mt-1 w-full"
+                required
+              />
+            </div>
+          </div>
 
-              <div className="mt-5 space-y-4">
-                {groupMembers.map((m) => {
-                  const isEditing = editingId === m.id;
-                  const initial = m.fullName.trim().charAt(0).toUpperCase() || "R";
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-slate-500">
+                Nama Lengkap &amp; Gelar
+              </label>
+              <input
+                type="text"
+                value={editName}
+                onChange={(e) => setEditName(e.target.value)}
+                className="input mt-1 w-full"
+                required
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold uppercase text-slate-500">
+                Keterangan Singkat
+              </label>
+              <input
+                type="text"
+                value={editSubtitle}
+                onChange={(e) => setEditSubtitle(e.target.value)}
+                className="input mt-1 w-full"
+              />
+            </div>
+          </div>
 
-                  return (
-                    <div key={m.id} className="rounded-2xl border border-slate-200 p-4 space-y-4">
-                      <div className="flex flex-wrap items-center justify-between gap-4">
-                        <div className="flex items-center gap-4 min-w-0">
-                          <div className="h-16 w-14 shrink-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 grid place-items-center">
-                            {m.photoUrl ? (
-                              <img
-                                src={m.photoUrl}
-                                alt={m.fullName}
-                                className="h-full w-full object-cover object-top"
-                              />
-                            ) : (
-                              <span className="text-lg font-black text-brand-green">{initial}</span>
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span
-                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                                  m.isHighlighted
-                                    ? "bg-brand-green text-white"
-                                    : "bg-slate-100 text-slate-700"
-                                }`}
-                              >
-                                {m.roleTitle}
-                              </span>
-                              <span className="text-[11px] text-slate-400">
-                                Urutan #{m.sortOrder}
-                              </span>
-                              {!m.isActive && (
-                                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700 border border-amber-200">
-                                  Disembunyikan
-                                </span>
-                              )}
-                            </div>
-                            <h3 className="mt-1 font-bold text-slate-900">{m.fullName}</h3>
-                            {m.subtitle && (
-                              <p className="text-xs text-slate-500">{m.subtitle}</p>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => (isEditing ? setEditingId(null) : startEdit(m))}
-                            className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-brand-green hover:text-brand-green"
-                          >
-                            {isEditing ? "Tutup Edit" : "Edit Nama & Foto"}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => handleToggleActive(m)}
-                            className="rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-50"
-                          >
-                            {m.isActive ? "Sembunyikan" : "Tampilkan"}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => handleDelete(m)}
-                            className="rounded-xl border border-rose-200 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-50"
-                          >
-                            Hapus
-                          </button>
-                        </div>
-                      </div>
-
-                      {isEditing && (
-                        <form
-                          onSubmit={handleSaveEdit}
-                          className="space-y-4 border-t border-slate-100 pt-4"
-                        >
-                          <div className="grid gap-3 md:grid-cols-3">
-                            <div>
-                              <label className="block text-[11px] font-bold uppercase text-slate-500">
-                                Kategori
-                              </label>
-                              <select
-                                value={editGroup}
-                                onChange={(e) => setEditGroup(e.target.value as OrgGroupKey)}
-                                className="input mt-1 w-full"
-                              >
-                                {ORG_GROUP_META.map((g) => (
-                                  <option key={g.key} value={g.key}>
-                                    {g.label}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                            <div>
-                              <label className="block text-[11px] font-bold uppercase text-slate-500">
-                                Jabatan
-                              </label>
-                              <input
-                                type="text"
-                                value={editRole}
-                                onChange={(e) => setEditRole(e.target.value)}
-                                className="input mt-1 w-full"
-                                required
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-[11px] font-bold uppercase text-slate-500">
-                                Urutan
-                              </label>
-                              <input
-                                type="number"
-                                min={0}
-                                value={editSort}
-                                onChange={(e) => setEditSort(e.target.value)}
-                                className="input mt-1 w-full"
-                                required
-                              />
-                            </div>
-                          </div>
-
-                          <div className="grid gap-3 md:grid-cols-2">
-                            <div>
-                              <label className="block text-[11px] font-bold uppercase text-slate-500">
-                                Nama Lengkap &amp; Gelar
-                              </label>
-                              <input
-                                type="text"
-                                value={editName}
-                                onChange={(e) => setEditName(e.target.value)}
-                                className="input mt-1 w-full"
-                                required
-                              />
-                            </div>
-                            <div>
-                              <label className="block text-[11px] font-bold uppercase text-slate-500">
-                                Keterangan Singkat
-                              </label>
-                              <input
-                                type="text"
-                                value={editSubtitle}
-                                onChange={(e) => setEditSubtitle(e.target.value)}
-                                className="input mt-1 w-full"
-                              />
-                            </div>
-                          </div>
-
-                          <div className="grid gap-3 md:grid-cols-[1fr_auto] items-center rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                            <div className="space-y-2">
-                              <label className="block text-[11px] font-bold uppercase text-slate-500">
-                                Ganti Foto Profil
-                              </label>
-                              <div className="flex flex-wrap items-center gap-3">
-                                <input
-                                  type="file"
-                                  accept="image/jpeg,image/png,image/webp"
-                                  onChange={(e) => handleFileSelect(e, setEditPhoto)}
-                                  className="text-xs text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-brand-green file:px-3 file:py-1 file:text-xs file:font-bold file:text-white"
-                                />
-                                {editPhoto && (
-                                  <button
-                                    type="button"
-                                    onClick={() => setEditPhoto("")}
-                                    className="text-xs font-bold text-rose-600 hover:underline"
-                                  >
-                                    Kosongkan Foto
-                                  </button>
-                                )}
-                              </div>
-                              <input
-                                type="text"
-                                value={editPhoto.startsWith("data:") ? "" : editPhoto}
-                                onChange={(e) => setEditPhoto(e.target.value)}
-                                placeholder="Atau masukkan URL foto (/pengurus/... / https://...)"
-                                className="input bg-white text-xs"
-                              />
-                            </div>
-                            <div className="h-20 w-16 overflow-hidden rounded-xl border border-slate-200 bg-white grid place-items-center">
-                              {editPhoto ? (
-                                <img
-                                  src={editPhoto}
-                                  alt="Preview"
-                                  className="h-full w-full object-cover object-top"
-                                />
-                              ) : (
-                                <span className="text-[10px] text-slate-400">Tanpa Foto</span>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="flex flex-wrap items-center justify-between gap-3">
-                            <div className="flex flex-wrap gap-4 text-xs font-semibold text-slate-600">
-                              <label className="flex items-center gap-1.5">
-                                <input
-                                  type="checkbox"
-                                  checked={editHighlight}
-                                  onChange={(e) => setEditHighlight(e.target.checked)}
-                                />
-                                Sorot lencana hijau
-                              </label>
-                              <label className="flex items-center gap-1.5">
-                                <input
-                                  type="checkbox"
-                                  checked={editActive}
-                                  onChange={(e) => setEditActive(e.target.checked)}
-                                />
-                                Tampilkan di Beranda
-                              </label>
-                            </div>
-                            <div className="flex gap-2">
-                              <button
-                                type="submit"
-                                disabled={busy}
-                                className="btn-primary text-xs py-2"
-                              >
-                                Simpan Perubahan
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => setEditingId(null)}
-                                className="btn-secondary text-xs py-2"
-                              >
-                                Batal
-                              </button>
-                            </div>
-                          </div>
-                        </form>
-                      )}
-                    </div>
-                  );
-                })}
-                {groupMembers.length === 0 && (
-                  <p className="rounded-2xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
-                    Belum ada anggota pada kategori {group.label}.
-                  </p>
+          <div className="grid gap-3 sm:grid-cols-[1fr_auto] items-center rounded-2xl border border-slate-200 bg-slate-50 p-3">
+            <div className="space-y-2">
+              <label className="block text-[11px] font-bold uppercase text-slate-500">
+                Ganti Foto Profil
+              </label>
+              <div className="flex flex-wrap items-center gap-3">
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => handleFileSelect(e, setEditPhoto)}
+                  className="text-xs text-slate-600 file:mr-3 file:rounded-full file:border-0 file:bg-brand-green file:px-3 file:py-1 file:text-xs file:font-bold file:text-white"
+                />
+                {editPhoto && (
+                  <button
+                    type="button"
+                    onClick={() => setEditPhoto("")}
+                    className="text-xs font-bold text-rose-600 hover:underline"
+                  >
+                    Kosongkan Foto
+                  </button>
                 )}
               </div>
+              <input
+                type="text"
+                value={editPhoto.startsWith("data:") ? "" : editPhoto}
+                onChange={(e) => setEditPhoto(e.target.value)}
+                placeholder="Atau masukkan URL foto (/pengurus/... / https://...)"
+                className="input bg-white text-xs"
+              />
             </div>
-          );
-        })}
-      </section>
+            <div className="h-20 w-16 overflow-hidden rounded-xl border border-slate-200 bg-white grid place-items-center">
+              {editPhoto ? (
+                <img src={editPhoto} alt="Preview" className="h-full w-full object-cover object-top" />
+              ) : (
+                <span className="text-[10px] text-slate-400">Tanpa Foto</span>
+              )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-4 text-xs font-semibold text-slate-600">
+            <label className="flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={editHighlight}
+                onChange={(e) => setEditHighlight(e.target.checked)}
+              />
+              Sorot lencana hijau
+            </label>
+            <label className="flex items-center gap-1.5">
+              <input
+                type="checkbox"
+                checked={editActive}
+                onChange={(e) => setEditActive(e.target.checked)}
+              />
+              Tampilkan di Beranda
+            </label>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setEditingId(null)}
+              className="btn-secondary text-xs"
+            >
+              Batal
+            </button>
+            <button type="submit" disabled={busy} className="btn-primary text-xs">
+              Simpan Perubahan
+            </button>
+          </div>
+        </form>
+      </AdminModal>
     </div>
   );
 }

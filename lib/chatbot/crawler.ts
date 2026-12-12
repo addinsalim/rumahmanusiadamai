@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { PROGRAM_DETAILS } from "@/lib/program-details";
 import { rupiah } from "@/lib/format";
 import { getCollectedAmountMap } from "@/lib/campaigns";
+import { getCmsSectionsMap } from "@/lib/cms";
 import { chunkText, generateEmbedding, sha256 } from "@/lib/chatbot/embeddings";
 import { validateCrawlUrl } from "@/lib/chatbot/security";
 import type { ChatbotKnowledgeType } from "@prisma/client";
@@ -268,12 +269,16 @@ export async function syncWebsiteKnowledge(
     }
   });
 
+  const cms = await getCmsSectionsMap();
+  const cmsContact = cms.contact.content;
+  const cmsFooter = cms.footer.content;
+
   // 1A. Profil Resmi Yayasan & 4 Pilar Program
   sources.push({
     title: "4 Pilar Program & Profil Yayasan Rumah Manusia Damai",
     sourceType: "WEBSITE_PAGE",
     sourceUrl: "/#program",
-    rawContent: `**Yayasan Rumah Manusia Damai (RMD)** adalah Lembaga Sosial dan Kemanusiaan yang mengusung tagline *"Menebar Kebaikan, Membangun Kemanusiaan, Mewujudkan Kedamaian."*
+    rawContent: `**Yayasan Rumah Manusia Damai (RMD)** adalah Lembaga Sosial dan Kemanusiaan yang mengusung tagline *"${cmsFooter.tagline}"*
 
 **4 Pilar Program Utama Yayasan Rumah Manusia Damai:**
 - **1. Wakaf Al-Qur'an** — Penyediaan, distribusi mushaf ke pelosok, dan pembinaan baca Al-Qur'an.
@@ -288,16 +293,16 @@ export async function syncWebsiteKnowledge(
     sourceType: "WEBSITE_PAGE",
     sourceUrl: "/#kontak",
     rawContent: `**Rekening Donasi Resmi:**
-- Bank Syariah Indonesia (**BSI**)
-- Nomor Rekening: **7383733288**
-- Atas Nama: **Yayasan Rumah Manusia Damai**
+- ${cmsContact.bankName} (**${cmsContact.bankShort}**)
+- Nomor Rekening: **${cmsContact.bankAccountNumber}**
+- Atas Nama: **${cmsContact.bankAccountHolder}**
 - Menerima ZISWAF (Zakat, Infak, Sedekah, Wakaf) dan donasi kemanusiaan.
 
 **Alamat Kantor Cabang (Branch Office):**
-Jln. Madrasah 2 No. 28 B, RT 06 RW 10, Duren Sawit, Jakarta Timur 13440 (lokasi tersedia di Google Maps pada halaman utama).
+${cmsContact.officeAddress} (lokasi tersedia di Google Maps pada halaman utama).
 
 **Kontak Resmi / WhatsApp Admin Yayasan:**
-- **+62878 5122 2239** (https://wa.me/6287851222239)`
+- **${cmsContact.whatsappNumber}** (https://wa.me/${cmsContact.whatsappDigits})`
   });
 
   // 1C. Susunan Pengurus & Struktur Organisasi Yayasan dari Database

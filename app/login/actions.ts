@@ -3,7 +3,7 @@
 import { signIn, signOut } from "@/auth";
 import { compare } from "bcryptjs";
 import { createAndStoreOtp, sendVerificationEmail } from "@/lib/mail";
-import { findUserByIdentifier } from "@/lib/auth-helpers";
+import { findUserByIdentifier, isAdminRoles } from "@/lib/auth-helpers";
 
 export type LoginResult = {
   success: boolean;
@@ -47,6 +47,8 @@ export async function loginWithCredentials(formData: FormData): Promise<LoginRes
     };
   }
 
+  const targetRedirect = isAdminRoles(roleCodes) ? "/admin" : "/dashboard";
+
   try {
     await signIn("credentials", {
       identifier: user.email,
@@ -55,12 +57,12 @@ export async function loginWithCredentials(formData: FormData): Promise<LoginRes
     });
   } catch (error: any) {
     if (error?.digest?.startsWith("NEXT_REDIRECT") || error?.message?.includes("NEXT_REDIRECT")) {
-      return { success: true, redirectTo: "/dashboard" };
+      return { success: true, redirectTo: targetRedirect };
     }
     return { success: false, error: "Gagal memproses sesi masuk. Silakan coba lagi." };
   }
 
-  return { success: true, redirectTo: "/dashboard" };
+  return { success: true, redirectTo: targetRedirect };
 }
 
 export async function loginWithGoogleAction() {

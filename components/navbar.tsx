@@ -38,33 +38,34 @@ export async function Navbar() {
         <div className="flex items-center gap-2 text-sm sm:gap-3">
           {session?.user ? (
             <>
-              {isAdmin && (
+              {isAdmin ? (
                 <Link
                   href="/admin"
-                  className="hidden sm:inline-flex rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-brand-green border border-emerald-200 hover:bg-emerald-100 transition"
+                  className="inline-flex rounded-full bg-brand-green px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition"
                 >
-                  Panel Admin
+                  Masuk Panel Admin
+                </Link>
+              ) : (
+                <Link
+                  href="/dashboard"
+                  className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1.5 pr-3 font-semibold text-slate-700 hover:border-brand-green/50 hover:text-brand-green transition"
+                >
+                  {userImage ? (
+                    <img
+                      src={userImage}
+                      alt={userName}
+                      referrerPolicy="no-referrer"
+                      className="h-7 w-7 rounded-full object-cover border border-slate-200"
+                    />
+                  ) : (
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-green text-xs font-bold text-white">
+                      {initial}
+                    </span>
+                  )}
+                  <span className="hidden sm:inline max-w-[130px] truncate">{userName}</span>
+                  <span className="sm:hidden text-xs">Profil</span>
                 </Link>
               )}
-              <Link
-                href="/dashboard"
-                className="flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pl-1.5 pr-3 font-semibold text-slate-700 hover:border-brand-green/50 hover:text-brand-green transition"
-              >
-                {userImage ? (
-                  <img
-                    src={userImage}
-                    alt={userName}
-                    referrerPolicy="no-referrer"
-                    className="h-7 w-7 rounded-full object-cover border border-slate-200"
-                  />
-                ) : (
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-green text-xs font-bold text-white">
-                    {initial}
-                  </span>
-                )}
-                <span className="hidden sm:inline max-w-[130px] truncate">{userName}</span>
-                <span className="sm:hidden text-xs">Profil</span>
-              </Link>
               <LogoutButton className="hidden md:inline-flex text-sm text-slate-600 hover:text-red-600 font-medium disabled:opacity-50" />
             </>
           ) : (
