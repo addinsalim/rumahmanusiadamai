@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { OFFICIAL_WHATSAPP_NUMBER } from "@/lib/constants";
 import { findUserByIdentifier } from "@/lib/auth-helpers";
 import {
   createPasswordResetOtp,
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
         success: true,
         smtpConfigured: false,
         message:
-          "Permintaan diterima, namun layanan pengiriman email otomatis (SMTP) belum diaktifkan di server. Untuk bantuan reset password cepat, silakan hubungi WhatsApp resmi Admin Yayasan di +62878 5122 2239."
+          `Permintaan diterima, namun layanan pengiriman email otomatis (SMTP) belum diaktifkan di server. Untuk bantuan reset password cepat, silakan hubungi WhatsApp resmi Admin Yayasan di ${OFFICIAL_WHATSAPP_NUMBER}.`
       });
     }
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { OFFICIAL_WHATSAPP_DIGITS, OFFICIAL_WHATSAPP_NUMBER } from "@/lib/constants";
 
 const PRESETS = [25000, 50000, 100000, 250000, 500000, 1000000];
 
@@ -123,12 +124,12 @@ export function DonationForm({ campaignId }: { campaignId: string }) {
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <a
-            href={`https://wa.me/6287851222239?text=${waText}`}
+            href={`https://wa.me/${OFFICIAL_WHATSAPP_DIGITS}?text=${waText}`}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-primary flex-1 text-center"
           >
-            Konfirmasi via WhatsApp Admin (+62878 5122 2239)
+            Konfirmasi via WhatsApp Admin ({OFFICIAL_WHATSAPP_NUMBER})
           </a>
           <Link href="/dashboard" className="btn-secondary flex-1 text-center">
             Pantau di Ruang Donatur

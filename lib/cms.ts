@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { OFFICIAL_WHATSAPP_DIGITS, OFFICIAL_WHATSAPP_NUMBER } from "@/lib/constants";
 
 export type CmsSectionKey =
   | "hero"
@@ -126,7 +127,7 @@ export const CMS_SECTION_DEFS: CmsSectionMeta[] = [
       { key: "bankAccountNumber", label: "Nomor Rekening Resmi", type: "text" },
       { key: "bankAccountHolder", label: "Atas Nama Rekening", type: "text" },
       { key: "whatsappNumber", label: "Nomor WhatsApp (Tampilan)", type: "text" },
-      { key: "whatsappDigits", label: "Nomor WhatsApp (Angka wa.me, cth: 6287851222239)", type: "text" },
+      { key: "whatsappDigits", label: "Nomor WhatsApp (Angka wa.me, cth: 6281389832223)", type: "text" },
       { key: "serviceHours", label: "Jam Operasional Layanan", type: "text" },
       { key: "mapsSearchUrl", label: "Link Google Maps (Tombol Buka Rute)", type: "text" },
       { key: "mapsEmbedUrl", label: "URL Embed Google Maps (iframe)", type: "text" }
@@ -139,8 +140,8 @@ export const CMS_SECTION_DEFS: CmsSectionMeta[] = [
       bankShort: "BSI",
       bankAccountNumber: "7383733288",
       bankAccountHolder: "Yayasan Rumah Manusia Damai",
-      whatsappNumber: "+62878 5122 2239",
-      whatsappDigits: "6287851222239",
+      whatsappNumber: OFFICIAL_WHATSAPP_NUMBER,
+      whatsappDigits: OFFICIAL_WHATSAPP_DIGITS,
       serviceHours: "Layanan aktif setiap hari kerja (08.00 - 17.00 WIB).",
       mapsSearchUrl:
         "https://www.google.com/maps/search/?api=1&query=Jln.+Madrasah+2+No.+28+B+RT+06+RW+10+Duren+Sawit+Jakarta+Timur+13440",

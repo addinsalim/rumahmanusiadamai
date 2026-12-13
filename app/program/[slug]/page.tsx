@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { rupiah } from "@/lib/format";
 import { PROGRAM_DETAILS } from "@/lib/program-details";
 import { getCollectedAmountMap } from "@/lib/campaigns";
+import { getCmsSectionsMap } from "@/lib/cms";
 
 export const dynamic = "force-dynamic";
 
@@ -32,8 +33,8 @@ export default async function ProgramDetailPage({
   const program = PROGRAM_DETAILS[slug];
   if (!program) notFound();
 
-  // Ambil campaign aktif & dokumentasi nyata dari database untuk pilar ini
-  const [campaigns, dbDocs] = await Promise.all([
+  // Ambil campaign aktif, dokumentasi nyata, & CMS kontak untuk pilar ini
+  const [campaigns, dbDocs, cms] = await Promise.all([
     prisma.campaign.findMany({
       where: {
         status: "PUBLISHED",
@@ -48,8 +49,10 @@ export default async function ProgramDetailPage({
         pillar: { slug }
       },
       orderBy: { createdAt: "desc" }
-    })
+    }),
+    getCmsSectionsMap()
   ]);
+  const contact = cms.contact.content;
   const collectedMap = await getCollectedAmountMap(campaigns.map((c) => c.id));
 
   // Ambil 3 pilar lainnya untuk navigasi lintas program
@@ -118,7 +121,7 @@ export default async function ProgramDetailPage({
                 </p>
               </div>
               <a
-                href={`https://wa.me/6287851222239?text=Assalamu%27alaikum,%20saya%20ingin%20berdonasi%20untuk%20program%20${encodeURIComponent(program.name)}`}
+                href={`https://wa.me/${contact.whatsappDigits}?text=Assalamu%27alaikum,%20saya%20ingin%20berdonasi%20untuk%20program%20${encodeURIComponent(program.name)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary mt-5 w-full text-xs inline-flex items-center justify-center gap-2"
@@ -266,7 +269,7 @@ export default async function ProgramDetailPage({
                 Pantau Pusat Transparansi
               </Link>
               <a
-                href={`https://wa.me/6287851222239?text=${encodeURIComponent(`Assalamu'alaikum Admin Yayasan Rumah Manusia Damai, saya ingin mendukung program ${program.name}.`)}`}
+                href={`https://wa.me/${contact.whatsappDigits}?text=${encodeURIComponent(`Assalamu'alaikum Admin Yayasan Rumah Manusia Damai, saya ingin mendukung program ${program.name}.`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-primary text-xs"
@@ -342,12 +345,12 @@ export default async function ProgramDetailPage({
 
             <div className="space-y-3">
               <a
-                href={`https://wa.me/6287851222239?text=Assalamu%27alaikum,%20saya%20sudah%20transfer%20donasi%20untuk%20program%20${encodeURIComponent(program.name)}`}
+                href={`https://wa.me/${contact.whatsappDigits}?text=Assalamu%27alaikum,%20saya%20sudah%20transfer%20donasi%20untuk%20program%20${encodeURIComponent(program.name)}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-between rounded-2xl bg-white px-5 py-3.5 text-sm font-bold text-slate-800 hover:bg-brand-mint transition shadow-sm"
               >
-                <span>Konfirmasi Donasi (+62878 5122 2239)</span>
+                <span>Konfirmasi Donasi ({contact.whatsappNumber})</span>
                 <span className="text-brand-green font-extrabold text-base">WhatsApp →</span>
               </a>
               <Link href="/transparansi" className="flex items-center justify-between rounded-2xl bg-white/10 px-5 py-3.5 text-sm font-semibold text-white hover:bg-white/20 transition border border-white/20">

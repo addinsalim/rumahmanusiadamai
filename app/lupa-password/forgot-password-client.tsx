@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { OFFICIAL_WHATSAPP_DIGITS, OFFICIAL_WHATSAPP_NUMBER } from "@/lib/constants";
 
 export default function ForgotPasswordClient({
   smtpConfigured
@@ -192,14 +193,14 @@ export default function ForgotPasswordClient({
               Pengiriman kode OTP via email otomatis belum aktif di server saat ini. Jika Anda tidak menerima email kode reset, silakan hubungi Admin Yayasan via WhatsApp resmi untuk dibantu reset akun secara langsung.
             </p>
             <a
-              href={`https://wa.me/6287851222239?text=${encodeURIComponent(
+              href={`https://wa.me/${OFFICIAL_WHATSAPP_DIGITS}?text=${encodeURIComponent(
                 `Assalamu'alaikum Admin Yayasan Rumah Manusia Damai, saya lupa password akun (${identifier || "email/no.HP saya"}). Mohon bantuannya untuk reset password.`
               )}`}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-xl bg-amber-600 px-3 py-2 text-xs font-bold text-white hover:bg-amber-700 transition"
             >
-              <span>Hubungi Admin WhatsApp (+62878 5122 2239)</span>
+              <span>Hubungi Admin WhatsApp ({OFFICIAL_WHATSAPP_NUMBER})</span>
               <span>&rarr;</span>
             </a>
           </div>

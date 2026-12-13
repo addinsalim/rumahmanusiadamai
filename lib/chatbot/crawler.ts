@@ -345,10 +345,10 @@ ${cmsContact.officeAddress} (lokasi tersedia di Google Maps pada halaman utama).
 - **Sosial Kemanusiaan / Humanitarian Aid** (Disaster relief and food packages)
 
 **Official Donation Bank Account:**
-Bank Syariah Indonesia (**BSI**) — Account Number: **7383733288** (a.n. Yayasan Rumah Manusia Damai).
+Bank Syariah Indonesia (**${cmsContact.bankShort}**) — Account Number: **${cmsContact.bankAccountNumber}** (a.n. ${cmsContact.bankAccountHolder}).
 
 **Office & Contact:**
-Jln. Madrasah 2 No. 28 B, RT 06 RW 10, Duren Sawit, Jakarta Timur 13440. Official Admin WhatsApp: **+62878 5122 2239**.`
+${cmsContact.officeAddress} Official Admin WhatsApp: **${cmsContact.whatsappNumber}**.`
   });
 
   // 2. Ke-4 Pilar Program & Dokumentasi Nyata dari Database (program_documentations)
@@ -470,10 +470,10 @@ Buka halaman /register (klik tombol Daftar), isi Nama Lengkap, Email Aktif, Nomo
 Buka halaman /login (klik tombol Masuk). Anda bisa masuk menggunakan Email ATAU Nomor Telepon beserta Password, atau memilih tombol "Lanjutkan dengan Akun Google" (Gmail). Untuk pengguna Gmail yang baru pertama kali masuk, sistem akan memverifikasi email satu kali saja dan menyinkronkan nama serta foto profil Gmail Anda.
 
 3. Bagaimana cara berdonasi?
-Masuk ke akun donatur, pilih salah satu campaign aktif di beranda atau halaman /program, klik "Donasi Sekarang", tentukan nominal donasi (bisa anonim/Hamba Allah atau tampilkan nama), lalu transfer ke Rekening BSI 7383733288 a.n. Yayasan Rumah Manusia Damai dan konfirmasi lewat WhatsApp Admin +62878 5122 2239 atau pantau statusnya di halaman /dashboard.
+Masuk ke akun donatur, pilih salah satu campaign aktif di beranda atau halaman /program, klik "Donasi Sekarang", tentukan nominal donasi (bisa anonim/Hamba Allah atau tampilkan nama), lalu transfer ke Rekening ${cmsContact.bankShort} ${cmsContact.bankAccountNumber} a.n. ${cmsContact.bankAccountHolder} dan konfirmasi lewat WhatsApp Admin ${cmsContact.whatsappNumber} atau pantau statusnya di halaman /dashboard.
 
 4. Bagaimana jika ingin berbicara dengan Admin atau Pengurus secara langsung?
-Anda dapat langsung meminta bantuan admin melalui chatbot ini (klik tombol "Hubungi Admin") atau menghubungi WhatsApp resmi Admin Yayasan di +62878 5122 2239.`
+Anda dapat langsung meminta bantuan admin melalui chatbot ini (klik tombol "Hubungi Admin") atau menghubungi WhatsApp resmi Admin Yayasan di ${cmsContact.whatsappNumber}.`
   });
 
   let totalChunks = 0;
