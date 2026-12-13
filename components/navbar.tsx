@@ -29,6 +29,7 @@ export async function Navbar() {
 
         <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
           <Link href="/#tentang" className="hover:text-brand-green transition">Tentang Kami</Link>
+          <Link href="/#visi-misi" className="hover:text-brand-green transition">Visi &amp; Misi</Link>
           <Link href="/#program" className="hover:text-brand-green transition">Program</Link>
           <Link href="/#pengurus" className="hover:text-brand-green transition">Pengurus</Link>
           <Link href="/#kontak" className="hover:text-brand-green transition">Kontak</Link>

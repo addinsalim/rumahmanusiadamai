@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { rupiah } from "@/lib/format";
 import { getCollectedAmountMap } from "@/lib/campaigns";
 import { ORG_GROUP_META } from "@/lib/organization";
-import { getCmsSectionsMap } from "@/lib/cms";
+import { getCmsSectionsMap, parseMisiList } from "@/lib/cms";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +25,8 @@ export default async function HomePage() {
   const collectedMap = await getCollectedAmountMap(campaigns.map((c) => c.id));
   const hero = cms.hero.content;
   const about = cms.about;
+  const visiMisi = cms.visi_misi;
+  const misiItems = parseMisiList(visiMisi.content.misiList || "");
   const contact = cms.contact.content;
   const transparency = cms.transparency_banner;
   const aboutValues = about.content.valuesCsv
@@ -188,6 +190,76 @@ export default async function HomePage() {
               <p className="mt-5 text-xs text-slate-500 leading-relaxed">
                 {about.content.commitmentNote}
               </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Visi dan Misi Yayasan */}
+      {visiMisi.isPublished && (
+        <section id="visi-misi" className="border-t border-slate-100 bg-gradient-to-b from-white to-brand-mint/30 py-20">
+          <div className="container-page">
+            <div className="max-w-3xl">
+              <p className="text-xs font-bold uppercase tracking-widest text-brand-green">
+                {visiMisi.content.badge}
+              </p>
+              <h2 className="mt-2 text-3xl font-extrabold text-slate-900 md:text-4xl">
+                {visiMisi.content.title}
+              </h2>
+              <p className="mt-3 text-sm md:text-base leading-relaxed text-slate-600">
+                {visiMisi.content.subtitle}
+              </p>
+            </div>
+
+            {/* Kartu Visi */}
+            <div className="mt-10 rounded-[2rem] bg-gradient-to-br from-brand-green to-[#0a6631] p-7 md:p-10 text-white shadow-xl">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-xs font-extrabold uppercase tracking-widest text-brand-lime">
+                <span className="h-2 w-2 rounded-full bg-brand-lime" />
+                Visi Yayasan
+              </span>
+              <blockquote className="mt-5 text-xl md:text-2xl lg:text-3xl font-bold leading-snug text-white">
+                &ldquo;{visiMisi.content.visi}&rdquo;
+              </blockquote>
+            </div>
+
+            {/* Daftar Misi */}
+            <div className="mt-10">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-xl font-extrabold text-slate-900">
+                  Misi Yayasan Rumah Manusia Damai
+                </h3>
+                <span className="rounded-full bg-brand-mint px-3.5 py-1 text-xs font-bold text-brand-green border border-emerald-200">
+                  {misiItems.length} Misi Utama
+                </span>
+              </div>
+
+              <div className="mt-6 grid gap-4 md:grid-cols-2">
+                {misiItems.map((item, idx) => {
+                  const isLastOdd = idx === misiItems.length - 1 && misiItems.length % 2 === 1;
+                  return (
+                    <article
+                      key={`${idx}-${item.title}`}
+                      className={`rounded-3xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-brand-green/40 hover:shadow-md ${
+                        isLastOdd ? "md:col-span-2" : ""
+                      }`}
+                    >
+                      <div className="flex items-start gap-4">
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-brand-mint text-sm font-extrabold text-brand-green border border-emerald-200">
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <h4 className="text-base font-bold text-slate-900">
+                            {item.title}
+                          </h4>
+                          <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                            {item.desc}
+                          </p>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </section>

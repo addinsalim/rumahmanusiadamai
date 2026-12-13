@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { PROGRAM_DETAILS } from "@/lib/program-details";
 import { rupiah } from "@/lib/format";
 import { getCollectedAmountMap } from "@/lib/campaigns";
-import { getCmsSectionsMap } from "@/lib/cms";
+import { getCmsSectionsMap, parseMisiList } from "@/lib/cms";
 import { chunkText, generateEmbedding, sha256 } from "@/lib/chatbot/embeddings";
 import { validateCrawlUrl } from "@/lib/chatbot/security";
 import type { ChatbotKnowledgeType } from "@prisma/client";
@@ -272,6 +272,18 @@ export async function syncWebsiteKnowledge(
   const cms = await getCmsSectionsMap();
   const cmsContact = cms.contact.content;
   const cmsFooter = cms.footer.content;
+  const cmsVisiMisi = cms.visi_misi.content;
+  const misiItems = parseMisiList(cmsVisiMisi.misiList || "");
+
+  // 1A-0. Visi dan Misi Yayasan
+  sources.push({
+    title: "Visi dan Misi Yayasan Rumah Manusia Damai",
+    sourceType: "WEBSITE_PAGE",
+    sourceUrl: "/#visi-misi",
+    rawContent: `**VISI Yayasan Rumah Manusia Damai:**\n${cmsVisiMisi.visi}\n\n**MISI Yayasan Rumah Manusia Damai:**\n${misiItems
+      .map((m, i) => `${i + 1}. **${m.title}:** ${m.desc}`)
+      .join("\n")}`
+  });
 
   // 1A. Profil Resmi Yayasan & 4 Pilar Program
   sources.push({

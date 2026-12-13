@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 export type CmsSectionKey =
   | "hero"
   | "about"
+  | "visi_misi"
   | "contact"
   | "transparency_banner"
   | "footer";
@@ -78,6 +79,38 @@ export const CMS_SECTION_DEFS: CmsSectionMeta[] = [
       valuesCsv: "Keimanan, Kepedulian, Persaudaraan, Gotong Royong, Perdamaian",
       commitmentNote:
         "*Yayasan tidak hanya berorientasi pada pemberian bantuan sesaat, tetapi juga membangun program pemberdayaan dan kemandirian agar manfaatnya berkelanjutan."
+    }
+  },
+  {
+    sectionKey: "visi_misi",
+    title: "Visi dan Misi Yayasan",
+    description: "Pernyataan Visi dan 7 poin Misi Yayasan Rumah Manusia Damai sebelum bagian 4 Pilar Program.",
+    fields: [
+      { key: "badge", label: "Lencana Seksi", type: "text" },
+      { key: "title", label: "Judul Seksi", type: "text" },
+      { key: "subtitle", label: "Deskripsi Singkat Seksi", type: "textarea" },
+      { key: "visi", label: "Pernyataan Visi", type: "textarea" },
+      {
+        key: "misiList",
+        label: "Daftar Misi (1 baris per poin, format: Judul Misi|Isi Misi)",
+        type: "textarea"
+      }
+    ],
+    defaults: {
+      badge: "Arah & Tujuan",
+      title: "Visi dan Misi Yayasan Rumah Manusia Damai",
+      subtitle:
+        "Menjadi pedoman dalam setiap ikhtiar sosial, pendidikan, kesehatan, pemberdayaan, dan kolaborasi kemanusiaan.",
+      visi: "Menjadi lembaga Sosial dan Kemanusiaan yang terpercaya, profesional, dan berkelanjutan dalam mewujudkan kehidupan manusia yang damai sejahtera, berpendidikan, sehat, dan bermartabat.",
+      misiList: [
+        "Misi Keagamaan|Menumbuhkan kecintaan terhadap Al-Qur'an dan nilai-nilai keislaman melalui gerakan wakaf Al-Qur'an dan pembinaan keagamaan.",
+        "Misi Pendidikan|Memperluas akses pendidikan yang berkualitas, inklusif, dan berkeadilan bagi seluruh lapisan masyarakat.",
+        "Misi Kesehatan|Meningkatkan kualitas kesehatan masyarakat melalui program pelayanan, pencegahan penyakit, dan bantuan kesehatan.",
+        "Misi Sosial Kemanusiaan|Membangun kepedulian dan solidaritas sosial dalam membantu masyarakat yang membutuhkan, kelompok rentan, dan korban bencana.",
+        "Misi Pemberdayaan|Mendorong kemandirian masyarakat melalui program pemberdayaan ekonomi dan pengembangan potensi sosial.",
+        "Misi Keberlanjutan|Mengembangkan pengelolaan dana sosial dan wakaf produktif secara amanah, transparan, profesional, dan berkelanjutan.",
+        "Misi Kolaborasi|Membangun kemitraan strategis dengan pemerintah, lembaga keagamaan, institusi pendidikan, dunia usaha, dan organisasi kemasyarakatan."
+      ].join("\n")
     }
   },
   {
@@ -192,4 +225,23 @@ export async function getCmsSectionsMap(): Promise<CmsSectionsMap> {
     };
   }
   return result;
+}
+
+/** Menguraikan daftar misi berbasis baris (`Judul|Deskripsi`) menjadi objek terstruktur. */
+export function parseMisiList(raw: string): { title: string; desc: string }[] {
+  return raw
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line, index) => {
+      const sep = line.indexOf("|");
+      if (sep === -1) {
+        return { title: `Misi ${index + 1}`, desc: line };
+      }
+      return {
+        title: line.slice(0, sep).trim() || `Misi ${index + 1}`,
+        desc: line.slice(sep + 1).trim()
+      };
+    })
+    .filter((item) => item.desc.length > 0);
 }

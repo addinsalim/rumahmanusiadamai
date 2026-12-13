@@ -13,7 +13,7 @@ import {
 const ALLOWED = ["CONTENT_ADMIN", "CAMPAIGN_ADMIN", "FINANCE_ADMIN", "SUPER_ADMIN"] as const;
 
 const patchSchema = z.object({
-  sectionKey: z.enum(["hero", "about", "contact", "transparency_banner", "footer"]),
+  sectionKey: z.enum(["hero", "about", "visi_misi", "contact", "transparency_banner", "footer"]),
   title: z.string().trim().min(3).max(150).optional(),
   isPublished: z.boolean().optional(),
   content: z.record(z.string(), z.string().max(5000)).optional(),

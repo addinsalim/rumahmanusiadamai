@@ -151,7 +151,7 @@ export function AdminCmsClient({
             CMS Section Website Publik
           </p>
           <p className="text-xs text-slate-600">
-            Ubah teks Hero, Tentang Kami, Kantor/Rekening/WhatsApp, Banner Transparansi, &amp; Footer melalui Modal Form. Sinkronkan AI Chatbot jika mengubah rekening atau kontak.
+            Ubah teks Hero, Tentang Kami, Visi &amp; Misi, Kantor/Rekening/WhatsApp, Banner Transparansi, &amp; Footer melalui Modal Form. Sinkronkan AI Chatbot jika mengubah profil, visi misi, rekening, atau kontak.
           </p>
         </div>
         <button
@@ -168,7 +168,10 @@ export function AdminCmsClient({
       <div className="grid gap-4">
         {definitions.map((def) => {
           const sec = sections[def.sectionKey];
-          const canHide = def.sectionKey === "about" || def.sectionKey === "transparency_banner";
+          const canHide =
+            def.sectionKey === "about" ||
+            def.sectionKey === "visi_misi" ||
+            def.sectionKey === "transparency_banner";
           const previewKeys = def.fields.slice(0, 3);
 
           return (

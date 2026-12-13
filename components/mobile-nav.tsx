@@ -15,6 +15,7 @@ export function MobileNav({
 
   const links = [
     { href: "/#tentang", label: "Tentang Kami" },
+    { href: "/#visi-misi", label: "Visi & Misi" },
     { href: "/#program", label: "Program" },
     { href: "/#pengurus", label: "Pengurus" },
     { href: "/#kontak", label: "Kontak" },
