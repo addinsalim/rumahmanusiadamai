@@ -99,51 +99,72 @@ export default async function HomePage() {
 
   return (
     <main>
-      {/* Hero Section */}
-      <section className="overflow-hidden bg-gradient-to-br from-brand-mint via-white to-white border-b border-slate-100">
-        <div className="container-page grid min-h-[540px] items-center gap-10 py-16 md:grid-cols-[1.1fr_.9fr]">
+      {/* Hero Section (Ringkas, Hangat & Mengundang Rasa Ingin Tahu) */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-brand-mint/70 via-white to-white border-b border-slate-100">
+        <div className="container-page grid min-h-[500px] items-center gap-10 py-12 md:py-16 md:grid-cols-[1.05fr_.95fr]">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-brand-lime/20 px-4 py-2 text-xs font-bold uppercase tracking-wider text-brand-green">
-              <span className="h-2 w-2 rounded-full bg-brand-green"></span>
+            <span className="inline-flex items-center gap-2 rounded-full bg-brand-lime/20 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-green">
+              <span className="h-2 w-2 rounded-full bg-brand-green animate-pulse" />
               {hero.badge}
             </span>
-            <h1 className="mt-6 max-w-2xl text-4xl font-extrabold leading-tight tracking-tight text-slate-900 md:text-5xl lg:text-6xl">
+            <h1 className="mt-5 max-w-xl text-4xl font-extrabold leading-[1.12] tracking-tight text-slate-900 md:text-5xl lg:text-6xl">
               {hero.title}
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">
+            <p className="mt-4 max-w-lg text-base md:text-lg leading-relaxed text-slate-600">
               {hero.subtitle}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#program" className="btn-primary">Jelajahi Program</a>
-              <a href="#tentang" className="btn-secondary">Profil Yayasan</a>
-              <a href="#pengurus" className="btn-secondary">Pengurus</a>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a href="#program" className="btn-primary gap-2">
+                <span>Jelajahi 4 Pilar</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a href="#tentang" className="btn-secondary bg-white/80 hover:border-brand-green hover:text-brand-green transition">
+                Kenali Yayasan
+              </a>
             </div>
-            <div className="mt-8 flex items-center gap-6 border-t border-slate-200/60 pt-6 text-xs text-slate-500">
-              <div>✓ ZISWAF Amanah</div>
-              <div>✓ Berkelanjutan</div>
-              <div>✓ Terbuka &amp; Akuntabel</div>
+            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-200/70 pt-5 text-xs font-medium text-slate-500">
+              <span>✓ Amanah &amp; Terpercaya</span>
+              <span>✓ Penyaluran Terpantau</span>
+              <Link href="/transparansi" className="font-semibold text-brand-green hover:underline">
+                Pusat Transparansi ↗
+              </Link>
             </div>
           </div>
+
           <div className="relative">
-            <div className="rounded-[2.5rem] bg-gradient-to-br from-brand-green to-[#0a6631] p-8 md:p-10 text-white shadow-2xl">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold tracking-widest text-brand-lime uppercase">{hero.cardBadge}</span>
-                <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-white/90">{hero.cardCategory}</span>
+            <div className="rounded-[2rem] border border-emerald-100 bg-white p-3.5 shadow-xl shadow-emerald-950/5">
+              <div className="relative overflow-hidden rounded-[1.5rem] bg-brand-mint/40">
+                <Image
+                  src="/hero-illustration.jpg"
+                  alt="Ilustrasi Yayasan Rumah Manusia Damai"
+                  width={960}
+                  height={720}
+                  priority
+                  className="aspect-[4/3] w-full object-cover"
+                />
+                <span className="absolute left-3.5 top-3.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-brand-green shadow-xs backdrop-blur-sm">
+                  {hero.cardCategory}
+                </span>
               </div>
-              <h2 className="mt-8 text-2xl md:text-3xl font-bold leading-snug">
-                {hero.cardHeading}
-              </h2>
-              <p className="mt-5 text-sm md:text-base leading-relaxed text-white/85">
-                {hero.cardBody}
-              </p>
-              <div className="mt-8 grid grid-cols-2 gap-3">
-                <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
-                  <div className="text-2xl font-extrabold text-brand-lime">4 Pilar</div>
-                  <div className="mt-1 text-xs text-white/80">Program utama pemberdayaan</div>
-                </div>
-                <div className="rounded-2xl bg-white/10 p-4 backdrop-blur-sm">
-                  <div className="text-2xl font-extrabold text-white">100%</div>
-                  <div className="mt-1 text-xs text-white/80">Komitmen amanah & transparansi</div>
+
+              <div className="px-2 pt-4 pb-1.5">
+                <p className="text-xs font-semibold text-slate-500">
+                  {hero.cardHeading}
+                </p>
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                  {programs.map((prog) => (
+                    <Link
+                      key={prog.slug}
+                      href={`/program/${prog.slug}`}
+                      className="group flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-brand-green/40 hover:bg-brand-mint/60 hover:text-brand-green"
+                    >
+                      <span className="flex items-center gap-2 truncate">
+                        <span>{prog.icon}</span>
+                        <span className="truncate">{prog.title}</span>
+                      </span>
+                      <span className="text-slate-400 group-hover:text-brand-green transition">→</span>
+                    </Link>
+                  ))}
                 </div>
               </div>
             </div>

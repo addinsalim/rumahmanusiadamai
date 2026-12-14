@@ -7,19 +7,35 @@ function ProgressTracker() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [navigating, setNavigating] = useState(false);
+  const [showPill, setShowPill] = useState(false);
+  const [targetArea, setTargetArea] = useState<"public" | "admin">("public");
 
-  // Selesaikan status loading setiap kali rute atau query parameter selesai berpindah
+  // Selesaikan status loading setiap kali rute selesai berpindah
   useEffect(() => {
     setNavigating(false);
+    setShowPill(false);
   }, [pathname, searchParams]);
 
   useEffect(() => {
+    let pillTimer: ReturnType<typeof setTimeout> | null = null;
     let safetyTimer: ReturnType<typeof setTimeout> | null = null;
 
-    const startLoading = () => {
-      setNavigating(true);
+    const clearTimers = () => {
+      if (pillTimer) clearTimeout(pillTimer);
       if (safetyTimer) clearTimeout(safetyTimer);
-      safetyTimer = setTimeout(() => setNavigating(false), 10000);
+    };
+
+    const startLoading = (nextPathname: string) => {
+      clearTimers();
+      setTargetArea(nextPathname.startsWith("/admin") ? "admin" : "public");
+      setNavigating(true);
+      setShowPill(false);
+      // Tampilkan pil lembut hanya jika transisi > 130ms agar tidak berkedip saat pindah instan
+      pillTimer = setTimeout(() => setShowPill(true), 130);
+      safetyTimer = setTimeout(() => {
+        setNavigating(false);
+        setShowPill(false);
+      }, 10000);
     };
 
     const handleClick = (event: MouseEvent) => {
@@ -45,36 +61,50 @@ function ProgressTracker() {
           nextUrl.search === window.location.search;
         if (isSameRoute) return;
 
-        startLoading();
+        startLoading(nextUrl.pathname);
       } catch {
         // Abaikan URL tidak valid
       }
     };
 
-    const handlePopState = () => startLoading();
+    const handlePopState = () => {
+      startLoading(window.location.pathname);
+    };
 
     document.addEventListener("click", handleClick, true);
     window.addEventListener("popstate", handlePopState);
     return () => {
       document.removeEventListener("click", handleClick, true);
       window.removeEventListener("popstate", handlePopState);
-      if (safetyTimer) clearTimeout(safetyTimer);
+      clearTimers();
     };
   }, []);
 
   if (!navigating) return null;
 
+  const isAdminTarget = targetArea === "admin" || pathname?.startsWith("/admin");
+
   return (
     <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-0 z-50">
-      <div className="h-1 w-full overflow-hidden bg-brand-mint/70">
-        <div className="h-full w-1/2 animate-[pulse_0.9s_ease-in-out_infinite] bg-gradient-to-r from-brand-green via-brand-lime to-brand-green" />
+      {/* Bar progres halus di tepi paling atas */}
+      <div className="h-[3px] w-full overflow-hidden bg-brand-mint/80">
+        <div className="nav-progress-sweep h-full w-1/3 rounded-full bg-gradient-to-r from-brand-green via-brand-lime to-brand-green shadow-[0_0_10px_rgba(17,139,68,0.45)]" />
       </div>
-      <div className="mt-3 flex justify-center px-4">
-        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white/95 px-4 py-1.5 text-xs font-bold text-brand-green shadow-md backdrop-blur">
-          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-brand-green border-t-transparent" />
-          <span>Memuat halaman...</span>
+
+      {/* Indikator status lembut untuk transisi halaman yang membutuhkan waktu */}
+      {showPill && (
+        <div className="mt-4 flex justify-center px-4">
+          <div className="inline-flex items-center gap-2.5 rounded-full border border-emerald-200/80 bg-white/95 px-4 py-2 text-xs font-semibold text-slate-700 shadow-lg shadow-emerald-950/5 backdrop-blur-md">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-green opacity-60" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-brand-green" />
+            </span>
+            <span>
+              {isAdminTarget ? "Menyiapkan Portal Admin..." : "Menyiapkan halaman..."}
+            </span>
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

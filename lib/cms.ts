@@ -28,26 +28,21 @@ export const CMS_SECTION_DEFS: CmsSectionMeta[] = [
   {
     sectionKey: "hero",
     title: "Hero Beranda (Sambutan Utama)",
-    description: "Judul utama, deskripsi sambutan, dan kartu prinsip di bagian paling atas Beranda.",
+    description: "Judul utama yang ringkas, subjudul singkat, dan tajuk kartu ilustrasi di bagian paling atas Beranda.",
     fields: [
       { key: "badge", label: "Lencana Atas", type: "text" },
-      { key: "title", label: "Judul Utama (Headline)", type: "text" },
-      { key: "subtitle", label: "Deskripsi Sambutan", type: "textarea" },
-      { key: "cardBadge", label: "Label Kartu Kanan", type: "text" },
-      { key: "cardCategory", label: "Kategori Kartu Kanan", type: "text" },
-      { key: "cardHeading", label: "Judul Kartu Kanan", type: "textarea" },
-      { key: "cardBody", label: "Isi Kartu Kanan", type: "textarea" }
+      { key: "title", label: "Judul Utama (Singkat & Menggugah)", type: "text" },
+      { key: "subtitle", label: "Subjudul Singkat (1 Kalimat)", type: "textarea" },
+      { key: "cardCategory", label: "Label Visual Kanan", type: "text" },
+      { key: "cardHeading", label: "Ajakan Kartu Program", type: "text" }
     ],
     defaults: {
       badge: "Yayasan Rumah Manusia Damai",
-      title: "Bersama Menebar Kebaikan, Membangun Kemandirian.",
+      title: "Satu Kebaikan, Sejuta Harapan.",
       subtitle:
-        "Lembaga sosial dan kemanusiaan yang berikhtiar menghimpun, mengelola, dan menyalurkan potensi ZISWAF dan kepedulian masyarakat melalui program pemberdayaan berkelanjutan.",
-      cardBadge: "Prinsip & Landasan",
-      cardCategory: "Lembaga Sosial & Kemanusiaan",
-      cardHeading: "Menjadi jalan hadirnya manfaat nyata yang berkelanjutan bagi masyarakat.",
-      cardBody:
-        "Bukan hanya berorientasi pada bantuan sesaat, tetapi membangun kemandirian agar manfaatnya dapat terus dirasakan oleh generasi sekarang maupun masa depan."
+        "Salurkan ZISWAF Anda untuk empat gerakan nyata yang amanah dan transparan.",
+      cardCategory: "ZISWAF & Kemanusiaan",
+      cardHeading: "Empat gerakan yang kami bangun bersama Anda:"
     }
   },
   {
