@@ -133,16 +133,16 @@ export default async function HomePage() {
 
           <div className="relative">
             <div className="rounded-[2rem] border border-emerald-100 bg-white p-3.5 shadow-xl shadow-emerald-950/5">
-              <div className="relative overflow-hidden rounded-[1.5rem] bg-brand-mint/40">
+              <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-[1.5rem] border border-emerald-50 bg-gradient-to-br from-brand-mint/50 via-white to-emerald-50/50 p-8 sm:p-10">
                 <Image
-                  src="/hero-illustration.jpg"
-                  alt="Ilustrasi Yayasan Rumah Manusia Damai"
-                  width={960}
-                  height={720}
+                  src="/logo.png"
+                  alt="Logo Yayasan Rumah Manusia Damai"
+                  width={640}
+                  height={320}
                   priority
-                  className="aspect-[4/3] w-full object-cover"
+                  className="h-auto max-h-40 w-auto max-w-full object-contain sm:max-h-44"
                 />
-                <span className="absolute left-3.5 top-3.5 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold text-brand-green shadow-xs backdrop-blur-sm">
+                <span className="absolute left-3.5 top-3.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-brand-green shadow-xs border border-emerald-100">
                   {hero.cardCategory}
                 </span>
               </div>
