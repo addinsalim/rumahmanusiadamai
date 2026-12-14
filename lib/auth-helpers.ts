@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { normalizeEmail } from "@/lib/security";
 
 const ADMIN_ROLE_CODES = [
   "CONTENT_ADMIN",
@@ -22,7 +23,7 @@ export async function findUserByIdentifier(rawIdentifier: string) {
 
   if (identifier.includes("@")) {
     return prisma.user.findUnique({
-      where: { email: identifier.toLowerCase() },
+      where: { email: normalizeEmail(identifier) },
       include: { userRoles: { include: { role: true } } }
     });
   }

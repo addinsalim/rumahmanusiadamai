@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireFinanceApprover } from "@/lib/rbac";
-import { errorResponse } from "@/lib/http";
+import { AppError, errorResponse } from "@/lib/http";
 
 const schema = z.object({ note: z.string().max(3000).optional() });
 
@@ -15,7 +15,9 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     await prisma.$transaction(async (tx) => {
       const allocation = await tx.allocation.findUnique({ where: { id } });
       if (!allocation || allocation.status !== "PENDING") throw new Error("CONFLICT");
-      if (allocation.requestedBy === reviewer.id) throw new Error("Tidak boleh menyetujui pengajuan sendiri.");
+      if (allocation.requestedBy === reviewer.id) {
+        throw new AppError("Tidak boleh menyetujui pengajuan sendiri.", 403);
+      }
 
       const changed = await tx.allocation.updateMany({
         where: { id, status: "PENDING" },

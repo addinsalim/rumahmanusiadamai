@@ -5,7 +5,11 @@ const COOKIE_NAME = "rmd_chat_sid";
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 
 function getSigningSecret(): string {
-  return process.env.AUTH_SECRET || "rmd-fallback-session-secret-key-change-me";
+  const secret = process.env.AUTH_SECRET;
+  if (!secret && process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET wajib dikonfigurasi di environment production.");
+  }
+  return secret || "rmd-local-dev-session-secret";
 }
 
 function signSessionId(sid: string): string {
@@ -59,6 +63,7 @@ export function getChatCookieOptions(value: string) {
     name: COOKIE_NAME,
     value,
     httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
     sameSite: "lax" as const,
     path: "/",
     maxAge: 60 * 60 * 24 * 90 // 90 hari
@@ -153,6 +158,10 @@ export function validateCrawlUrl(
 
   if (!["http:", "https:"].includes(parsed.protocol)) {
     return { valid: false, reason: "Hanya protokol HTTP/HTTPS yang diizinkan." };
+  }
+
+  if (parsed.username || parsed.password) {
+    return { valid: false, reason: "URL dengan kredensial embedded tidak diizinkan." };
   }
 
   const pathname = parsed.pathname.toLowerCase();

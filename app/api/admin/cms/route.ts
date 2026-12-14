@@ -3,7 +3,8 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAnyRole } from "@/lib/rbac";
-import { errorResponse } from "@/lib/http";
+import { AppError, errorResponse } from "@/lib/http";
+import { isTrustedGoogleMapsUrl } from "@/lib/security";
 import {
   CMS_SECTION_DEFS,
   getCmsSectionMeta,
@@ -48,6 +49,22 @@ export async function PATCH(request: Request) {
 
     const input = parsed.data;
     const def = getCmsSectionMeta(input.sectionKey);
+    if (!def) {
+      throw new AppError("Section CMS tidak ditemukan.", 404);
+    }
+
+    if (input.sectionKey === "contact" && input.content) {
+      for (const mapKey of ["mapsSearchUrl", "mapsEmbedUrl"] as const) {
+        const val = input.content[mapKey]?.trim();
+        if (val && !isTrustedGoogleMapsUrl(val)) {
+          throw new AppError("URL Google Maps harus menggunakan HTTPS dan domain resmi Google Maps.", 400);
+        }
+      }
+      const waDigits = input.content.whatsappDigits?.trim();
+      if (waDigits && !/^\d{8,16}$/.test(waDigits)) {
+        throw new AppError("Format nomor WhatsApp (wa.me) hanya boleh berisi 8-16 digit angka.", 400);
+      }
+    }
     if (!def) {
       return NextResponse.json({ error: "Section CMS tidak dikenali." }, { status: 404 });
     }

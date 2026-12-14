@@ -36,13 +36,16 @@ export async function POST(
     }
 
     await prisma.$transaction(async (tx) => {
-      await tx.donation.update({
-        where: { id },
+      const updated = await tx.donation.updateMany({
+        where: { id, status: "PENDING_PAYMENT" },
         data: {
           status: parsed.data.status,
           paidAt: parsed.data.status === "PAID" ? new Date() : null
         }
       });
+      if (updated.count !== 1) {
+        throw new Error("CONFLICT");
+      }
 
       await tx.donationStatusHistory.create({
         data: {

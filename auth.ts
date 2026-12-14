@@ -5,6 +5,8 @@ import { compare } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { createAndStoreOtp, sendVerificationEmail } from "@/lib/mail";
 import { findUserByIdentifier } from "@/lib/auth-helpers";
+import { consumeRateLimit, getRequestIp, normalizeEmail } from "@/lib/security";
+import { logSecurityEvent } from "@/lib/security-log";
 
 class EmailNotVerifiedError extends CredentialsSignin {
   code = "EMAIL_NOT_VERIFIED";
@@ -47,14 +49,25 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           throw new InvalidCredentialsError();
         }
 
+        const ip = await getRequestIp();
+        const normalizedKey = identifier.includes("@") ? normalizeEmail(identifier) : identifier.replace(/[^0-9+]/g, "");
+        const idLimit = consumeRateLimit(`auth-id:${normalizedKey}`, 10, 5 * 60_000);
+        const ipLimit = consumeRateLimit(`auth-ip:${ip}`, 30, 5 * 60_000);
+        if (!idLimit.allowed || !ipLimit.allowed) {
+          logSecurityEvent({ event: "LOGIN_RATE_LIMIT_BLOCKED", severity: "WARN", ip, identifier: normalizedKey });
+          throw new InvalidCredentialsError();
+        }
+
         const user = await findUserByIdentifier(identifier);
 
         if (!user || !user.isActive || !user.passwordHash) {
+          logSecurityEvent({ event: "LOGIN_USER_NOT_FOUND_OR_INACTIVE", severity: "WARN", ip, identifier: normalizedKey });
           throw new InvalidCredentialsError();
         }
 
         const valid = await compare(password, user.passwordHash);
         if (!valid) {
+          logSecurityEvent({ event: "LOGIN_INVALID_PASSWORD", severity: "WARN", ip, actorId: user.id, identifier: normalizedKey });
           throw new InvalidCredentialsError();
         }
 
@@ -86,7 +99,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     async signIn({ user, account, profile }) {
       if (account?.provider === "google") {
-        const email = user.email?.toLowerCase();
+        const email = user.email ? normalizeEmail(user.email) : undefined;
         if (!email) return false;
 
         // Cari user di database
@@ -196,7 +209,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user?.email) {
         // Ambil data user dari database agar konsisten dengan UUID sistem
         const record = await prisma.user.findUnique({
-          where: { email: user.email.toLowerCase() },
+          where: { email: normalizeEmail(user.email) },
           include: { userRoles: { include: { role: true } } }
         });
         if (record) {

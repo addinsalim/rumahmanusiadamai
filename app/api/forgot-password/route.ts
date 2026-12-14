@@ -7,6 +7,8 @@ import {
   isSmtpConfigured,
   sendPasswordResetEmail
 } from "@/lib/mail";
+import { consumeRateLimit, getRequestIp } from "@/lib/security";
+import { logSecurityEvent } from "@/lib/security-log";
 
 const schema = z.object({
   identifier: z
@@ -18,7 +20,17 @@ const schema = z.object({
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const ip = await getRequestIp(request);
+    const ipLimit = consumeRateLimit(`forgot-ip:${ip}`, 8, 60_000);
+    if (!ipLimit.allowed) {
+      logSecurityEvent({ event: "FORGOT_PASSWORD_RATE_LIMIT", severity: "WARN", ip });
+      return NextResponse.json(
+        { error: `Terlalu banyak permintaan. Coba lagi dalam ${ipLimit.retryAfterSec} detik.` },
+        { status: 429 }
+      );
+    }
+
+    const body = await request.json().catch(() => null);
     const parsed = schema.safeParse(body);
 
     if (!parsed.success) {

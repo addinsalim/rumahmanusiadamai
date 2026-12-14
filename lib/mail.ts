@@ -1,34 +1,45 @@
 import crypto from "crypto";
 import nodemailer from "nodemailer";
 import { prisma } from "@/lib/prisma";
+import { normalizeEmail } from "@/lib/security";
 
 const RESET_TOKEN_PREFIX = "reset:";
+const VERIFY_TOKEN_PREFIX = "verify:";
 
-export function generateOtpCode(): string {
-  return Math.floor(100000 + Math.random() * 900000).toString();
+function getOtpHmacSecret(): string {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret && process.env.NODE_ENV === "production") {
+    throw new Error("AUTH_SECRET wajib dikonfigurasi di environment production.");
+  }
+  return secret || "rmd-local-dev-otp-hmac-secret";
 }
 
-function hashResetOtp(cleanEmail: string, code: string): string {
+/** Menggunakan CSPRNG crypto.randomInt agar kode OTP tidak dapat ditebak. */
+export function generateOtpCode(): string {
+  return crypto.randomInt(100000, 1000000).toString();
+}
+
+function hashOtpToken(purpose: "verify" | "reset", cleanEmail: string, code: string): string {
   const digest = crypto
-    .createHash("sha256")
-    .update(`${cleanEmail}:${code.trim()}`)
+    .createHmac("sha256", getOtpHmacSecret())
+    .update(`${purpose}:${cleanEmail}:${code.trim()}`)
     .digest("hex");
-  return `pwd:${digest}`;
+  return `${purpose === "reset" ? "pwd" : "vrf"}:${digest}`;
 }
 
 export async function createAndStoreOtp(email: string): Promise<string> {
-  const cleanEmail = email.trim().toLowerCase();
+  const cleanEmail = normalizeEmail(email);
   const code = generateOtpCode();
   const expires = new Date(Date.now() + 15 * 60 * 1000); // 15 menit
 
   await prisma.verificationToken.deleteMany({
-    where: { identifier: cleanEmail }
+    where: { identifier: { in: [cleanEmail, `${VERIFY_TOKEN_PREFIX}${cleanEmail}`] } }
   });
 
   await prisma.verificationToken.create({
     data: {
-      identifier: cleanEmail,
-      token: code,
+      identifier: `${VERIFY_TOKEN_PREFIX}${cleanEmail}`,
+      token: hashOtpToken("verify", cleanEmail, code),
       expires
     }
   });
@@ -36,10 +47,43 @@ export async function createAndStoreOtp(email: string): Promise<string> {
   return code;
 }
 
+export async function verifyEmailOtp(
+  email: string,
+  code: string
+): Promise<{ valid: boolean; reason?: "INVALID" | "EXPIRED" }> {
+  const cleanEmail = normalizeEmail(email);
+  const identifier = `${VERIFY_TOKEN_PREFIX}${cleanEmail}`;
+  const hashed = hashOtpToken("verify", cleanEmail, code);
+
+  const record = await prisma.verificationToken.findFirst({
+    where: { identifier, token: hashed }
+  });
+
+  if (!record) {
+    return { valid: false, reason: "INVALID" };
+  }
+
+  if (new Date() > record.expires) {
+    await prisma.verificationToken.deleteMany({
+      where: { identifier, token: hashed }
+    });
+    return { valid: false, reason: "EXPIRED" };
+  }
+
+  return { valid: true };
+}
+
+export async function clearEmailVerificationOtps(email: string): Promise<void> {
+  const cleanEmail = normalizeEmail(email);
+  await prisma.verificationToken.deleteMany({
+    where: { identifier: { in: [cleanEmail, `${VERIFY_TOKEN_PREFIX}${cleanEmail}`] } }
+  });
+}
+
 export async function createPasswordResetOtp(
   email: string
 ): Promise<{ code: string; rateLimited: boolean; waitSeconds?: number }> {
-  const cleanEmail = email.trim().toLowerCase();
+  const cleanEmail = normalizeEmail(email);
   const identifier = `${RESET_TOKEN_PREFIX}${cleanEmail}`;
 
   const existing = await prisma.verificationToken.findFirst({
@@ -64,7 +108,7 @@ export async function createPasswordResetOtp(
   await prisma.verificationToken.create({
     data: {
       identifier,
-      token: hashResetOtp(cleanEmail, code),
+      token: hashOtpToken("reset", cleanEmail, code),
       expires
     }
   });
@@ -76,9 +120,9 @@ export async function verifyPasswordResetOtp(
   email: string,
   code: string
 ): Promise<{ valid: boolean; reason?: "INVALID" | "EXPIRED" }> {
-  const cleanEmail = email.trim().toLowerCase();
+  const cleanEmail = normalizeEmail(email);
   const identifier = `${RESET_TOKEN_PREFIX}${cleanEmail}`;
-  const hashed = hashResetOtp(cleanEmail, code);
+  const hashed = hashOtpToken("reset", cleanEmail, code);
 
   const record = await prisma.verificationToken.findFirst({
     where: { identifier, token: hashed }
@@ -99,7 +143,7 @@ export async function verifyPasswordResetOtp(
 }
 
 export async function clearPasswordResetOtps(email: string): Promise<void> {
-  const cleanEmail = email.trim().toLowerCase();
+  const cleanEmail = normalizeEmail(email);
   await prisma.verificationToken.deleteMany({
     where: { identifier: `${RESET_TOKEN_PREFIX}${cleanEmail}` }
   });

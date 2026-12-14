@@ -4,6 +4,14 @@ import { hash } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { findUserByIdentifier } from "@/lib/auth-helpers";
 import { clearPasswordResetOtps, verifyPasswordResetOtp } from "@/lib/mail";
+import {
+  clearFailures,
+  consumeRateLimit,
+  getFailureCount,
+  getRequestIp,
+  recordFailure
+} from "@/lib/security";
+import { logSecurityEvent } from "@/lib/security-log";
 
 const schema = z
   .object({
@@ -22,9 +30,18 @@ const schema = z
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const parsed = schema.safeParse(body);
+    const ip = await getRequestIp(request);
+    const ipLimit = consumeRateLimit(`reset-ip:${ip}`, 12, 60_000);
+    if (!ipLimit.allowed) {
+      logSecurityEvent({ event: "RESET_PASSWORD_RATE_LIMIT", severity: "WARN", ip });
+      return NextResponse.json(
+        { error: `Terlalu banyak percobaan. Coba lagi dalam ${ipLimit.retryAfterSec} detik.` },
+        { status: 429 }
+      );
+    }
 
+    const body = await request.json().catch(() => null);
+    const parsed = schema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues?.[0]?.message || "Data reset password tidak valid." },
@@ -42,13 +59,36 @@ export async function POST(request: Request) {
       );
     }
 
+    const failKey = `reset-otp-fail:${user.email}`;
+    if (getFailureCount(failKey) >= 5) {
+      await clearPasswordResetOtps(user.email);
+      logSecurityEvent({ event: "RESET_OTP_BRUTEFORCE_LOCKED", severity: "WARN", ip, identifier: user.email });
+      return NextResponse.json(
+        { error: "Terlalu banyak percobaan kode salah. Kode dibatalkan, silakan minta kode baru." },
+        { status: 429 }
+      );
+    }
+
     const check = await verifyPasswordResetOtp(user.email, code);
     if (!check.valid) {
+      const fails = recordFailure(failKey, 15 * 60_000);
+      if (fails >= 5) {
+        await clearPasswordResetOtps(user.email);
+      }
+      logSecurityEvent({
+        event: "RESET_OTP_FAILED",
+        severity: "WARN",
+        ip,
+        identifier: user.email,
+        detail: `${check.reason} (fail ${fails}/5)`
+      });
       const msg =
         check.reason === "EXPIRED"
           ? "Kode reset password telah kedaluwarsa (berlaku 15 menit). Silakan minta kode baru."
-          : "Kode verifikasi salah atau tidak ditemukan.";
-      return NextResponse.json({ error: msg }, { status: 400 });
+          : fails >= 5
+            ? "Terlalu banyak percobaan kode salah. Silakan minta kode reset password baru."
+            : "Kode verifikasi salah atau tidak ditemukan.";
+      return NextResponse.json({ error: msg }, { status: fails >= 5 ? 429 : 400 });
     }
 
     const passwordHash = await hash(newPassword, 12);
@@ -61,6 +101,8 @@ export async function POST(request: Request) {
     });
 
     await clearPasswordResetOtps(user.email);
+    clearFailures(failKey);
+    logSecurityEvent({ event: "PASSWORD_RESET_COMPLETED", actorId: user.id, ip, identifier: user.email });
 
     return NextResponse.json({
       success: true,
