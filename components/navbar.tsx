@@ -1,14 +1,23 @@
 import Link from "next/link";
 import Image from "next/image";
 import { auth } from "@/auth";
+import { prisma } from "@/lib/prisma";
 import { isAdminRoles } from "@/lib/auth-helpers";
 import { LogoutButton } from "@/components/logout-button";
 import { MobileNav } from "@/components/mobile-nav";
 
 export async function Navbar() {
   const session = await auth();
-  const userName = session?.user?.name || "Donatur";
-  const userImage = session?.user?.image;
+  const freshUser = session?.user?.id
+    ? await prisma.user
+        .findUnique({
+          where: { id: session.user.id },
+          select: { name: true, image: true }
+        })
+        .catch(() => null)
+    : null;
+  const userName = freshUser?.name || session?.user?.name || "Donatur";
+  const userImage = freshUser !== null ? freshUser.image : session?.user?.image;
   const initial = userName.trim().charAt(0).toUpperCase() || "D";
   const roles = session?.user?.roles ?? [];
   const isAdmin = isAdminRoles(roles);

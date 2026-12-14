@@ -137,12 +137,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             return false;
           }
 
-          // Pengguna sudah ada: perbarui profil (nama & foto) dari akun Google
+          // Pengguna sudah ada: pertahankan nama & foto hasil edit donatur jika sudah ada
           await prisma.user.update({
             where: { id: dbUser.id },
             data: {
-              name: user.name || (profile?.name as string) || dbUser.name,
-              image: user.image || (profile?.picture as string) || dbUser.image
+              name: dbUser.name || user.name || (profile?.name as string) || "Donatur RMD",
+              image: dbUser.image || user.image || (profile?.picture as string) || null
             }
           });
 
@@ -203,7 +203,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           token.sub = record.id;
           token.name = record.name;
           token.email = record.email;
-          token.picture = record.image;
+          token.picture = record.image?.startsWith("data:") ? null : record.image;
           token.roles = record.userRoles.map((item) => item.role.code);
         }
       } else if (token.sub && !token.roles) {
@@ -214,7 +214,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (record) {
           token.roles = record.userRoles.map((item) => item.role.code);
           token.name = record.name;
-          token.picture = record.image;
+          token.picture = record.image?.startsWith("data:") ? null : record.image;
         }
       }
       return token;

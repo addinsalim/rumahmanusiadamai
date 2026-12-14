@@ -76,7 +76,7 @@ model User {
   name           String    @db.VarChar(150)
   email          String    @unique @db.VarChar(191)
   emailVerified  DateTime? @map("email_verified") @db.DateTime(3)
-  image          String?   @db.VarChar(500)
+  image          String?   @db.LongText
   phone          String?   @db.VarChar(30)
   passwordHash   String?   @map("password_hash") @db.VarChar(255)
   isActive       Boolean   @default(true) @map("is_active")
