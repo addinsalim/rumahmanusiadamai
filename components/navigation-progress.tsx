@@ -10,10 +10,35 @@ function ProgressTracker() {
   const [showPill, setShowPill] = useState(false);
   const [targetArea, setTargetArea] = useState<"public" | "admin">("public");
 
-  // Selesaikan status loading setiap kali rute selesai berpindah
+  // Selesaikan status loading setiap kali rute selesai berpindah & pastikan anchor #hash ter-scroll mulus
   useEffect(() => {
     setNavigating(false);
     setShowPill(false);
+
+    const hash = typeof window !== "undefined" ? window.location.hash : "";
+    if (!hash || hash.length < 2) return;
+
+    const targetId = decodeURIComponent(hash.slice(1));
+    let attempts = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const tryScroll = () => {
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+      attempts += 1;
+      if (attempts < 25) {
+        timer = setTimeout(tryScroll, 80);
+      }
+    };
+
+    // Beri jeda 1 frame agar Suspense/DOM selesai dirender
+    timer = setTimeout(tryScroll, 60);
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, [pathname, searchParams]);
 
   useEffect(() => {

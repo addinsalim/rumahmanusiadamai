@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { rupiah } from "@/lib/format";
+import { DonorDonateButton } from "@/components/donor-donate-button";
 
 export const dynamic = "force-dynamic";
 
@@ -25,12 +26,20 @@ export default async function DashboardPage() {
   if (isAdmin) redirect("/admin");
   const hasGoogle = dbUser?.accounts.some((acc) => acc.provider === "google") ?? false;
 
-  const donations = await prisma.donation.findMany({
-    where: { userId: session.user.id },
-    include: { campaign: true },
-    orderBy: { createdAt: "desc" },
-    take: 20
-  });
+  const [donations, publishedCampaigns] = await Promise.all([
+    prisma.donation.findMany({
+      where: { userId: session.user.id },
+      include: { campaign: true },
+      orderBy: { createdAt: "desc" },
+      take: 20
+    }),
+    prisma.campaign.findMany({
+      where: { status: "PUBLISHED" },
+      select: { id: true, slug: true, title: true },
+      orderBy: { publishedAt: "desc" },
+      take: 4
+    })
+  ]);
   const totalPaid = donations
     .filter((item) => item.status === "PAID")
     .reduce((sum, item) => sum + item.amount, 0n);
@@ -91,9 +100,7 @@ export default async function DashboardPage() {
             </div>
           </div>
 
-          <Link href="/#program" className="btn-primary self-start sm:self-center">
-            Salurkan Donasi
-          </Link>
+          <DonorDonateButton campaigns={publishedCampaigns} />
         </div>
       </section>
 

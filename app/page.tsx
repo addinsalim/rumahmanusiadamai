@@ -174,7 +174,7 @@ export default async function HomePage() {
 
       {/* Profil dan Latar Belakang */}
       {about.isPublished && (
-        <section id="tentang" className="container-page py-20">
+        <section id="tentang" className="container-page py-20 scroll-mt-16">
           <div className="max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-widest text-brand-green">
               {about.content.badge}
@@ -218,7 +218,7 @@ export default async function HomePage() {
 
       {/* Visi dan Misi Yayasan */}
       {visiMisi.isPublished && (
-        <section id="visi-misi" className="border-t border-slate-100 bg-gradient-to-b from-white to-brand-mint/30 py-20">
+        <section id="visi-misi" className="border-t border-slate-100 bg-gradient-to-b from-white to-brand-mint/30 py-20 scroll-mt-16">
           <div className="container-page">
             <div className="max-w-3xl">
               <p className="text-xs font-bold uppercase tracking-widest text-brand-green">
@@ -287,7 +287,7 @@ export default async function HomePage() {
       )}
 
       {/* Program Utama & Rincian Kegiatan */}
-      <section id="program" className="bg-slate-50 py-20 border-y border-slate-200">
+      <section id="program" className="bg-slate-50 py-20 border-y border-slate-200 scroll-mt-16">
         <div className="container-page">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -346,7 +346,7 @@ export default async function HomePage() {
 
       {/* Campaign Pilihan */}
       {campaigns.length > 0 && (
-        <section className="bg-white py-20">
+        <section id="campaign" className="bg-white py-20 scroll-mt-16">
           <div className="container-page">
             <p className="text-xs font-bold uppercase tracking-widest text-brand-green">Donasi Sekarang</p>
             <h2 className="mt-2 text-3xl font-extrabold text-slate-900">Campaign Pilihan</h2>
@@ -383,7 +383,7 @@ export default async function HomePage() {
       )}
 
       {/* Susunan Pengurus Yayasan */}
-      <section id="pengurus" className="container-page py-20">
+      <section id="pengurus" className="container-page py-20 scroll-mt-16">
         <div className="text-center max-w-2xl mx-auto">
           <p className="text-xs font-bold uppercase tracking-widest text-brand-green">Struktur Organisasi</p>
           <h2 className="mt-2 text-3xl font-extrabold text-slate-900 md:text-4xl">
@@ -472,7 +472,7 @@ export default async function HomePage() {
       </section>
 
       {/* Informasi Kontak & Rekening Resmi */}
-      <section id="kontak" className="bg-slate-50 py-20 border-t border-slate-200">
+      <section id="kontak" className="bg-slate-50 py-20 border-t border-slate-200 scroll-mt-16">
         <div className="container-page">
           <div className="max-w-2xl">
             <span className="inline-block rounded-full bg-brand-lime/20 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-green">
