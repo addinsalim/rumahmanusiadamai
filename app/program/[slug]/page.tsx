@@ -350,8 +350,17 @@ export default async function ProgramDetailPage({
                 rel="noopener noreferrer"
                 className="flex items-center justify-between rounded-2xl bg-white px-5 py-3.5 text-sm font-bold text-slate-800 hover:bg-brand-mint transition shadow-sm"
               >
-                <span>Konfirmasi Donasi ({contact.whatsappNumber})</span>
+                <span>Konfirmasi Admin Utama ({contact.whatsappNumber})</span>
                 <span className="text-brand-green font-extrabold text-base">WhatsApp →</span>
+              </a>
+              <a
+                href={`https://wa.me/${contact.backupWhatsappDigits}?text=Assalamu%27alaikum,%20saya%20sudah%20transfer%20donasi%20untuk%20program%20${encodeURIComponent(program.name)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between rounded-2xl bg-white/10 px-5 py-3 text-xs font-semibold text-white hover:bg-white/20 transition border border-white/20"
+              >
+                <span>WhatsApp Cadangan ({contact.backupWhatsappNumber})</span>
+                <span>→</span>
               </a>
               <Link href="/transparansi" className="flex items-center justify-between rounded-2xl bg-white/10 px-5 py-3.5 text-sm font-semibold text-white hover:bg-white/20 transition border border-white/20">
                 <span>Lihat Laporan Transparansi</span>

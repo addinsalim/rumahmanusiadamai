@@ -2,7 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { OFFICIAL_WHATSAPP_DIGITS, OFFICIAL_WHATSAPP_NUMBER } from "@/lib/constants";
+import {
+  BACKUP_WHATSAPP_DIGITS,
+  BACKUP_WHATSAPP_NUMBER,
+  OFFICIAL_WHATSAPP_DIGITS,
+  OFFICIAL_WHATSAPP_NUMBER
+} from "@/lib/constants";
 
 const PRESETS = [25000, 50000, 100000, 250000, 500000, 1000000];
 
@@ -127,11 +132,19 @@ export function DonationForm({ campaignId }: { campaignId: string }) {
             href={`https://wa.me/${OFFICIAL_WHATSAPP_DIGITS}?text=${waText}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-primary flex-1 text-center"
+            className="btn-primary flex-1 text-center text-xs sm:text-sm"
           >
-            Konfirmasi via WhatsApp Admin ({OFFICIAL_WHATSAPP_NUMBER})
+            Konfirmasi Admin Utama ({OFFICIAL_WHATSAPP_NUMBER})
           </a>
-          <Link href="/dashboard" className="btn-secondary flex-1 text-center">
+          <a
+            href={`https://wa.me/${BACKUP_WHATSAPP_DIGITS}?text=${waText}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary text-center text-xs"
+          >
+            WA Cadangan ({BACKUP_WHATSAPP_NUMBER})
+          </a>
+          <Link href="/dashboard" className="btn-secondary text-center text-xs sm:text-sm">
             Pantau di Ruang Donatur
           </Link>
         </div>
@@ -151,11 +164,10 @@ export function DonationForm({ campaignId }: { campaignId: string }) {
               key={preset}
               type="button"
               onClick={() => setAmount(String(preset))}
-              className={`rounded-xl border py-2 text-xs font-bold transition ${
-                Number(amount) === preset
+              className={`rounded-xl border py-2 text-xs font-bold transition ${Number(amount) === preset
                   ? "border-brand-green bg-emerald-50 text-brand-green"
                   : "border-slate-200 bg-white text-slate-700 hover:border-brand-green/50"
-              }`}
+                }`}
             >
               {formatRp(preset)}
             </button>

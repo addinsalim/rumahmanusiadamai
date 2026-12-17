@@ -559,18 +559,33 @@ export default async function HomePage() {
                 <p className="mt-1 text-xs text-slate-500">
                   Hubungi kami untuk konfirmasi donasi, kemitraan, atau informasi program:
                 </p>
-                <div className="mt-4 space-y-2">
+                <div className="mt-4 space-y-2.5">
                   <a
-                    href={`https://wa.me/${contact.whatsappDigits}?text=Assalamu%27alaikum%20Admin%20Yayasan%20Rumah%20Manusia%20Damai%2C%20saya%20ingin%20berkomunikasi%20terkait%20donasi%20%2F%20informasi%20program.`}
+                    href={`https://wa.me/${contact.whatsappDigits}?text=Assalamu%27alaikum%20Admin%20Utama%20Yayasan%20Rumah%20Manusia%20Damai%2C%20saya%20ingin%20berkomunikasi%20terkait%20donasi%20%2F%20informasi%20program.`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center justify-between rounded-xl border border-brand-green/30 bg-brand-mint/40 px-4 py-3 text-sm font-bold text-slate-900 hover:border-brand-green hover:bg-brand-mint transition"
                   >
                     <div>
-                      <div className="text-xs font-semibold text-brand-green">WhatsApp Resmi Admin Yayasan</div>
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-brand-green">
+                        <span>WhatsApp Admin Utama</span>
+                      </div>
                       <div className="mt-0.5 text-base tracking-tight">{contact.whatsappNumber}</div>
                     </div>
-                    <span className="text-xs font-bold text-brand-green">Chat WhatsApp →</span>
+                    <span className="text-xs font-bold text-brand-green">Chat →</span>
+                  </a>
+
+                  <a
+                    href={`https://wa.me/${contact.backupWhatsappDigits}?text=Assalamu%27alaikum%20Admin%20Yayasan%20Rumah%20Manusia%20Damai%2C%20saya%20ingin%20berkomunikasi%20terkait%20donasi%20%2F%20informasi%20program.`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:border-brand-green hover:bg-brand-mint/30 transition"
+                  >
+                    <div>
+                      <div className="text-[11px] font-semibold text-slate-500">WhatsApp Admin Cadangan</div>
+                      <div className="mt-0.5 text-sm font-bold tracking-tight">{contact.backupWhatsappNumber}</div>
+                    </div>
+                    <span className="text-xs font-bold text-slate-600">Chat →</span>
                   </a>
                 </div>
               </div>

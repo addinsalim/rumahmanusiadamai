@@ -330,7 +330,8 @@ ${cmsLegalitas.summary}
 ${cmsContact.officeAddress} (lokasi tersedia di Google Maps pada halaman utama).
 
 **Kontak Resmi / WhatsApp Admin Yayasan:**
-- **${cmsContact.whatsappNumber}** (https://wa.me/${cmsContact.whatsappDigits})`
+- **Admin Utama:** **${cmsContact.whatsappNumber}** (https://wa.me/${cmsContact.whatsappDigits})
+- **Admin Cadangan:** **${cmsContact.backupWhatsappNumber}** (https://wa.me/${cmsContact.backupWhatsappDigits})`
   });
 
   // 1C. Susunan Pengurus & Struktur Organisasi Yayasan dari Database
@@ -365,7 +366,7 @@ ${cmsContact.officeAddress} (lokasi tersedia di Google Maps pada halaman utama).
 Bank Syariah Indonesia (**${cmsContact.bankShort}**) — Account Number: **${cmsContact.bankAccountNumber}** (a.n. ${cmsContact.bankAccountHolder}).
 
 **Office & Contact:**
-${cmsContact.officeAddress} Official Admin WhatsApp: **${cmsContact.whatsappNumber}**.`
+${cmsContact.officeAddress} Primary Admin WhatsApp: **${cmsContact.whatsappNumber}** | Backup Admin WhatsApp: **${cmsContact.backupWhatsappNumber}**.`
   });
 
   // 2. Ke-5 Pilar Program & Dokumentasi Nyata dari Database (program_documentations)
@@ -487,10 +488,10 @@ Buka halaman /register (klik tombol Daftar), isi Nama Lengkap, Email Aktif, Nomo
 Buka halaman /login (klik tombol Masuk). Anda bisa masuk menggunakan Email ATAU Nomor Telepon beserta Password, atau memilih tombol "Lanjutkan dengan Akun Google" (Gmail). Untuk pengguna Gmail yang baru pertama kali masuk, sistem akan memverifikasi email satu kali saja dan menyinkronkan nama serta foto profil Gmail Anda.
 
 3. Bagaimana cara berdonasi?
-Masuk ke akun donatur, pilih salah satu campaign aktif di beranda atau halaman /program, klik "Donasi Sekarang", tentukan nominal donasi (bisa anonim/Hamba Allah atau tampilkan nama), lalu transfer ke Rekening ${cmsContact.bankShort} ${cmsContact.bankAccountNumber} a.n. ${cmsContact.bankAccountHolder} dan konfirmasi lewat WhatsApp Admin ${cmsContact.whatsappNumber} atau pantau statusnya di halaman /dashboard.
+Masuk ke akun donatur, pilih salah satu campaign aktif di beranda atau halaman /program, klik "Donasi Sekarang", tentukan nominal donasi (bisa anonim/Hamba Allah atau tampilkan nama), lalu transfer ke Rekening ${cmsContact.bankShort} ${cmsContact.bankAccountNumber} a.n. ${cmsContact.bankAccountHolder} dan konfirmasi lewat WhatsApp Admin Utama ${cmsContact.whatsappNumber} (atau Cadangan ${cmsContact.backupWhatsappNumber}) atau pantau statusnya di halaman /dashboard.
 
 4. Bagaimana jika ingin berbicara dengan Admin atau Pengurus secara langsung?
-Anda dapat langsung meminta bantuan admin melalui chatbot ini (klik tombol "Hubungi Admin") atau menghubungi WhatsApp resmi Admin Yayasan di ${cmsContact.whatsappNumber}.`
+Anda dapat langsung meminta bantuan admin melalui chatbot ini (klik tombol "Hubungi Admin") atau menghubungi WhatsApp Admin Utama Yayasan di ${cmsContact.whatsappNumber} (Cadangan: ${cmsContact.backupWhatsappNumber}).`
   });
 
   let totalChunks = 0;

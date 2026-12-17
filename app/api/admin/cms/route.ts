@@ -60,9 +60,11 @@ export async function PATCH(request: Request) {
           throw new AppError("URL Google Maps harus menggunakan HTTPS dan domain resmi Google Maps.", 400);
         }
       }
-      const waDigits = input.content.whatsappDigits?.trim();
-      if (waDigits && !/^\d{8,16}$/.test(waDigits)) {
-        throw new AppError("Format nomor WhatsApp (wa.me) hanya boleh berisi 8-16 digit angka.", 400);
+      for (const digitsKey of ["whatsappDigits", "backupWhatsappDigits"] as const) {
+        const waDigits = input.content[digitsKey]?.trim();
+        if (waDigits && !/^\d{8,16}$/.test(waDigits)) {
+          throw new AppError("Format nomor WhatsApp (wa.me) hanya boleh berisi 8-16 digit angka.", 400);
+        }
       }
     }
     if (!def) {

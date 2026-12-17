@@ -70,13 +70,30 @@ export async function Footer() {
             <ul className="space-y-2 text-xs text-slate-600">
               <li>
                 <a
-                  href={`https://wa.me/${contactData.whatsappDigits}?text=Assalamu%27alaikum%20Admin%20Yayasan%20Rumah%20Manusia%20Damai%2C%20saya%20ingin%20bertanya%20seputar%20donasi%20dan%20program.`}
+                  href={`https://wa.me/${contactData.whatsappDigits}?text=Assalamu%27alaikum%20Admin%20Utama%20Yayasan%20Rumah%20Manusia%20Damai%2C%20saya%20ingin%20bertanya%20seputar%20donasi%20dan%20program.`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:border-brand-green hover:text-brand-green transition w-full"
+                  className="inline-flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-brand-mint/40 px-3 py-2.5 text-xs font-bold text-slate-800 hover:border-brand-green hover:text-brand-green transition w-full"
                 >
-                  <span className="text-brand-green font-bold">📞</span>
-                  <span>{contactData.whatsappNumber} (WhatsApp Admin)</span>
+                  <span className="flex items-center gap-2">
+                    <span className="text-brand-green font-bold">📞</span>
+                    <span>{contactData.whatsappNumber}</span>
+                  </span>
+                  <span className="text-[10px] font-bold uppercase text-brand-green">Utama</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={`https://wa.me/${contactData.backupWhatsappDigits}?text=Assalamu%27alaikum%20Admin%20Yayasan%20Rumah%20Manusia%20Damai%2C%20saya%20ingin%20bertanya%20seputar%20donasi%20dan%20program.`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-semibold text-slate-700 hover:border-brand-green hover:text-brand-green transition w-full"
+                >
+                  <span className="flex items-center gap-2">
+                    <span className="text-slate-400 font-bold">📞</span>
+                    <span>{contactData.backupWhatsappNumber}</span>
+                  </span>
+                  <span className="text-[10px] font-semibold uppercase text-slate-400">Cadangan</span>
                 </a>
               </li>
             </ul>

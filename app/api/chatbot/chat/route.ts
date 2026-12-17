@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
-import { OFFICIAL_WHATSAPP_NUMBER } from "@/lib/constants";
+import { BACKUP_WHATSAPP_NUMBER, OFFICIAL_WHATSAPP_NUMBER } from "@/lib/constants";
 import {
   checkRateLimit,
   detectLanguage,
@@ -67,7 +67,7 @@ export async function POST(request: Request) {
     });
     if (todayMessages >= settings.dailyMessageLimit) {
       return NextResponse.json(
-        { error: `Batas penggunaan pesan harian tercapai. Silakan hubungi WhatsApp resmi kami di ${OFFICIAL_WHATSAPP_NUMBER}.` },
+        { error: `Batas penggunaan pesan harian tercapai. Silakan hubungi WhatsApp Admin Utama kami di ${OFFICIAL_WHATSAPP_NUMBER} (Cadangan: ${BACKUP_WHATSAPP_NUMBER}).` },
         { status: 429 }
       );
     }
@@ -239,8 +239,8 @@ export async function POST(request: Request) {
 
       const confirmText =
         detectedLang === "en"
-          ? `Understood. I have forwarded this conversation to the Yayasan Rumah Manusia Damai Admin team (Status: **Waiting for Admin**). Our admin will join and reply here shortly.\n\nIf urgent, you can also reach our official WhatsApp at **${OFFICIAL_WHATSAPP_NUMBER}**.`
-          : `Baik, saya telah mengalihkan percakapan ini kepada tim Admin Yayasan Rumah Manusia Damai (Status: **Menunggu Admin**). Pesan Anda telah masuk ke dasbor Admin.\n\nUntuk respons cepat darurat, Anda juga dapat menghubungi WhatsApp resmi kami di **${OFFICIAL_WHATSAPP_NUMBER}**.`;
+          ? `Understood. I have forwarded this conversation to the Yayasan Rumah Manusia Damai Admin team (Status: **Waiting for Admin**). Our admin will join and reply here shortly.\n\nIf urgent, you can also reach our Primary WhatsApp Admin at **${OFFICIAL_WHATSAPP_NUMBER}** (Backup: **${BACKUP_WHATSAPP_NUMBER}**).`
+          : `Baik, saya telah mengalihkan percakapan ini kepada tim Admin Yayasan Rumah Manusia Damai (Status: **Menunggu Admin**). Pesan Anda telah masuk ke dasbor Admin.\n\nUntuk respons cepat darurat, Anda juga dapat menghubungi WhatsApp Admin Utama di **${OFFICIAL_WHATSAPP_NUMBER}** (Cadangan: **${BACKUP_WHATSAPP_NUMBER}**).`;
 
       const sysMsg = await prisma.chatbotMessage.create({
         data: {
