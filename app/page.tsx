@@ -5,6 +5,7 @@ import { rupiah } from "@/lib/format";
 import { getCollectedAmountMap } from "@/lib/campaigns";
 import { ORG_GROUP_META } from "@/lib/organization";
 import { getCmsSectionsMap, parseMisiList } from "@/lib/cms";
+import { PROGRAM_DETAILS } from "@/lib/program-details";
 import { LegalitasGallery } from "@/components/legalitas-gallery";
 
 export const dynamic = "force-dynamic";
@@ -36,68 +37,14 @@ export default async function HomePage() {
     .map((v) => v.trim())
     .filter(Boolean);
 
-  const programs = [
-    {
-      no: "1",
-      slug: "wakaf-al-quran",
-      icon: "📖",
-      title: "Wakaf Al-Qur'an",
-      desc: "Gerakan kebaikan untuk meningkatkan kecintaan dan pemahaman terhadap Al-Qur'an melalui penyediaan, distribusi, dan wakaf mushaf Al-Qur'an bagi masyarakat yang membutuhkan.",
-      activities: [
-        "Wakaf Al-Qur'an untuk masjid, musholla, pesantren, dan sekolah",
-        "Distribusi Al-Qur'an ke daerah terpencil",
-        "Program Al-Qur'an untuk anak yatim dan keluarga prasejahtera",
-        "Pembinaan dan kegiatan belajar membaca Al-Qur'an",
-        "Digitalisasi gerakan wakaf Al-Qur'an"
-      ]
-    },
-    {
-      no: "2",
-      slug: "pendidikan",
-      icon: "🎓",
-      title: "Pendidikan",
-      desc: "Membangun generasi yang cerdas, berkarakter, berakhlak mulia, dan memiliki kesempatan yang sama untuk memperoleh pendidikan yang berkualitas.",
-      activities: [
-        "Beasiswa pendidikan bagi anak yatim dan kurang mampu",
-        "Bantuan sarana dan prasarana pendidikan",
-        "Pendirian dan pengembangan rumah belajar",
-        "Pelatihan keterampilan dan pendidikan vokasi",
-        "Pendidikan karakter dan literasi",
-        "Program dana abadi pendidikan untuk keberlanjutan beasiswa"
-      ]
-    },
-    {
-      no: "3",
-      slug: "kesehatan",
-      icon: "🩺",
-      title: "Kesehatan",
-      desc: "Meningkatkan kualitas hidup masyarakat melalui akses pelayanan kesehatan yang terjangkau, merata, dan berorientasi pada pencegahan.",
-      activities: [
-        "Bantuan biaya pengobatan masyarakat prasejahtera",
-        "Pemeriksaan kesehatan gratis",
-        "Program kesehatan ibu dan anak",
-        "Penyediaan obat dan alat kesehatan",
-        "Penyediaan air bersih dan sanitasi",
-        "Edukasi pola hidup sehat dan pencegahan penyakit"
-      ]
-    },
-    {
-      no: "4",
-      slug: "sosial-kemanusiaan",
-      icon: "🤝",
-      title: "Sosial Kemanusiaan",
-      desc: "Membangun solidaritas dan kepedulian sosial untuk membantu sesama manusia tanpa membedakan latar belakang, suku, maupun golongan.",
-      activities: [
-        "Santunan anak yatim dan dhuafa",
-        "Bantuan pangan dan kebutuhan pokok",
-        "Bantuan tanggap darurat bencana",
-        "Program peduli lansia dan penyandang disabilitas",
-        "Bantuan rumah layak huni",
-        "Program pemberdayaan ekonomi keluarga",
-        "Gerakan perdamaian dan solidaritas kemanusiaan"
-      ]
-    }
-  ];
+  const programs = Object.values(PROGRAM_DETAILS).map((detail) => ({
+    no: detail.no,
+    slug: detail.slug,
+    icon: detail.icon,
+    title: detail.name,
+    desc: detail.summary,
+    activities: detail.activities.map((a) => a.title)
+  }));
 
   return (
     <main>
@@ -117,7 +64,7 @@ export default async function HomePage() {
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <a href="#program" className="btn-primary gap-2">
-                <span>Jelajahi 4 Pilar</span>
+                <span>Jelajahi 5 Pilar</span>
                 <span aria-hidden="true">→</span>
               </a>
               <a href="#tentang" className="btn-secondary bg-white/80 hover:border-brand-green hover:text-brand-green transition">
@@ -154,11 +101,13 @@ export default async function HomePage() {
                   {hero.cardHeading}
                 </p>
                 <div className="mt-2.5 grid grid-cols-2 gap-2">
-                  {programs.map((prog) => (
+                  {programs.map((prog, idx) => (
                     <Link
                       key={prog.slug}
                       href={`/program/${prog.slug}`}
-                      className="group flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-brand-green/40 hover:bg-brand-mint/60 hover:text-brand-green"
+                      className={`group flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50/70 px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-brand-green/40 hover:bg-brand-mint/60 hover:text-brand-green ${
+                        idx === programs.length - 1 && programs.length % 2 === 1 ? "col-span-2" : ""
+                      }`}
                     >
                       <span className="flex items-center gap-2 truncate">
                         <span>{prog.icon}</span>
@@ -352,7 +301,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-brand-green">Fokus & Aksi Nyata</p>
-              <h2 className="mt-2 text-3xl font-extrabold text-slate-900 md:text-4xl">4 Pilar Program Kebaikan</h2>
+              <h2 className="mt-2 text-3xl font-extrabold text-slate-900 md:text-4xl">5 Pilar Program Kebaikan</h2>
             </div>
             <p className="max-w-md text-sm text-slate-500">
               Ikhtiar terstruktur dan berkesinambungan untuk menjawab kebutuhan mendasar masyarakat.
@@ -360,8 +309,13 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {programs.map((prog) => (
-              <article key={prog.no} className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 md:p-8 shadow-sm transition hover:shadow-md">
+            {programs.map((prog, idx) => (
+              <article
+                key={prog.no}
+                className={`flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 md:p-8 shadow-sm transition hover:shadow-md ${
+                  idx === programs.length - 1 && programs.length % 2 === 1 ? "md:col-span-2" : ""
+                }`}
+              >
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-mint text-2xl">

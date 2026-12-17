@@ -376,7 +376,7 @@ export async function generateStreamingResponse(params: {
     answer =
       language === "en"
         ? "Hello! Welcome to Yayasan Rumah Manusia Damai. How can I help you today? You can ask about our 4 main programs, how to donate (BSI 7383733288), board members, office location, or registration."
-        : "Halo! Selamat datang di Yayasan Rumah Manusia Damai. 👋 Ada yang bisa saya bantu hari ini? Anda bisa menanyakan seputar 4 pilar program, cara berdonasi (BSI 7383733288), susunan pengurus, alamat kantor, atau cara daftar akun.";
+        : "Halo! Selamat datang di Yayasan Rumah Manusia Damai. 👋 Ada yang bisa saya bantu hari ini? Anda bisa menanyakan seputar 5 pilar program (Wakaf Al-Qur'an, Wakaf Air Bersih, Pendidikan, Kesehatan, Sosial Kemanusiaan), cara berdonasi (BSI 7383733288), susunan pengurus, alamat kantor, atau cara daftar akun.";
   } else if (isLowConfidence) {
     answer =
       language === "en"

@@ -140,7 +140,7 @@ export default async function DashboardPage() {
             </h2>
           </div>
           <Link href="/#program" className="text-xs font-bold text-brand-green hover:underline">
-            Lihat 4 Pilar Program →
+            Lihat 5 Pilar Program →
           </Link>
         </div>
 

@@ -72,9 +72,55 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
     documentations: []
   },
 
+  "wakaf-air-bersih": {
+    slug: "wakaf-air-bersih",
+    no: "2",
+    name: "Wakaf Air Bersih",
+    icon: "💧",
+    tagline: "Aliran ZISWAF & Wakaf Air Bersih yang Berkelanjutan untuk Daerah 3T",
+    summary:
+      "Program air bersih mendesak bagi saudara kita di wilayah rawan dan daerah 3T — menghadirkan akses air layak bagi rumah tangga, rumah ibadah, fasilitas umum, dan seluruh makhluk hidup.",
+    background:
+      "Kebutuhan akan sarana air bersih semakin mendesak karena hingga saat ini akses air layak belum merata di negeri ini. Meski secara nasional sekitar 92,64% rumah tangga (RT) telah memiliki akses air minum layak, masih ada 7,36% rumah tangga — terutama di wilayah terpencil, pelosok, dan daerah Tertinggal, Terdepan, Terluar (3T) — di mana jutaan jiwa belum dapat menikmati air bersih.\n\nMengikuti teladan Khalifah Utsman bin Affan radhiyallahu 'anhu yang mewakafkan Sumur Raumah untuk kepentingan umat di Madinah, Yayasan Rumah Manusia Damai (RMD) berkomitmen menjaga keberlanjutan manfaat wakaf sarana air bersih, bukan hanya untuk umat Islam, tetapi untuk seluruh masyarakat dan makhluk hidup yang membutuhkan. Dengan keikhlasan dan kepedulian kita, aliran Zakat, Infak, Sedekah, dan Wakaf menjadi aliran kebaikan yang membantu banyak orang mendapatkan air bersih setiap hari.",
+    targetBeneficiaries: [
+      "Rumah Tangga (RT) yang belum terjangkau air bersih layak, khususnya di daerah 3T",
+      "Rumah Ibadah (Masjid, Musholla, dan Pondok Pesantren)",
+      "Fasilitas Umum (Sekolah, Balai Masyarakat, Pos Kesehatan)",
+      "Seluruh masyarakat dan makhluk hidup yang membutuhkan"
+    ],
+    activities: [
+      {
+        code: "A",
+        title: "Pembangunan Sumur Bor & Sarana Air Bersih Daerah 3T",
+        desc: "Pembuatan sumur bor, menara penampung air, dan jaringan distribusi menuju permukiman terpencil, pelosok, dan kawasan Tertinggal, Terdepan, Terluar (3T)."
+      },
+      {
+        code: "B",
+        title: "Akses Air Bersih untuk Kebutuhan Rumah Tangga (RT)",
+        desc: "Menghadirkan sambungan dan titik ambil air layak konsumsi harian bagi jutaan warga pada 7,36% rumah tangga yang masih kekurangan air bersih."
+      },
+      {
+        code: "C",
+        title: "Wakaf Sarana Air Bersih untuk Rumah Ibadah",
+        desc: "Pengadaan tempat wudhu, instalasi pompa, dan sistem penyaringan air bersih bagi masjid, musholla, serta lembaga pembinaan keagamaan."
+      },
+      {
+        code: "D",
+        title: "Sarana Air Bersih untuk Fasilitas Umum & Makhluk Hidup",
+        desc: "Pemenuhan kebutuhan air bersih di fasilitas pendidikan, ruang publik, serta lingkungan sekitar agar memberi manfaat luas bagi seluruh makhluk hidup."
+      },
+      {
+        code: "E",
+        title: "Pemeliharaan Wakaf Produktif (Teladan Sumur Raumah)",
+        desc: "Pengelolaan dan perawatan fasilitas air bersih secara amanah dan berkelanjutan agar manfaatnya terus mengalir bagi generasi sekarang maupun mendatang."
+      }
+    ],
+    documentations: []
+  },
+
   pendidikan: {
     slug: "pendidikan",
-    no: "2",
+    no: "3",
     name: "Pendidikan",
     icon: "🎓",
     tagline: "Membuka Gerbang Masa Depan Generasi Bangsa",
@@ -125,7 +171,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
 
   kesehatan: {
     slug: "kesehatan",
-    no: "3",
+    no: "4",
     name: "Kesehatan",
     icon: "🩺",
     tagline: "Kesehatan Terjangkau, Masyarakat Kuat dan Sejahtera",
@@ -176,7 +222,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
 
   "sosial-kemanusiaan": {
     slug: "sosial-kemanusiaan",
-    no: "4",
+    no: "5",
     name: "Sosial Kemanusiaan",
     icon: "🤝",
     tagline: "Solidaritas Tanpa Batas, Menghadirkan Senyum dan Perdamaian",

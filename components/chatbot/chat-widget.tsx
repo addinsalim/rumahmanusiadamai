@@ -31,14 +31,14 @@ interface ConversationSummary {
 }
 
 const SUGGESTED_ID = [
-  "Apa saja 4 pilar program Yayasan Rumah Manusia Damai?",
+  "Apa saja 5 pilar program Yayasan Rumah Manusia Damai?",
   "Bagaimana cara berdonasi & nomor rekening resminya?",
   "Siapa saja susunan pengurus yayasan?",
   "Bagaimana cara daftar akun dan verifikasi email?"
 ];
 
 const SUGGESTED_EN = [
-  "What are the 4 main programs of Rumah Manusia Damai?",
+  "What are the 5 main programs of Rumah Manusia Damai?",
   "How can I donate and what is the official bank account?",
   "Who are the foundation's board members?",
   "Where is the foundation's office located?"

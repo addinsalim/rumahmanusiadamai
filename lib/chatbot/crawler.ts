@@ -258,12 +258,13 @@ export async function syncWebsiteKnowledge(
   // Hapus sumber lama gabungan '/' bila ada agar diganti sumber terpisah yang tajam & langsung ke inti
   await prisma.chatbotKnowledgeSource.deleteMany({
     where: {
-      sourceUrl: { in: ["/", "/#tentang"] },
+      sourceUrl: { in: ["/", "/#tentang", "/#program"] },
       sourceType: "WEBSITE_PAGE",
       title: {
         in: [
           "Profil Resmi, Kontak, Rekening & Pengurus Yayasan Rumah Manusia Damai",
-          "Profil Yayasan Rumah Manusia Damai"
+          "Profil Yayasan Rumah Manusia Damai",
+          "4 Pilar Program & Profil Yayasan Rumah Manusia Damai"
         ]
       }
     }
@@ -299,18 +300,19 @@ ${cmsLegalitas.summary}
       .join("\n")}`
   });
 
-  // 1A. Profil Resmi Yayasan & 4 Pilar Program
+  // 1A. Profil Resmi Yayasan & 5 Pilar Program
   sources.push({
-    title: "4 Pilar Program & Profil Yayasan Rumah Manusia Damai",
+    title: "5 Pilar Program & Profil Yayasan Rumah Manusia Damai",
     sourceType: "WEBSITE_PAGE",
     sourceUrl: "/#program",
     rawContent: `**Yayasan Rumah Manusia Damai (RMD)** adalah Lembaga Sosial dan Kemanusiaan yang mengusung tagline *"${cmsFooter.tagline}"*
 
-**4 Pilar Program Utama Yayasan Rumah Manusia Damai:**
+**5 Pilar Program Utama Yayasan Rumah Manusia Damai:**
 - **1. Wakaf Al-Qur'an** — Penyediaan, distribusi mushaf ke pelosok, dan pembinaan baca Al-Qur'an.
-- **2. Pendidikan** — Beasiswa anak yatim & dhuafa, sarana sekolah, rumah belajar, dan pelatihan vokasi.
-- **3. Kesehatan** — Bantuan biaya pengobatan, pemeriksaan kesehatan gratis, obat-obatan, dan sanitasi air bersih.
-- **4. Sosial Kemanusiaan** — Tanggap bencana, paket sembako prasejahtera, dan santunan sosial.`
+- **2. Wakaf Air Bersih** — Program air bersih mendesak bagi saudara di wilayah rawan air bersih & daerah 3T (menjawab 7,36% rumah tangga yang belum memiliki akses air layak). Meneladani wakaf Sumur Raumah Khalifah Utsman bin Affan untuk kebutuhan Rumah Tangga (RT), Rumah Ibadah, Fasilitas Umum, dan seluruh Makhluk Hidup.
+- **3. Pendidikan** — Beasiswa anak yatim & dhuafa, sarana sekolah, rumah belajar, dan pelatihan vokasi.
+- **4. Kesehatan** — Bantuan biaya pengobatan, pemeriksaan kesehatan gratis, obat-obatan, dan sanitasi air bersih.
+- **5. Sosial Kemanusiaan** — Tanggap bencana, paket sembako prasejahtera, dan santunan sosial.`
   });
 
   // 1B. Alamat Kantor, Rekening Resmi & Kontak WhatsApp
@@ -352,8 +354,9 @@ ${cmsContact.officeAddress} (lokasi tersedia di Google Maps pada halaman utama).
     title: "About Yayasan Rumah Manusia Damai (English)",
     sourceType: "WEBSITE_PAGE",
     sourceUrl: "/#program",
-    rawContent: `**Rumah Manusia Damai Foundation (RMD)** is a social and humanitarian organization dedicated to empowering communities through 4 main programs:
+    rawContent: `**Rumah Manusia Damai Foundation (RMD)** is a social and humanitarian organization dedicated to empowering communities through 5 main programs:
 - **Wakaf Al-Qur'an** (Quran distribution and literacy empowerment)
+- **Wakaf Air Bersih / Clean Water Waqf** (Sustainable clean water infrastructure inspired by Caliph Utsman bin Affan's Raumah Well for 3T remote regions, households, houses of worship, public facilities, and all living beings)
 - **Pendidikan / Education** (Scholarships for orphans and learning centers)
 - **Kesehatan / Healthcare** (Free medical care, medicines, and sanitation)
 - **Sosial Kemanusiaan / Humanitarian Aid** (Disaster relief and food packages)
@@ -365,7 +368,7 @@ Bank Syariah Indonesia (**${cmsContact.bankShort}**) — Account Number: **${cms
 ${cmsContact.officeAddress} Official Admin WhatsApp: **${cmsContact.whatsappNumber}**.`
   });
 
-  // 2. Ke-4 Pilar Program & Dokumentasi Nyata dari Database (program_documentations)
+  // 2. Ke-5 Pilar Program & Dokumentasi Nyata dari Database (program_documentations)
   const dbProgramDocs = await prisma.programDocumentation.findMany({
     where: { isPublished: true },
     include: { pillar: true },

@@ -41,9 +41,9 @@ export const CMS_SECTION_DEFS: CmsSectionMeta[] = [
       badge: "Yayasan Rumah Manusia Damai",
       title: "Satu Kebaikan, Sejuta Harapan.",
       subtitle:
-        "Salurkan ZISWAF Anda untuk empat gerakan nyata yang amanah dan transparan.",
+        "Salurkan ZISWAF Anda untuk lima gerakan nyata yang amanah dan transparan.",
       cardCategory: "ZISWAF & Kemanusiaan",
-      cardHeading: "Empat gerakan yang kami bangun bersama Anda:"
+      cardHeading: "Lima gerakan yang kami bangun bersama Anda:"
     }
   },
   {

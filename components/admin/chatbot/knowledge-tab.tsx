@@ -184,7 +184,7 @@ export function ChatbotKnowledgeTab() {
             Sinkronisasi Pengetahuan Website (RAG Indexer)
           </h2>
           <p className="mt-1 text-xs text-slate-600">
-            Menarik otomatis seluruh konten terbaru dari halaman beranda, 4 pilar program, campaign aktif, transparansi, pengurus, dan FAQ ke dalam Vector Knowledge Base.
+            Menarik otomatis seluruh konten terbaru dari halaman beranda, 5 pilar program, campaign aktif, transparansi, pengurus, dan FAQ ke dalam Vector Knowledge Base.
           </p>
         </div>
         <button

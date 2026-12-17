@@ -55,7 +55,7 @@ export default async function ProgramDetailPage({
   const contact = cms.contact.content;
   const collectedMap = await getCollectedAmountMap(campaigns.map((c) => c.id));
 
-  // Ambil 3 pilar lainnya untuk navigasi lintas program
+  // Ambil 4 pilar lainnya untuk navigasi lintas program
   const otherPrograms = Object.values(PROGRAM_DETAILS).filter((p) => p.slug !== slug);
 
   return (
@@ -372,7 +372,7 @@ export default async function ProgramDetailPage({
             ← Kembali ke Beranda
           </Link>
         </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {otherPrograms.map((other) => (
             <Link
               key={other.slug}

@@ -23,9 +23,10 @@ async function main() {
 
   const pillarSeeds = [
     { name: "Wakaf Al-Qur'an", slug: "wakaf-al-quran", description: "Gerakan kebaikan untuk meningkatkan kecintaan dan pemahaman terhadap Al-Qur'an melalui penyediaan, distribusi, dan wakaf mushaf Al-Qur'an.", sortOrder: 1 },
-    { name: "Pendidikan", slug: "pendidikan", description: "Membangun generasi yang cerdas, berkarakter, berakhlak mulia, dan memiliki kesempatan yang sama untuk memperoleh pendidikan.", sortOrder: 2 },
-    { name: "Kesehatan", slug: "kesehatan", description: "Meningkatkan kualitas hidup masyarakat melalui akses pelayanan kesehatan yang terjangkau, merata, dan berorientasi pada pencegahan.", sortOrder: 3 },
-    { name: "Sosial Kemanusiaan", slug: "sosial-kemanusiaan", description: "Membangun solidaritas dan kepedulian sosial untuk membantu sesama manusia tanpa membedakan latar belakang, suku, maupun golongan.", sortOrder: 4 }
+    { name: "Wakaf Air Bersih", slug: "wakaf-air-bersih", description: "Program penyediaan sarana air bersih berkelanjutan meneladani wakaf Sumur Raumah Khalifah Utsman bin Affan bagi rumah tangga, rumah ibadah, fasilitas umum, dan seluruh makhluk hidup terutama di daerah 3T.", sortOrder: 2 },
+    { name: "Pendidikan", slug: "pendidikan", description: "Membangun generasi yang cerdas, berkarakter, berakhlak mulia, dan memiliki kesempatan yang sama untuk memperoleh pendidikan.", sortOrder: 3 },
+    { name: "Kesehatan", slug: "kesehatan", description: "Meningkatkan kualitas hidup masyarakat melalui akses pelayanan kesehatan yang terjangkau, merata, dan berorientasi pada pencegahan.", sortOrder: 4 },
+    { name: "Sosial Kemanusiaan", slug: "sosial-kemanusiaan", description: "Membangun solidaritas dan kepedulian sosial untuk membantu sesama manusia tanpa membedakan latar belakang, suku, maupun golongan.", sortOrder: 5 }
   ];
 
   for (const pillar of pillarSeeds) {
@@ -60,6 +61,16 @@ async function main() {
         targetAmount: 100000000n,
         policyTitle: "Kebijakan Penyaluran Wakaf Al-Qur'an",
         policyDescription: "Dana terhimpun dialokasikan untuk pengadaan mushaf Al-Qur'an standar resmi, ongkos distribusi ke lokasi sasaran, serta pendampingan rumah belajar Al-Qur'an."
+      },
+      {
+        pillarSlug: "wakaf-air-bersih",
+        title: "Wakaf Sarana Air Bersih untuk Daerah 3T & Pelosok",
+        slug: "wakaf-air-bersih-daerah-3t",
+        shortDescription: "Pembangunan sumur bor dan sarana air bersih berkelanjutan meneladani Sumur Raumah bagi rumah tangga, rumah ibadah, dan fasilitas umum di wilayah 3T.",
+        description: "Meski 92,64% rumah tangga secara nasional telah mengakses air layak, masih ada 7,36% rumah tangga terutama di daerah terpencil dan 3T yang kekurangan air bersih. Meneladani wakaf Sumur Raumah Khalifah Utsman bin Affan, RMD menghadirkan sarana air bersih bagi seluruh masyarakat dan makhluk hidup.",
+        targetAmount: 85000000n,
+        policyTitle: "Kebijakan Penyaluran Wakaf Air Bersih",
+        policyDescription: "Dana ZISWAF dialokasikan untuk pengeboran sumur air bersih, tangki penampungan, instalasi pipa ke rumah tangga, rumah ibadah, fasilitas umum, serta pemeliharaan berkelanjutan."
       },
       {
         pillarSlug: "pendidikan",
