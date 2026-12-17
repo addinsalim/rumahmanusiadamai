@@ -5,6 +5,7 @@ import { rupiah } from "@/lib/format";
 import { getCollectedAmountMap } from "@/lib/campaigns";
 import { ORG_GROUP_META } from "@/lib/organization";
 import { getCmsSectionsMap, parseMisiList } from "@/lib/cms";
+import { LegalitasGallery } from "@/components/legalitas-gallery";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,7 @@ export default async function HomePage() {
   const collectedMap = await getCollectedAmountMap(campaigns.map((c) => c.id));
   const hero = cms.hero.content;
   const about = cms.about;
+  const legalitas = cms.legalitas;
   const visiMisi = cms.visi_misi;
   const misiItems = parseMisiList(visiMisi.content.misiList || "");
   const contact = cms.contact.content;
@@ -211,6 +213,64 @@ export default async function HomePage() {
               <p className="mt-5 text-xs text-slate-500 leading-relaxed">
                 {about.content.commitmentNote}
               </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Legalitas Yayasan */}
+      {legalitas.isPublished && (
+        <section id="legalitas" className="border-t border-slate-100 bg-white py-20 scroll-mt-16">
+          <div className="container-page">
+            <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] items-start">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-widest text-brand-green">
+                  {legalitas.content.badge}
+                </p>
+                <h2 className="mt-2 text-3xl font-extrabold text-slate-900 md:text-4xl">
+                  {legalitas.content.title}
+                </h2>
+                <p className="mt-4 text-sm md:text-base leading-relaxed text-slate-600">
+                  {legalitas.content.summary}
+                </p>
+
+                <div className="mt-6 space-y-3 rounded-3xl border border-emerald-100 bg-brand-mint/40 p-6">
+                  <div>
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      Keputusan Menteri Hukum RI
+                    </p>
+                    <p className="mt-0.5 font-mono text-sm font-extrabold text-brand-green">
+                      {legalitas.content.skNumber}
+                    </p>
+                  </div>
+                  <div className="border-t border-emerald-200/60 pt-3">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      Daftar Yayasan
+                    </p>
+                    <p className="mt-0.5 font-mono text-sm font-bold text-slate-800">
+                      {legalitas.content.registerNumber}
+                    </p>
+                  </div>
+                  <div className="border-t border-emerald-200/60 pt-3">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      Tanggal Pengesahan
+                    </p>
+                    <p className="mt-0.5 text-sm font-bold text-slate-800">
+                      {legalitas.content.establishedDate}
+                    </p>
+                  </div>
+                  <div className="border-t border-emerald-200/60 pt-3">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      Akta Notaris &amp; Kedudukan
+                    </p>
+                    <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                      {legalitas.content.notaryNote}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <LegalitasGallery />
             </div>
           </div>
         </section>

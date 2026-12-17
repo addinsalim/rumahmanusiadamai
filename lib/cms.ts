@@ -4,6 +4,7 @@ import { OFFICIAL_WHATSAPP_DIGITS, OFFICIAL_WHATSAPP_NUMBER } from "@/lib/consta
 export type CmsSectionKey =
   | "hero"
   | "about"
+  | "legalitas"
   | "visi_misi"
   | "contact"
   | "transparency_banner"
@@ -75,6 +76,31 @@ export const CMS_SECTION_DEFS: CmsSectionMeta[] = [
       valuesCsv: "Keimanan, Kepedulian, Persaudaraan, Gotong Royong, Perdamaian",
       commitmentNote:
         "*Yayasan tidak hanya berorientasi pada pemberian bantuan sesaat, tetapi juga membangun program pemberdayaan dan kemandirian agar manfaatnya berkelanjutan."
+    }
+  },
+  {
+    sectionKey: "legalitas",
+    title: "Legalitas & Pengesahan Badan Hukum",
+    description: "Nomor SK Kemenkumham, Akta Notaris, Daftar Yayasan, dan pernyataan resmi legalitas yang tampil sebelum Visi & Misi.",
+    fields: [
+      { key: "badge", label: "Lencana Seksi", type: "text" },
+      { key: "title", label: "Judul Seksi", type: "text" },
+      { key: "summary", label: "Keterangan Legalitas Resmi", type: "textarea" },
+      { key: "skNumber", label: "Nomor SK Pengesahan", type: "text" },
+      { key: "registerNumber", label: "Nomor Daftar Yayasan", type: "text" },
+      { key: "establishedDate", label: "Tanggal Penetapan", type: "text" },
+      { key: "notaryNote", label: "Akta Notaris & Kedudukan", type: "textarea" }
+    ],
+    defaults: {
+      badge: "Legalitas Resmi Yayasan",
+      title: "Legalitas Yayasan Rumah Manusia Damai (RMD)",
+      summary:
+        "Keputusan Menteri Hukum dan Hak Asasi Manusia Republik Indonesia Nomor AHU-0021987.AH.01.04.Tahun 2026 sebagai Badan Hukum Yayasan Rumah Manusia Damai pada tanggal 23 Oktober 2026.",
+      skNumber: "AHU-0021987.AH.01.04.Tahun 2026",
+      registerNumber: "AHU-0038002.AH.01.12.Tahun 2026",
+      establishedDate: "23 Oktober 2026",
+      notaryNote:
+        "Akta Notaris Nomor 210 tanggal 20 Oktober 2026 oleh Notaris Dra. Pitri Warsyam, S.H., M.M., M.Kn. — Berkedudukan di Jakarta Timur."
     }
   },
   {

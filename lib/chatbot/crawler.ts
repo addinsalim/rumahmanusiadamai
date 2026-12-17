@@ -272,8 +272,22 @@ export async function syncWebsiteKnowledge(
   const cms = await getCmsSectionsMap();
   const cmsContact = cms.contact.content;
   const cmsFooter = cms.footer.content;
+  const cmsLegalitas = cms.legalitas.content;
   const cmsVisiMisi = cms.visi_misi.content;
   const misiItems = parseMisiList(cmsVisiMisi.misiList || "");
+
+  // 1A-L. Legalitas Resmi Yayasan (SK Kemenkumham)
+  sources.push({
+    title: "Legalitas Resmi Yayasan Rumah Manusia Damai",
+    sourceType: "WEBSITE_PAGE",
+    sourceUrl: "/#legalitas",
+    rawContent: `**${cmsLegalitas.title}:**
+${cmsLegalitas.summary}
+- Nomor SK Pengesahan: **${cmsLegalitas.skNumber}**
+- Daftar Yayasan: **${cmsLegalitas.registerNumber}**
+- Tanggal Penetapan: **${cmsLegalitas.establishedDate}**
+- Akta & Kedudukan: ${cmsLegalitas.notaryNote}`
+  });
 
   // 1A-0. Visi dan Misi Yayasan
   sources.push({

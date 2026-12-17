@@ -10,11 +10,11 @@ export async function Navbar() {
   const session = await auth();
   const freshUser = session?.user?.id
     ? await prisma.user
-        .findUnique({
-          where: { id: session.user.id },
-          select: { name: true, image: true }
-        })
-        .catch(() => null)
+      .findUnique({
+        where: { id: session.user.id },
+        select: { name: true, image: true }
+      })
+      .catch(() => null)
     : null;
   const userName = freshUser?.name || session?.user?.name || "Donatur";
   const userImage = freshUser !== null ? freshUser.image : session?.user?.image;
@@ -36,8 +36,9 @@ export async function Navbar() {
           />
         </Link>
 
-        <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
+        <nav className="hidden items-center gap-4 lg:gap-6 text-sm font-medium md:flex whitespace-nowrap">
           <Link href="/#tentang" className="hover:text-brand-green transition">Tentang Kami</Link>
+          <Link href="/#legalitas" className="hover:text-brand-green transition">Legalitas</Link>
           <Link href="/#visi-misi" className="hover:text-brand-green transition">Visi &amp; Misi</Link>
           <Link href="/#program" className="hover:text-brand-green transition">Program</Link>
           <Link href="/#pengurus" className="hover:text-brand-green transition">Pengurus</Link>
