@@ -320,10 +320,11 @@ ${cmsLegalitas.summary}
     title: "Rekening Resmi BSI, Alamat Kantor & Kontak WhatsApp RMD",
     sourceType: "WEBSITE_PAGE",
     sourceUrl: "/#kontak",
-    rawContent: `**Rekening Donasi Resmi:**
+    rawContent: `**Rekening & QRIS Donasi Resmi:**
 - ${cmsContact.bankName} (**${cmsContact.bankShort}**)
 - Nomor Rekening: **${cmsContact.bankAccountNumber}**
 - Atas Nama: **${cmsContact.bankAccountHolder}**
+- **QRIS Resmi:** **YYS RUMAH MANUSIA DAMAI** (**NMID: ID1026657450502**) — tersedia langsung pada halaman donasi (/donasi/[campaignId]), halaman program, halaman campaign, dan bagian Kontak (#kontak) untuk scan melalui semua m-banking & e-wallet.
 - Menerima ZISWAF (Zakat, Infak, Sedekah, Wakaf) dan donasi kemanusiaan.
 
 **Alamat Kantor Cabang (Branch Office):**
@@ -439,7 +440,7 @@ Ringkasan: ${c.shortDescription}
 Deskripsi Lengkap: ${c.description}
 Target Donasi: ${rupiah(c.targetAmount)}
 Dana Terkumpul Saat Ini: ${rupiah(collected)}
-Cara Berdonasi: Klik campaign "${c.title}" di halaman /campaign/${c.slug}, lalu klik tombol "Donasi Sekarang", masuk/daftar akun donatur, pilih nominal, dan lakukan transfer ke Rekening BSI 7383733288 a.n. Yayasan Rumah Manusia Damai.${policyText}`
+Cara Berdonasi: Klik campaign "${c.title}" di halaman /campaign/${c.slug}, lalu klik tombol "Donasi Sekarang", masuk/daftar akun donatur, pilih nominal, dan lakukan pembayaran via QRIS Resmi YYS RUMAH MANUSIA DAMAI (NMID: ID1026657450502) atau transfer ke Rekening BSI 7383733288 a.n. Yayasan Rumah Manusia Damai.${policyText}`
     });
   }
 
@@ -490,7 +491,7 @@ Buka halaman /register (klik tombol Daftar), isi Nama Lengkap, Email Aktif, Nomo
 Buka halaman /login (klik tombol Masuk). Anda bisa masuk menggunakan Email ATAU Nomor Telepon beserta Password, atau memilih tombol "Lanjutkan dengan Akun Google" (Gmail). Untuk pengguna Gmail yang baru pertama kali masuk, sistem akan memverifikasi email satu kali saja dan menyinkronkan nama serta foto profil Gmail Anda.
 
 3. Bagaimana cara berdonasi?
-Masuk ke akun donatur, pilih salah satu campaign aktif di beranda atau halaman /program, klik "Donasi Sekarang", tentukan nominal donasi (bisa anonim/Hamba Allah atau tampilkan nama), lalu transfer ke Rekening ${cmsContact.bankShort} ${cmsContact.bankAccountNumber} a.n. ${cmsContact.bankAccountHolder} dan konfirmasi lewat WhatsApp Admin Utama ${cmsContact.whatsappNumber} (atau Cadangan ${cmsContact.backupWhatsappNumber}) atau pantau statusnya di halaman /dashboard.
+Masuk ke akun donatur, pilih salah satu campaign aktif di beranda atau halaman /program, klik "Donasi Sekarang", tentukan nominal donasi (bisa anonim/Hamba Allah atau tampilkan nama), lalu bayar melalui **QRIS Resmi YYS RUMAH MANUSIA DAMAI (NMID: ID1026657450502)** atau transfer ke Rekening ${cmsContact.bankShort} ${cmsContact.bankAccountNumber} a.n. ${cmsContact.bankAccountHolder}. Setelah itu konfirmasi lewat WhatsApp Admin Utama ${cmsContact.whatsappNumber} (atau Cadangan ${cmsContact.backupWhatsappNumber}) atau pantau statusnya di halaman /dashboard.
 
 4. Bagaimana jika ingin berbicara dengan Admin atau Pengurus secara langsung?
 Anda dapat langsung meminta bantuan admin melalui chatbot ini (klik tombol "Hubungi Admin"), menghubungi WhatsApp Admin Utama di ${cmsContact.whatsappNumber} (Cadangan: ${cmsContact.backupWhatsappNumber}), atau mengirim email ke ${cmsContact.officialEmail} (Cadangan: ${cmsContact.backupEmail}).`

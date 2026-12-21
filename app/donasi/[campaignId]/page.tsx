@@ -11,5 +11,5 @@ export default async function DonationPage({ params }: { params: Promise<{ campa
   const { campaignId } = await params;
   const campaign = await prisma.campaign.findFirst({ where: { id: campaignId, status: "PUBLISHED" } });
   if (!campaign) notFound();
-  return <main className="container-page max-w-2xl py-12"><h1 className="text-3xl font-extrabold">Donasi untuk {campaign.title}</h1><p className="mt-2 text-slate-500">Pilih nominal dan pengaturan nama donatur.</p><DonationForm campaignId={campaign.id} /></main>;
+  return <main className="container-page max-w-2xl py-12"><h1 className="text-3xl font-extrabold">Donasi untuk {campaign.title}</h1><p className="mt-2 text-slate-500">Pilih nominal, metode pembayaran QRIS atau transfer BSI, dan pengaturan nama donatur.</p><DonationForm campaignId={campaign.id} campaignTitle={campaign.title} /></main>;
 }

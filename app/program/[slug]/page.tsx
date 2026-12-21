@@ -6,6 +6,7 @@ import { rupiah } from "@/lib/format";
 import { PROGRAM_DETAILS } from "@/lib/program-details";
 import { getCollectedAmountMap } from "@/lib/campaigns";
 import { getCmsSectionsMap } from "@/lib/cms";
+import { QrisPaymentCard } from "@/components/qris-payment-card";
 
 export const dynamic = "force-dynamic";
 
@@ -333,14 +334,17 @@ export default async function ProgramDetailPage({
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-2 items-center border-t border-white/15 pt-8">
-            <div className="rounded-2xl bg-white/10 p-6 backdrop-blur-sm border border-white/20">
-              <p className="text-xs font-semibold text-brand-lime uppercase">Rekening Donasi Resmi:</p>
-              <div className="mt-2 flex items-baseline gap-3">
-                <span className="font-mono text-3xl font-black text-white tracking-wider">7383733288</span>
-                <span className="rounded-md bg-white/20 px-2.5 py-0.5 text-xs font-bold text-white">BSI</span>
+          <div className="mt-10 grid gap-6 md:grid-cols-2 items-start border-t border-white/15 pt-8">
+            <div className="space-y-4">
+              <div className="rounded-2xl bg-white/10 p-6 backdrop-blur-sm border border-white/20">
+                <p className="text-xs font-semibold text-brand-lime uppercase">Rekening Donasi Resmi:</p>
+                <div className="mt-2 flex items-baseline gap-3">
+                  <span className="font-mono text-3xl font-black text-white tracking-wider">7383733288</span>
+                  <span className="rounded-md bg-white/20 px-2.5 py-0.5 text-xs font-bold text-white">BSI</span>
+                </div>
+                <p className="mt-2 text-xs text-white/80">a.n. <strong>Yayasan Rumah Manusia Damai</strong></p>
               </div>
-              <p className="mt-2 text-xs text-white/80">a.n. <strong>Yayasan Rumah Manusia Damai</strong></p>
+              <QrisPaymentCard variant="compact" darkSurface />
             </div>
 
             <div className="space-y-3">

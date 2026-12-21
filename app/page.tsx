@@ -7,6 +7,7 @@ import { ORG_GROUP_META } from "@/lib/organization";
 import { getCmsSectionsMap, parseMisiList } from "@/lib/cms";
 import { PROGRAM_DETAILS } from "@/lib/program-details";
 import { LegalitasGallery } from "@/components/legalitas-gallery";
+import { QrisPaymentCard } from "@/components/qris-payment-card";
 
 export const dynamic = "force-dynamic";
 
@@ -543,6 +544,7 @@ export default async function HomePage() {
                     a.n. {contact.bankAccountHolder}
                   </p>
                 </div>
+                <QrisPaymentCard variant="compact" />
               </div>
               <div className="mt-4 text-xs text-slate-500">
                 Menerima dana sosial, zakat, infak, sedekah, dan wakaf (ZISWAF).
