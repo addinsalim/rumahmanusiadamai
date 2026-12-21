@@ -329,9 +329,11 @@ ${cmsLegalitas.summary}
 **Alamat Kantor Cabang (Branch Office):**
 ${cmsContact.officeAddress} (lokasi tersedia di Google Maps pada halaman utama).
 
-**Kontak Resmi / WhatsApp Admin Yayasan:**
-- **Admin Utama:** **${cmsContact.whatsappNumber}** (https://wa.me/${cmsContact.whatsappDigits})
-- **Admin Cadangan:** **${cmsContact.backupWhatsappNumber}** (https://wa.me/${cmsContact.backupWhatsappDigits})`
+**Kontak Resmi / WhatsApp & Email Admin Yayasan:**
+- **WhatsApp Admin Utama:** **${cmsContact.whatsappNumber}** (https://wa.me/${cmsContact.whatsappDigits})
+- **WhatsApp Admin Cadangan:** **${cmsContact.backupWhatsappNumber}** (https://wa.me/${cmsContact.backupWhatsappDigits})
+- **Email Resmi Utama:** **${cmsContact.officialEmail}**
+- **Email Resmi Cadangan:** **${cmsContact.backupEmail}**`
   });
 
   // 1C. Susunan Pengurus & Struktur Organisasi Yayasan dari Database
@@ -366,7 +368,7 @@ ${cmsContact.officeAddress} (lokasi tersedia di Google Maps pada halaman utama).
 Bank Syariah Indonesia (**${cmsContact.bankShort}**) — Account Number: **${cmsContact.bankAccountNumber}** (a.n. ${cmsContact.bankAccountHolder}).
 
 **Office & Contact:**
-${cmsContact.officeAddress} Primary Admin WhatsApp: **${cmsContact.whatsappNumber}** | Backup Admin WhatsApp: **${cmsContact.backupWhatsappNumber}**.`
+${cmsContact.officeAddress} Primary Admin WhatsApp: **${cmsContact.whatsappNumber}** | Backup Admin WhatsApp: **${cmsContact.backupWhatsappNumber}** | Official Emails: **${cmsContact.officialEmail}** (Primary), **${cmsContact.backupEmail}** (Backup).`
   });
 
   // 2. Ke-5 Pilar Program & Dokumentasi Nyata dari Database (program_documentations)
@@ -491,7 +493,7 @@ Buka halaman /login (klik tombol Masuk). Anda bisa masuk menggunakan Email ATAU 
 Masuk ke akun donatur, pilih salah satu campaign aktif di beranda atau halaman /program, klik "Donasi Sekarang", tentukan nominal donasi (bisa anonim/Hamba Allah atau tampilkan nama), lalu transfer ke Rekening ${cmsContact.bankShort} ${cmsContact.bankAccountNumber} a.n. ${cmsContact.bankAccountHolder} dan konfirmasi lewat WhatsApp Admin Utama ${cmsContact.whatsappNumber} (atau Cadangan ${cmsContact.backupWhatsappNumber}) atau pantau statusnya di halaman /dashboard.
 
 4. Bagaimana jika ingin berbicara dengan Admin atau Pengurus secara langsung?
-Anda dapat langsung meminta bantuan admin melalui chatbot ini (klik tombol "Hubungi Admin") atau menghubungi WhatsApp Admin Utama Yayasan di ${cmsContact.whatsappNumber} (Cadangan: ${cmsContact.backupWhatsappNumber}).`
+Anda dapat langsung meminta bantuan admin melalui chatbot ini (klik tombol "Hubungi Admin"), menghubungi WhatsApp Admin Utama di ${cmsContact.whatsappNumber} (Cadangan: ${cmsContact.backupWhatsappNumber}), atau mengirim email ke ${cmsContact.officialEmail} (Cadangan: ${cmsContact.backupEmail}).`
   });
 
   let totalChunks = 0;

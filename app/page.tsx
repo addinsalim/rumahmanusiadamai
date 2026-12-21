@@ -587,6 +587,30 @@ export default async function HomePage() {
                     </div>
                     <span className="text-xs font-bold text-slate-600">Chat →</span>
                   </a>
+
+                  <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 space-y-1.5">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Email Resmi Yayasan
+                    </div>
+                    <a
+                      href={`mailto:${contact.officialEmail}`}
+                      className="flex items-center justify-between gap-2 text-xs font-bold text-slate-800 hover:text-brand-green transition"
+                    >
+                      <span className="truncate">✉️ {contact.officialEmail}</span>
+                      <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-brand-green">
+                        Utama
+                      </span>
+                    </a>
+                    <a
+                      href={`mailto:${contact.backupEmail}`}
+                      className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-600 hover:text-brand-green transition"
+                    >
+                      <span className="truncate">✉️ {contact.backupEmail}</span>
+                      <span className="shrink-0 text-[10px] font-semibold text-slate-400">
+                        Cadangan
+                      </span>
+                    </a>
+                  </div>
                 </div>
               </div>
               <div className="mt-4 text-xs text-slate-400">

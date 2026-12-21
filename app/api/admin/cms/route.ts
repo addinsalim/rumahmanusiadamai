@@ -66,6 +66,12 @@ export async function PATCH(request: Request) {
           throw new AppError("Format nomor WhatsApp (wa.me) hanya boleh berisi 8-16 digit angka.", 400);
         }
       }
+      for (const emailKey of ["officialEmail", "backupEmail"] as const) {
+        const emailVal = input.content[emailKey]?.trim();
+        if (emailVal && !z.string().email().safeParse(emailVal).success) {
+          throw new AppError("Format email resmi yayasan tidak valid.", 400);
+        }
+      }
     }
     if (!def) {
       return NextResponse.json({ error: "Section CMS tidak dikenali." }, { status: 404 });

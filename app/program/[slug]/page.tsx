@@ -366,6 +366,16 @@ export default async function ProgramDetailPage({
                 <span>Lihat Laporan Transparansi</span>
                 <span>→</span>
               </Link>
+              <p className="pt-1 text-[11px] text-white/80">
+                Email Resmi:{" "}
+                <a href={`mailto:${contact.officialEmail}`} className="underline hover:text-white">
+                  {contact.officialEmail}
+                </a>{" "}
+                /{" "}
+                <a href={`mailto:${contact.backupEmail}`} className="underline hover:text-white">
+                  {contact.backupEmail}
+                </a>
+              </p>
             </div>
           </div>
         </div>

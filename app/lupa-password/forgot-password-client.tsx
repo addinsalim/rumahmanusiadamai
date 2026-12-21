@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import {
   BACKUP_WHATSAPP_DIGITS,
   BACKUP_WHATSAPP_NUMBER,
+  OFFICIAL_EMAIL_PRIMARY,
   OFFICIAL_WHATSAPP_DIGITS,
   OFFICIAL_WHATSAPP_NUMBER
 } from "@/lib/constants";
@@ -221,6 +222,12 @@ export default function ForgotPasswordClient({
                 <span>&rarr;</span>
               </a>
             </div>
+            <p className="text-[11px] text-amber-800">
+              Email Resmi Yayasan:{" "}
+              <a href={`mailto:${OFFICIAL_EMAIL_PRIMARY}`} className="font-semibold underline">
+                {OFFICIAL_EMAIL_PRIMARY}
+              </a>
+            </p>
           </div>
         )}
 

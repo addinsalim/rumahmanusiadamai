@@ -2,6 +2,7 @@ import crypto from "crypto";
 import nodemailer from "nodemailer";
 import { prisma } from "@/lib/prisma";
 import { normalizeEmail } from "@/lib/security";
+import { OFFICIAL_EMAIL_BACKUP, OFFICIAL_EMAIL_PRIMARY } from "@/lib/constants";
 
 const RESET_TOKEN_PREFIX = "reset:";
 const VERIFY_TOKEN_PREFIX = "verify:";
@@ -185,7 +186,7 @@ async function dispatchMail(params: {
   const smtpPort = Number(process.env.SMTP_PORT) || 587;
   const smtpUser = process.env.SMTP_USER;
   const smtpPass = process.env.SMTP_PASS;
-  const smtpFrom = process.env.SMTP_FROM || `"Yayasan Rumah Manusia Damai" <no-reply@rumahmanusiadamai.id>`;
+  const smtpFrom = process.env.SMTP_FROM || `"Yayasan Rumah Manusia Damai" <${OFFICIAL_EMAIL_PRIMARY}>`;
 
   if (smtpHost && smtpUser && smtpPass) {
     try {
@@ -201,6 +202,7 @@ async function dispatchMail(params: {
 
       await transporter.sendMail({
         from: smtpFrom,
+        replyTo: OFFICIAL_EMAIL_PRIMARY,
         to: params.to,
         subject: params.subject,
         text: params.text,
@@ -242,12 +244,14 @@ export async function sendVerificationEmail(email: string, name: string, code: s
       </div>
       <div style="margin-top: 24px; text-align: center; font-size: 12px; color: #94a3b8; line-height: 1.5;">
         <p style="margin: 0;">Jika Anda tidak merasa mendaftar di Rumah Manusia Damai, silakan abaikan email ini.</p>
-        <p style="margin: 8px 0 0 0;">Gedung Graha Kencana Mas, Jakarta Timur | info@rumahmanusiadamai.id</p>
+        <p style="margin: 8px 0 0 0;">Jln. Madrasah 2 No. 28 B, Duren Sawit, Jakarta Timur 13440 | ${OFFICIAL_EMAIL_PRIMARY}</p>
       </div>
     </div>
   `;
 
-  console.log(`[VERIFIKASI EMAIL RMD] Tujuan: ${cleanEmail} | Kode OTP: ${code}`);
+  if (process.env.NODE_ENV !== "production") {
+    console.log(`[VERIFIKASI EMAIL RMD] Tujuan: ${cleanEmail} | Kode OTP: ${code}`);
+  }
 
   return dispatchMail({
     to: cleanEmail,
@@ -282,11 +286,14 @@ export async function sendPasswordResetEmail(email: string, name: string, code: 
       </div>
       <div style="margin-top: 24px; text-align: center; font-size: 12px; color: #94a3b8; line-height: 1.5;">
         <p style="margin: 0;">Jika Anda tidak meminta reset password, abaikan email ini — kata sandi Anda tetap aman.</p>
+        <p style="margin: 8px 0 0 0;">Jln. Madrasah 2 No. 28 B, Duren Sawit, Jakarta Timur 13440 | ${OFFICIAL_EMAIL_PRIMARY} (${OFFICIAL_EMAIL_BACKUP})</p>
       </div>
     </div>
   `;
 
-  console.log(`[RESET PASSWORD RMD] Tujuan: ${cleanEmail} | Kode OTP: ${code}`);
+  if (process.env.NODE_ENV !== "production") {
+    console.log(`[RESET PASSWORD RMD] Tujuan: ${cleanEmail} | Kode OTP: ${code}`);
+  }
 
   return dispatchMail({
     to: cleanEmail,

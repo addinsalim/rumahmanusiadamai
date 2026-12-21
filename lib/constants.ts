@@ -3,3 +3,6 @@ export const OFFICIAL_WHATSAPP_DIGITS = "6285284896150";
 
 export const BACKUP_WHATSAPP_NUMBER = "+62813 8983 2223";
 export const BACKUP_WHATSAPP_DIGITS = "6281389832223";
+
+export const OFFICIAL_EMAIL_PRIMARY = "yayasanrumada@gmail.com";
+export const OFFICIAL_EMAIL_BACKUP = "yayasanrumada26@gmail.com";
