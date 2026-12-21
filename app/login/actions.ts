@@ -1,6 +1,6 @@
 "use server";
 
-import { signIn, signOut } from "@/auth";
+import { signIn } from "@/auth";
 import { compare } from "bcryptjs";
 import { createAndStoreOtp, sendVerificationEmail } from "@/lib/mail";
 import { findUserByIdentifier, isAdminRoles } from "@/lib/auth-helpers";
@@ -83,9 +83,4 @@ export async function loginWithCredentials(formData: FormData): Promise<LoginRes
 
 export async function loginWithGoogleAction() {
   await signIn("google", { redirectTo: "/dashboard" });
-}
-
-export async function logoutAction() {
-  await signOut({ redirect: false });
-  return { success: true };
 }

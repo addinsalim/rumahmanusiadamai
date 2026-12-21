@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { logoutAction } from "@/app/login/actions";
 
 export function LogoutButton({
   className = "text-xs sm:text-sm text-slate-600 hover:text-red-600 font-medium disabled:opacity-50",
@@ -17,11 +16,15 @@ export function LogoutButton({
     setBusy(true);
     try {
       onBeforeLogout?.();
-      await logoutAction();
+      await fetch("/api/logout", {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store"
+      });
     } catch {
       // Tetap arahkan keluar agar sesi klien bersih
     } finally {
-      window.location.assign("/");
+      window.location.replace("/");
     }
   }
 

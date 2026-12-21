@@ -74,7 +74,6 @@ export function MobileNav({
                   Ruang Donatur
                 </Link>
                 <LogoutButton
-                  onBeforeLogout={() => setOpen(false)}
                   className="w-full rounded-xl border border-rose-200 bg-rose-50 px-3 py-2.5 text-center text-xs font-bold text-rose-700 hover:bg-rose-100 transition disabled:opacity-50"
                 />
               </div>
