@@ -1,9 +1,9 @@
 "use client";
 
-import { Suspense, useState, useEffect } from "react";
+import { Suspense, useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { loginWithCredentials, loginWithGoogleAction, type LoginResult } from "./actions";
+import type { LoginResult } from "@/app/api/login/route";
 
 function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
   const searchParams = useSearchParams();
@@ -19,6 +19,8 @@ function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
   const [busy, setBusy] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
   const [loginState, setLoginState] = useState<LoginResult | null>(null);
+  const [csrfToken, setCsrfToken] = useState("");
+  const googleFormRef = useRef<HTMLFormElement | null>(null);
 
   useEffect(() => {
     if (initialEmail) {
@@ -26,32 +28,78 @@ function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
     }
   }, [initialEmail]);
 
+  useEffect(() => {
+    if (!googleEnabled) return;
+    fetch("/api/auth/csrf", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.csrfToken) setCsrfToken(data.csrfToken);
+      })
+      .catch(() => {});
+  }, [googleEnabled]);
+
   async function handleFormSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy || googleBusy) return;
     setBusy(true);
     setLoginState(null);
 
-    const formData = new FormData(e.currentTarget);
     try {
-      const res = await loginWithCredentials(formData);
-      if (res?.success) {
-        window.location.assign(res.redirectTo || "/dashboard");
+      const response = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        cache: "no-store",
+        body: JSON.stringify({ identifier, password })
+      });
+      const res: LoginResult = await response.json();
+      if (response.ok && res?.success) {
+        window.location.replace(res.redirectTo || "/dashboard");
         return;
       }
-      if (res && !res.success) {
-        setLoginState(res);
-      }
-    } catch (err: any) {
-      if (err?.digest?.startsWith("NEXT_REDIRECT") || err?.message?.includes("NEXT_REDIRECT")) {
-        window.location.assign("/dashboard");
-        return;
-      }
+      setLoginState({
+        success: false,
+        error: res?.error || "Gagal memproses sesi masuk.",
+        email: res?.email,
+        simulatedCode: res?.simulatedCode
+      });
+    } catch {
       setLoginState({
         success: false,
         error: "Terjadi gangguan koneksi ke server."
       });
     }
     setBusy(false);
+  }
+
+  async function handleGoogleLogin() {
+    if (googleBusy || busy) return;
+    setGoogleBusy(true);
+    setLoginState(null);
+
+    try {
+      let token = csrfToken;
+      if (!token) {
+        const res = await fetch("/api/auth/csrf", { cache: "no-store" });
+        const data = await res.json();
+        token = data?.csrfToken || "";
+        if (token) setCsrfToken(token);
+      }
+
+      if (!token || !googleFormRef.current) {
+        throw new Error("Missing CSRF token");
+      }
+
+      const tokenInput = googleFormRef.current.elements.namedItem("csrfToken") as HTMLInputElement | null;
+      if (tokenInput) tokenInput.value = token;
+      googleFormRef.current.submit();
+    } catch {
+      setLoginState({
+        success: false,
+        error: "Gagal menghubungkan ke Google Sign-In. Pastikan konfigurasi OAuth Google valid."
+      });
+      setGoogleBusy(false);
+    }
   }
 
   return (
@@ -193,29 +241,23 @@ function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
         </span>
       </div>
 
-      {/* Tombol Login Akun Gmail / Google */}
+      {/* Tombol Login Akun Gmail / Google via native form POST (tanpa Server Action redirect) */}
       {googleEnabled ? (
-        <form
-          action={async () => {
-            setGoogleBusy(true);
-            try {
-              await loginWithGoogleAction();
-            } catch (err: any) {
-              if (err?.digest?.startsWith("NEXT_REDIRECT") || err?.message?.includes("NEXT_REDIRECT")) {
-                return;
-              }
-              setLoginState({
-                success: false,
-                error: "Gagal menghubungkan ke Google Sign-In. Pastikan konfigurasi OAuth Google valid."
-              });
-              setGoogleBusy(false);
-            }
-          }}
-        >
+        <>
+          <form
+            ref={googleFormRef}
+            method="POST"
+            action="/api/auth/signin/google"
+            className="hidden"
+          >
+            <input type="hidden" name="csrfToken" defaultValue={csrfToken} />
+            <input type="hidden" name="callbackUrl" value="/dashboard" />
+          </form>
           <button
-            type="submit"
+            type="button"
+            onClick={handleGoogleLogin}
             disabled={googleBusy || busy}
-            className="btn-secondary w-full flex items-center justify-center gap-3 py-3 border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 transition"
+            className="btn-secondary w-full flex items-center justify-center gap-3 py-3 border-slate-300 text-slate-700 font-semibold hover:bg-slate-50 transition disabled:opacity-50"
           >
             <svg className="h-5 w-5" viewBox="0 0 24 24">
               <path
@@ -237,7 +279,7 @@ function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
             </svg>
             <span>{googleBusy ? "Menghubungkan ke Google..." : "Lanjutkan dengan Akun Google"}</span>
           </button>
-        </form>
+        </>
       ) : (
         <button
           type="button"

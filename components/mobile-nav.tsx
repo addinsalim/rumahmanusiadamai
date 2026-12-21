@@ -56,13 +56,13 @@ export function MobileNav({
               </Link>
             ))}
             {isAdmin && (
-              <Link
+              <a
                 href="/admin"
                 onClick={() => setOpen(false)}
                 className="rounded-xl bg-emerald-50 px-3 py-2.5 text-sm font-bold text-brand-green"
               >
                 Panel Admin
-              </Link>
+              </a>
             )}
             {isLoggedIn ? (
               <div className="mt-2 flex flex-col gap-2 border-t border-slate-100 pt-3">

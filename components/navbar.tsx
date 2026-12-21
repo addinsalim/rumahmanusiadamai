@@ -50,12 +50,12 @@ export async function Navbar() {
           {session?.user ? (
             <>
               {isAdmin ? (
-                <Link
+                <a
                   href="/admin"
                   className="inline-flex rounded-full bg-brand-green px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition"
                 >
                   Masuk Panel Admin
-                </Link>
+                </a>
               ) : (
                 <Link
                   href="/dashboard"
