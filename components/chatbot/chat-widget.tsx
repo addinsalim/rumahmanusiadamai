@@ -402,14 +402,14 @@ export function ChatWidget() {
             }}
             style={{ backgroundColor: accentColor }}
             aria-label="Buka Asisten Virtual Rumah Manusia Damai"
-            className="relative flex h-14 w-14 items-center justify-center rounded-full text-white shadow-xl transition-transform hover:scale-105 active:scale-95"
+            className="relative flex h-12 w-12 sm:h-14 sm:w-14 items-center justify-center rounded-full text-white shadow-xl transition-transform hover:scale-105 active:scale-95"
           >
             {/* Status dot online */}
-            <span className="absolute right-0.5 top-0.5 flex h-3.5 w-3.5">
+            <span className="absolute right-0.5 top-0.5 flex h-3 w-3 sm:h-3.5 sm:w-3.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-brand-lime opacity-75" />
-              <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-white bg-brand-lime" />
+              <span className="relative inline-flex h-3 w-3 sm:h-3.5 sm:w-3.5 rounded-full border-2 border-white bg-brand-lime" />
             </span>
-            <svg className="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="h-6 w-6 sm:h-7 sm:w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path
                 strokeLinecap="round"
                 strokeLinejoin="round"
@@ -423,7 +423,7 @@ export function ChatWidget() {
 
       {/* Main Chat Window */}
       {open && !minimized && (
-        <div className="flex h-[min(610px,85vh)] w-[min(400px,calc(100vw-24px))] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 shadow-2xl">
+        <div className="flex h-[min(560px,80dvh)] sm:h-[min(610px,85vh)] w-[min(400px,calc(100vw-24px))] flex-col overflow-hidden rounded-3xl border border-slate-200 bg-slate-50 shadow-2xl">
           {/* Header */}
           <div
             style={{ backgroundColor: accentColor }}

@@ -52,28 +52,28 @@ export default async function HomePage() {
     <main>
       {/* Hero Section (Ringkas, Hangat & Mengundang Rasa Ingin Tahu) */}
       <section className="relative overflow-hidden bg-gradient-to-br from-brand-mint/70 via-white to-white border-b border-slate-100">
-        <div className="container-page grid min-h-[500px] items-center gap-10 py-12 md:py-16 md:grid-cols-[1.05fr_.95fr]">
+        <div className="container-page grid min-h-0 md:min-h-[500px] items-center gap-6 py-7 md:gap-10 md:py-16 md:grid-cols-[1.05fr_.95fr]">
           <div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-brand-lime/20 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-green">
+            <span className="inline-flex items-center gap-2 rounded-full bg-brand-lime/20 px-3.5 py-1 md:px-4 md:py-1.5 text-[11px] md:text-xs font-bold uppercase tracking-wider text-brand-green">
               <span className="h-2 w-2 rounded-full bg-brand-green animate-pulse" />
               {hero.badge}
             </span>
-            <h1 className="mt-5 max-w-xl text-4xl font-extrabold leading-[1.12] tracking-tight text-slate-900 md:text-5xl lg:text-6xl">
+            <h1 className="mt-3.5 md:mt-5 max-w-xl text-[1.9rem] font-extrabold leading-[1.12] tracking-tight text-slate-900 sm:text-4xl md:text-5xl lg:text-6xl">
               {hero.title}
             </h1>
-            <p className="mt-4 max-w-lg text-base md:text-lg leading-relaxed text-slate-600">
+            <p className="mt-3 md:mt-4 max-w-lg text-sm sm:text-base md:text-lg leading-relaxed text-slate-600">
               {hero.subtitle}
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <a href="#program" className="btn-primary gap-2">
+            <div className="mt-5 md:mt-7 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+              <a href="#program" className="btn-primary gap-1.5 px-3 py-2.5 text-xs sm:px-5 sm:py-[11px] sm:text-base">
                 <span>Jelajahi 5 Pilar</span>
                 <span aria-hidden="true">→</span>
               </a>
-              <a href="#tentang" className="btn-secondary bg-white/80 hover:border-brand-green hover:text-brand-green transition">
+              <a href="#tentang" className="btn-secondary bg-white/80 px-3 py-2.5 text-xs sm:px-4 sm:py-[10px] sm:text-base hover:border-brand-green hover:text-brand-green transition">
                 Kenali Yayasan
               </a>
             </div>
-            <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-200/70 pt-5 text-xs font-medium text-slate-500">
+            <div className="mt-5 md:mt-7 flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-1.5 border-t border-slate-200/70 pt-4 md:pt-5 text-[11px] sm:text-xs font-medium text-slate-500">
               <span>✓ Amanah &amp; Terpercaya</span>
               <span>✓ Penyaluran Terpantau</span>
               <Link href="/transparansi" className="font-semibold text-brand-green hover:underline">
@@ -83,8 +83,8 @@ export default async function HomePage() {
           </div>
 
           <div className="relative">
-            <div className="rounded-[2rem] border border-emerald-100 bg-white p-3.5 shadow-xl shadow-emerald-950/5">
-              <div className="relative overflow-hidden rounded-[1.5rem] bg-brand-mint/40">
+            <div className="rounded-3xl md:rounded-[2rem] border border-emerald-100 bg-white p-2.5 sm:p-3.5 shadow-xl shadow-emerald-950/5">
+              <div className="relative overflow-hidden rounded-2xl md:rounded-[1.5rem] bg-brand-mint/40">
                 <Image
                   src="/hero-illustration.jpg"
                   alt="Ilustrasi Yayasan Rumah Manusia Damai"
@@ -126,22 +126,22 @@ export default async function HomePage() {
 
       {/* Profil dan Latar Belakang */}
       {about.isPublished && (
-        <section id="tentang" className="container-page py-20 scroll-mt-16">
+        <section id="tentang" className="container-page py-11 md:py-20 scroll-mt-16">
           <div className="max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-widest text-brand-green">
               {about.content.badge}
             </p>
-            <h2 className="mt-2 text-3xl font-extrabold text-slate-900 md:text-4xl">
+            <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 md:text-4xl">
               {about.content.title}
             </h2>
           </div>
-          <div className="mt-8 grid gap-10 md:grid-cols-2 items-start">
-            <div className="space-y-5 text-base leading-8 text-slate-600">
+          <div className="mt-6 md:mt-8 grid gap-6 md:gap-10 md:grid-cols-2 items-start">
+            <div className="space-y-4 md:space-y-5 text-sm sm:text-base leading-7 sm:leading-8 text-slate-600">
               <p>{about.content.paragraph1}</p>
               <p>{about.content.paragraph2}</p>
               <p>{about.content.paragraph3}</p>
             </div>
-            <div className="rounded-3xl border border-slate-200 bg-white p-7 md:p-8 shadow-sm">
+            <div className="rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 md:p-8 shadow-sm">
               <h3 className="text-lg font-bold text-slate-900">
                 {about.content.commitmentTitle}
               </h3>
@@ -170,21 +170,21 @@ export default async function HomePage() {
 
       {/* Legalitas Yayasan */}
       {legalitas.isPublished && (
-        <section id="legalitas" className="border-t border-slate-100 bg-white py-20 scroll-mt-16">
+        <section id="legalitas" className="border-t border-slate-100 bg-white py-11 md:py-20 scroll-mt-16">
           <div className="container-page">
-            <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] items-start">
+            <div className="grid gap-7 md:gap-10 lg:grid-cols-[0.9fr_1.1fr] items-start">
               <div>
                 <p className="text-xs font-bold uppercase tracking-widest text-brand-green">
                   {legalitas.content.badge}
                 </p>
-                <h2 className="mt-2 text-3xl font-extrabold text-slate-900 md:text-4xl">
+                <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 md:text-4xl">
                   {legalitas.content.title}
                 </h2>
-                <p className="mt-4 text-sm md:text-base leading-relaxed text-slate-600">
+                <p className="mt-3 md:mt-4 text-sm md:text-base leading-relaxed text-slate-600">
                   {legalitas.content.summary}
                 </p>
 
-                <div className="mt-6 space-y-3 rounded-3xl border border-emerald-100 bg-brand-mint/40 p-6">
+                <div className="mt-5 md:mt-6 space-y-3 rounded-2xl sm:rounded-3xl border border-emerald-100 bg-brand-mint/40 p-4 sm:p-6">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
                       Keputusan Menteri Hukum RI
@@ -228,35 +228,35 @@ export default async function HomePage() {
 
       {/* Visi dan Misi Yayasan */}
       {visiMisi.isPublished && (
-        <section id="visi-misi" className="border-t border-slate-100 bg-gradient-to-b from-white to-brand-mint/30 py-20 scroll-mt-16">
+        <section id="visi-misi" className="border-t border-slate-100 bg-gradient-to-b from-white to-brand-mint/30 py-11 md:py-20 scroll-mt-16">
           <div className="container-page">
             <div className="max-w-3xl">
               <p className="text-xs font-bold uppercase tracking-widest text-brand-green">
                 {visiMisi.content.badge}
               </p>
-              <h2 className="mt-2 text-3xl font-extrabold text-slate-900 md:text-4xl">
+              <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 md:text-4xl">
                 {visiMisi.content.title}
               </h2>
-              <p className="mt-3 text-sm md:text-base leading-relaxed text-slate-600">
+              <p className="mt-2 md:mt-3 text-sm md:text-base leading-relaxed text-slate-600">
                 {visiMisi.content.subtitle}
               </p>
             </div>
 
             {/* Kartu Visi */}
-            <div className="mt-10 rounded-[2rem] bg-gradient-to-br from-brand-green to-[#0a6631] p-7 md:p-10 text-white shadow-xl">
-              <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-1.5 text-xs font-extrabold uppercase tracking-widest text-brand-lime">
+            <div className="mt-6 md:mt-10 rounded-3xl md:rounded-[2rem] bg-gradient-to-br from-brand-green to-[#0a6631] p-5 sm:p-7 md:p-10 text-white shadow-xl">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 md:px-4 md:py-1.5 text-[11px] md:text-xs font-extrabold uppercase tracking-widest text-brand-lime">
                 <span className="h-2 w-2 rounded-full bg-brand-lime" />
                 Visi Yayasan
               </span>
-              <blockquote className="mt-5 text-xl md:text-2xl lg:text-3xl font-bold leading-snug text-white">
+              <blockquote className="mt-3.5 md:mt-5 text-lg sm:text-xl md:text-2xl lg:text-3xl font-bold leading-snug text-white">
                 &ldquo;{visiMisi.content.visi}&rdquo;
               </blockquote>
             </div>
 
             {/* Daftar Misi */}
-            <div className="mt-10">
+            <div className="mt-8 md:mt-10">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-xl font-extrabold text-slate-900">
+                <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
                   Misi Yayasan Rumah Manusia Damai
                 </h3>
                 <span className="rounded-full bg-brand-mint px-3.5 py-1 text-xs font-bold text-brand-green border border-emerald-200">
@@ -264,17 +264,17 @@ export default async function HomePage() {
                 </span>
               </div>
 
-              <div className="mt-6 grid gap-4 md:grid-cols-2">
+              <div className="mt-4 md:mt-6 grid gap-3 md:gap-4 md:grid-cols-2">
                 {misiItems.map((item, idx) => {
                   const isLastOdd = idx === misiItems.length - 1 && misiItems.length % 2 === 1;
                   return (
                     <article
                       key={`${idx}-${item.title}`}
-                      className={`rounded-3xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-brand-green/40 hover:shadow-md ${isLastOdd ? "md:col-span-2" : ""
+                      className={`rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs transition hover:border-brand-green/40 hover:shadow-md ${isLastOdd ? "md:col-span-2" : ""
                         }`}
                     >
-                      <div className="flex items-start gap-4">
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-brand-mint text-sm font-extrabold text-brand-green border border-emerald-200">
+                      <div className="flex items-start gap-3 sm:gap-4">
+                        <span className="grid h-8 w-8 sm:h-10 sm:w-10 shrink-0 place-items-center rounded-xl sm:rounded-2xl bg-brand-mint text-xs sm:text-sm font-extrabold text-brand-green border border-emerald-200">
                           {idx + 1}
                         </span>
                         <div className="min-w-0">
@@ -296,23 +296,23 @@ export default async function HomePage() {
       )}
 
       {/* Program Utama & Rincian Kegiatan */}
-      <section id="program" className="bg-slate-50 py-20 border-y border-slate-200 scroll-mt-16">
+      <section id="program" className="bg-slate-50 py-11 md:py-20 border-y border-slate-200 scroll-mt-16">
         <div className="container-page">
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-3 md:gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-brand-green">Fokus & Aksi Nyata</p>
-              <h2 className="mt-2 text-3xl font-extrabold text-slate-900 md:text-4xl">5 Pilar Program Kebaikan</h2>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 md:text-4xl">5 Pilar Program Kebaikan</h2>
             </div>
-            <p className="max-w-md text-sm text-slate-500">
+            <p className="max-w-md text-xs sm:text-sm text-slate-500">
               Ikhtiar terstruktur dan berkesinambungan untuk menjawab kebutuhan mendasar masyarakat.
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <div className="mt-6 md:mt-10 grid gap-4 md:gap-6 md:grid-cols-2">
             {programs.map((prog, idx) => (
               <article
                 key={prog.no}
-                className={`flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-7 md:p-8 shadow-sm transition hover:shadow-md ${idx === programs.length - 1 && programs.length % 2 === 1 ? "md:col-span-2" : ""
+                className={`flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 md:p-8 shadow-sm transition hover:shadow-md ${idx === programs.length - 1 && programs.length % 2 === 1 ? "md:col-span-2" : ""
                   }`}
               >
                 <div>
@@ -398,20 +398,20 @@ export default async function HomePage() {
 
       {/* Campaign Pilihan */}
       {campaigns.length > 0 && (
-        <section id="campaign" className="bg-white py-20 scroll-mt-16">
+        <section id="campaign" className="bg-white py-11 md:py-20 scroll-mt-16">
           <div className="container-page">
             <p className="text-xs font-bold uppercase tracking-widest text-brand-green">Donasi Sekarang</p>
-            <h2 className="mt-2 text-3xl font-extrabold text-slate-900">Campaign Pilihan</h2>
-            <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">Campaign Pilihan</h2>
+            <div className="mt-6 md:mt-8 grid gap-4 md:gap-6 md:grid-cols-2 lg:grid-cols-3">
               {campaigns.map((campaign) => {
                 const collected = collectedMap.get(campaign.id) ?? 0n;
                 const progress = Math.min(100, Number((collected * 100n) / (campaign.targetAmount || 1n)));
                 return (
-                  <article key={campaign.id} className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
-                    <div className="grid h-40 place-items-center bg-gradient-to-br from-brand-green to-brand-lime text-5xl text-white">
+                  <article key={campaign.id} className="overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md">
+                    <div className="grid h-32 md:h-40 place-items-center bg-gradient-to-br from-brand-green to-brand-lime text-4xl md:text-5xl text-white">
                       ♡
                     </div>
-                    <div className="p-6">
+                    <div className="p-5 sm:p-6">
                       <p className="text-xs font-bold uppercase tracking-wider text-brand-green">{campaign.pillar.name}</p>
                       <h3 className="mt-2 text-lg font-bold text-slate-900">{campaign.title}</h3>
                       <p className="mt-2 line-clamp-2 text-sm text-slate-500">{campaign.shortDescription}</p>
@@ -435,31 +435,31 @@ export default async function HomePage() {
       )}
 
       {/* Susunan Pengurus Yayasan */}
-      <section id="pengurus" className="container-page py-20 scroll-mt-16">
+      <section id="pengurus" className="container-page py-11 md:py-20 scroll-mt-16">
         <div className="text-center max-w-2xl mx-auto">
           <p className="text-xs font-bold uppercase tracking-widest text-brand-green">Struktur Organisasi</p>
-          <h2 className="mt-2 text-3xl font-extrabold text-slate-900 md:text-4xl">
+          <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 md:text-4xl">
             Pengurus Yayasan Rumah Manusia Damai
           </h2>
-          <p className="mt-3 text-sm text-slate-500">
+          <p className="mt-2.5 md:mt-3 text-xs sm:text-sm text-slate-500">
             Dipimpin dan dibina oleh tokoh profesional dan cendekiawan yang berintegritas dan berdedikasi tinggi bagi umat dan bangsa.
           </p>
         </div>
 
-        <div className="mt-14 space-y-14">
+        <div className="mt-8 md:mt-14 space-y-8 md:space-y-14">
           {ORG_GROUP_META.map((group) => {
             const members = orgMembers.filter((m) => m.groupType === group.key);
             if (members.length === 0) return null;
 
             return (
               <div key={group.key}>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2.5 sm:gap-3">
                   <span className="h-2 w-2 rounded-full bg-brand-green"></span>
-                  <h3 className="text-lg font-bold text-slate-800 uppercase tracking-wider">
+                  <h3 className="text-sm sm:text-lg font-bold text-slate-800 uppercase tracking-wider">
                     {group.label}
                   </h3>
                 </div>
-                <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="mt-4 md:mt-6 grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-3">
                   {members.map((member) => {
                     const initial = member.fullName.trim().charAt(0).toUpperCase() || "R";
                     const isLocalStatic = Boolean(member.photoUrl?.startsWith("/"));
@@ -467,11 +467,11 @@ export default async function HomePage() {
                     return (
                       <div
                         key={member.id}
-                        className={`group overflow-hidden rounded-3xl border bg-white p-5 shadow-sm transition hover:shadow-md flex flex-col justify-between ${member.isHighlighted ? "border-brand-green/30" : "border-slate-200"
+                        className={`group overflow-hidden rounded-2xl sm:rounded-3xl border bg-white p-3 sm:p-5 shadow-sm transition hover:shadow-md flex flex-col justify-between ${member.isHighlighted ? "border-brand-green/30" : "border-slate-200"
                           }`}
                       >
                         <div>
-                          <div className="relative mb-4 aspect-[4/5] w-full overflow-hidden rounded-2xl bg-slate-100">
+                          <div className="relative mb-2.5 sm:mb-4 aspect-[4/5] w-full overflow-hidden rounded-xl sm:rounded-2xl bg-slate-100">
                             {member.photoUrl ? (
                               isLocalStatic ? (
                                 <Image
@@ -480,7 +480,7 @@ export default async function HomePage() {
                                   fill
                                   loading="lazy"
                                   className="object-cover object-top transition duration-300 group-hover:scale-105"
-                                  sizes="(max-width: 768px) 100vw, 33vw"
+                                  sizes="(max-width: 640px) 48vw, (max-width: 1024px) 45vw, 33vw"
                                 />
                               ) : (
                                 <img
@@ -491,24 +491,24 @@ export default async function HomePage() {
                                 />
                               )
                             ) : (
-                              <div className="grid h-full w-full place-items-center bg-brand-mint text-5xl font-black text-brand-green">
+                              <div className="grid h-full w-full place-items-center bg-brand-mint text-3xl sm:text-5xl font-black text-brand-green">
                                 {initial}
                               </div>
                             )}
                           </div>
                           <span
-                            className={`inline-block rounded-full px-3 py-1 text-[11px] uppercase tracking-wide ${member.isHighlighted
+                            className={`inline-block rounded-full px-2.5 sm:px-3 py-0.5 sm:py-1 text-[10px] sm:text-[11px] uppercase tracking-wide ${member.isHighlighted
                                 ? "bg-brand-green font-bold text-white"
                                 : "bg-slate-100 font-semibold text-slate-700"
                               }`}
                           >
                             {member.roleTitle}
                           </span>
-                          <h4 className="mt-3 font-bold text-slate-900 text-base leading-snug">
+                          <h4 className="mt-2 sm:mt-3 font-bold text-slate-900 text-xs sm:text-base leading-snug">
                             {member.fullName}
                           </h4>
                         </div>
-                        <p className="mt-3 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                        <p className="mt-2 sm:mt-3 border-t border-slate-100 pt-2 sm:pt-3 text-[11px] sm:text-xs text-slate-500 line-clamp-2 sm:line-clamp-none">
                           {member.subtitle || group.description}
                         </p>
                       </div>
@@ -522,23 +522,23 @@ export default async function HomePage() {
       </section>
 
       {/* Informasi Kontak & Rekening Resmi */}
-      <section id="kontak" className="bg-slate-50 py-20 border-t border-slate-200 scroll-mt-16">
+      <section id="kontak" className="bg-slate-50 py-11 md:py-20 border-t border-slate-200 scroll-mt-16">
         <div className="container-page">
           <div className="max-w-2xl">
             <span className="inline-block rounded-full bg-brand-lime/20 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-green">
               Informasi Resmi & Layanan
             </span>
-            <h2 className="mt-3 text-3xl font-extrabold text-slate-900 md:text-4xl">
+            <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900 md:text-4xl">
               Kantor & Rekening Yayasan
             </h2>
-            <p className="mt-2 text-sm font-semibold text-brand-green italic">
+            <p className="mt-2 text-xs sm:text-sm font-semibold text-brand-green italic">
               &ldquo;{contact.tagline}&rdquo;
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <div className="mt-6 md:mt-10 grid gap-4 md:gap-6 md:grid-cols-3">
             {/* Card Kantor Cabang */}
-            <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs flex flex-col justify-between">
+            <div className="rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs flex flex-col justify-between">
               <div>
                 <div className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-mint text-2xl">
                   📍
@@ -557,7 +557,7 @@ export default async function HomePage() {
             </div>
 
             {/* Card Rekening Bank */}
-            <div className="rounded-3xl border-2 border-brand-green bg-brand-mint/50 p-7 shadow-xs flex flex-col justify-between">
+            <div className="rounded-2xl sm:rounded-3xl border-2 border-brand-green bg-brand-mint/50 p-5 sm:p-7 shadow-xs flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between">
                   <div className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-green text-2xl text-white">
@@ -587,7 +587,7 @@ export default async function HomePage() {
             </div>
 
             {/* Card Layanan Telepon */}
-            <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs flex flex-col justify-between">
+            <div className="rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs flex flex-col justify-between">
               <div>
                 <div className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-mint text-2xl">
                   📞
@@ -657,8 +657,8 @@ export default async function HomePage() {
           </div>
 
           {/* Google Maps Lokasi Kantor Cabang */}
-          <div className="mt-10 overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 md:p-8 shadow-xs">
-            <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-6 md:flex-row md:items-center">
+          <div className="mt-6 md:mt-10 overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 md:p-8 shadow-xs">
+            <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-4 md:pb-6 md:flex-row md:items-center">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-green/10 px-3 py-1 text-xs font-bold text-brand-green uppercase tracking-wide">
                   <span>📍</span> Lokasi Kantor Cabang
@@ -682,7 +682,7 @@ export default async function HomePage() {
             </div>
 
             {/* Embed Map Interaktif */}
-            <div className="mt-6 h-[400px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-inner">
+            <div className="mt-4 md:mt-6 h-[240px] sm:h-[320px] md:h-[400px] w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-inner">
               <iframe
                 title="Peta Lokasi Yayasan Rumah Manusia Damai"
                 src={contact.mapsEmbedUrl}
@@ -700,15 +700,15 @@ export default async function HomePage() {
 
       {/* Transparansi Banner */}
       {transparency.isPublished && (
-        <section id="transparansi" className="bg-brand-mint py-16 border-t border-slate-200">
+        <section id="transparansi" className="bg-brand-mint py-10 md:py-16 border-t border-slate-200">
           <div className="container-page flex flex-col items-start justify-between gap-5 md:flex-row md:items-center">
             <div>
-              <h2 className="text-2xl font-extrabold text-slate-900">{transparency.content.title}</h2>
-              <p className="mt-2 text-slate-600 max-w-xl">
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">{transparency.content.title}</h2>
+              <p className="mt-2 text-sm sm:text-base text-slate-600 max-w-xl">
                 {transparency.content.description}
               </p>
             </div>
-            <Link href="/transparansi" className="btn-primary shrink-0">
+            <Link href="/transparansi" className="btn-primary w-full sm:w-auto shrink-0">
               {transparency.content.buttonLabel}
             </Link>
           </div>

@@ -103,7 +103,7 @@ function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
   }
 
   return (
-    <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-sm md:p-10">
+    <div className="w-full max-w-md rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm md:p-10">
       <div className="flex items-center justify-between">
         <span className="inline-block rounded-full bg-brand-mint/60 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-green">
           Selamat Datang
@@ -111,7 +111,7 @@ function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
         <span className="text-xs text-slate-400">Portal Donatur</span>
       </div>
 
-      <h1 className="mt-3 text-3xl font-black text-slate-900">Masuk Akun</h1>
+      <h1 className="mt-3 text-2xl sm:text-3xl font-black text-slate-900">Masuk Akun</h1>
       <p className="mt-2 text-sm text-slate-500">
         Masuk untuk berdonasi, memantau riwayat kebaikan, dan penyaluran program Anda.
       </p>
@@ -328,7 +328,7 @@ function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
 
 export default function LoginClient({ googleEnabled }: { googleEnabled: boolean }) {
   return (
-    <main className="container-page grid min-h-[75vh] place-items-center py-12">
+    <main className="container-page grid min-h-[75vh] place-items-center pt-6 pb-24 md:py-12">
       <Suspense
         fallback={
           <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center text-slate-500">

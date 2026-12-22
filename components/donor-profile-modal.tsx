@@ -88,7 +88,7 @@ export function DonorProfileButton({
       <button
         type="button"
         onClick={openModal}
-        className="btn-secondary self-start sm:self-center gap-2 border-emerald-200 bg-brand-mint/50 text-xs font-bold text-brand-green hover:bg-brand-mint transition"
+        className="btn-secondary w-full sm:w-auto justify-center gap-2 border-emerald-200 bg-brand-mint/50 py-2.5 text-xs font-bold text-brand-green hover:bg-brand-mint transition"
       >
         <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path

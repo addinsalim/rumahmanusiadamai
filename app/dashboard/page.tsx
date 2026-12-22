@@ -53,32 +53,32 @@ export default async function DashboardPage() {
   const initial = displayName.trim().charAt(0).toUpperCase() || "S";
 
   return (
-    <main className="container-page py-12">
+    <main className="container-page pt-6 pb-24 md:py-12">
       {/* Kartu Profil Donatur & Tombol Kelola Akun */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-4">
+      <section className="rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+        <div className="flex flex-col gap-4 sm:gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
             {displayImage ? (
               <img
                 src={displayImage}
                 alt={displayName}
                 referrerPolicy="no-referrer"
-                className="h-16 w-16 rounded-full object-cover border-2 border-brand-green/30 shadow-sm sm:h-20 sm:w-20"
+                className="h-14 w-14 shrink-0 rounded-full object-cover border-2 border-brand-green/30 shadow-sm sm:h-20 sm:w-20"
               />
             ) : (
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-green text-2xl font-black text-white shadow-sm sm:h-20 sm:w-20">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand-green text-xl sm:text-2xl font-black text-white shadow-sm sm:h-20 sm:w-20">
                 {initial}
               </div>
             )}
-            <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-brand-green">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-brand-green">
                 Ruang Donatur
               </p>
-              <h1 className="mt-1 text-2xl font-extrabold text-slate-900 sm:text-3xl">
+              <h1 className="mt-0.5 sm:mt-1 truncate text-xl font-extrabold text-slate-900 sm:text-3xl">
                 {displayName}
               </h1>
-              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-                <span>{displayEmail}</span>
+              <div className="mt-1 sm:mt-1.5 flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 gap-y-0.5 text-xs text-slate-500">
+                <span className="break-all sm:break-normal">{displayEmail}</span>
                 {displayPhone && <span>• {displayPhone}</span>}
               </div>
               <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -113,29 +113,29 @@ export default async function DashboardPage() {
       </section>
 
       {/* Ringkasan Donasi */}
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
-        <div className="rounded-2xl bg-brand-green p-6 text-white">
-          <p className="text-sm text-white/75">Total donasi berhasil</p>
-          <p className="mt-2 text-2xl font-bold">{rupiah(totalPaid)}</p>
+      <div className="mt-5 md:mt-8 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+        <div className="col-span-2 md:col-span-1 flex items-center justify-between md:block rounded-2xl bg-brand-green p-4 md:p-6 text-white shadow-xs">
+          <p className="text-xs sm:text-sm text-white/80">Total donasi berhasil</p>
+          <p className="md:mt-2 text-xl sm:text-2xl font-bold">{rupiah(totalPaid)}</p>
         </div>
-        <div className="rounded-2xl border bg-white p-6">
-          <p className="text-sm text-slate-500">Jumlah transaksi</p>
-          <p className="mt-2 text-2xl font-bold">{donations.length}</p>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 md:p-6">
+          <p className="text-xs sm:text-sm text-slate-500">Jumlah transaksi</p>
+          <p className="mt-1 md:mt-2 text-xl sm:text-2xl font-bold text-slate-900">{donations.length}</p>
         </div>
-        <div className="rounded-2xl border bg-white p-6">
-          <p className="text-sm text-slate-500">Akses</p>
-          <p className="mt-2 text-lg font-bold">Donatur</p>
+        <div className="rounded-2xl border border-slate-200 bg-white p-4 md:p-6">
+          <p className="text-xs sm:text-sm text-slate-500">Akses</p>
+          <p className="mt-1 md:mt-2 text-base sm:text-lg font-bold text-slate-900">Donatur</p>
         </div>
       </div>
 
       {/* Detail Konten Campaign Aktif langsung di Halaman Profil Donatur */}
-      <section className="mt-10 space-y-5">
+      <section className="mt-7 md:mt-10 space-y-4 md:space-y-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-brand-green">
+            <p className="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-brand-green">
               Program Kebaikan Yayasan
             </p>
-            <h2 className="mt-1 text-2xl font-extrabold text-slate-900">
+            <h2 className="mt-1 text-xl sm:text-2xl font-extrabold text-slate-900">
               Detail Campaign &amp; Penyaluran
             </h2>
           </div>
@@ -154,7 +154,7 @@ export default async function DashboardPage() {
               return (
                 <article
                   key={campaign.id}
-                  className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-brand-green/40 hover:shadow-md"
+                  className="flex flex-col justify-between rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-xs transition hover:border-brand-green/40 hover:shadow-md"
                 >
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -201,18 +201,18 @@ export default async function DashboardPage() {
                     </div>
                   </div>
 
-                  <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-slate-100 pt-4">
+                  <div className="mt-5 sm:mt-6 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 border-t border-slate-100 pt-4">
                     <Link
                       href={`/donasi/${campaign.id}`}
-                      className="btn-primary flex-1 text-xs text-center"
+                      className="btn-primary sm:flex-1 text-xs text-center px-3 py-2.5"
                     >
                       Donasi Sekarang
                     </Link>
                     <Link
                       href={`/campaign/${campaign.slug}`}
-                      className="btn-secondary text-xs hover:border-brand-green hover:text-brand-green transition"
+                      className="btn-secondary text-xs text-center px-3 py-2.5 hover:border-brand-green hover:text-brand-green transition"
                     >
-                      Halaman Detail →
+                      Detail Campaign →
                     </Link>
                   </div>
                 </article>
@@ -227,8 +227,8 @@ export default async function DashboardPage() {
       </section>
 
       {/* Riwayat Donasi */}
-      <section className="mt-10 rounded-3xl border border-slate-200 bg-white p-6 shadow-xs sm:p-7">
-        <h2 className="text-xl font-bold text-slate-900">Riwayat Donasi</h2>
+      <section className="mt-7 md:mt-10 rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 shadow-xs sm:p-7">
+        <h2 className="text-lg sm:text-xl font-bold text-slate-900">Riwayat Donasi</h2>
         <div className="mt-5 space-y-3">
           {donations.map((donation) => (
             <div

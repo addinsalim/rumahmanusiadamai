@@ -172,8 +172,8 @@ export default function ForgotPasswordClient({
   }
 
   return (
-    <main className="container-page grid min-h-[75vh] place-items-center py-12">
-      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-sm md:p-10">
+    <main className="container-page grid min-h-[75vh] place-items-center pt-6 pb-24 md:py-12">
+      <div className="w-full max-w-md rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm md:p-10">
         <div className="flex items-center justify-between">
           <span className="inline-block rounded-full bg-brand-mint/60 px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-green">
             Pemulihan Akun
@@ -183,7 +183,7 @@ export default function ForgotPasswordClient({
           </span>
         </div>
 
-        <h1 className="mt-3 text-3xl font-black text-slate-900">
+        <h1 className="mt-3 text-2xl sm:text-3xl font-black text-slate-900">
           {step === 1 ? "Lupa Password" : "Buat Password Baru"}
         </h1>
         <p className="mt-2 text-sm text-slate-500">

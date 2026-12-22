@@ -64,10 +64,10 @@ export default async function ProgramDetailPage({
   const otherPrograms = Object.values(PROGRAM_DETAILS).filter((p) => p.slug !== slug);
 
   return (
-    <main className="bg-slate-50/50 pb-20">
+    <main className="bg-slate-50/50 pb-24 md:pb-20">
       {/* Hero Header Program */}
       <section
-        className={`relative overflow-hidden border-b border-slate-200 py-14 ${
+        className={`relative overflow-hidden border-b border-slate-200 py-8 md:py-14 ${
           hasHeroBg
             ? "bg-emerald-950"
             : "bg-gradient-to-br from-brand-mint via-white to-white"
@@ -221,17 +221,17 @@ export default async function ProgramDetailPage({
       </section>
 
       {/* Latar Belakang & Sasaran Penerima Manfaat */}
-      <section className="container-page py-16">
-        <div className="grid gap-10 md:grid-cols-2 items-start">
-          <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xs">
+      <section className="container-page py-10 md:py-16">
+        <div className="grid gap-6 md:gap-10 md:grid-cols-2 items-start">
+          <div className="rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-xs">
             <span className="text-xs font-bold uppercase tracking-widest text-brand-green">Latar Belakang</span>
-            <h2 className="mt-2 text-2xl font-extrabold text-slate-900">Urgensi & Landasan Program</h2>
-            <p className="mt-4 text-base leading-8 text-slate-600 whitespace-pre-line">
+            <h2 className="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900">Urgensi & Landasan Program</h2>
+            <p className="mt-3 sm:mt-4 text-sm sm:text-base leading-7 sm:leading-8 text-slate-600 whitespace-pre-line">
               {program.background}
             </p>
           </div>
 
-          <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-xs">
+          <div className="rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-xs">
             <span className="text-xs font-bold uppercase tracking-widest text-brand-green">Target Program</span>
             <h2 className="mt-2 text-2xl font-extrabold text-slate-900">Sasaran Penerima Manfaat</h2>
             <p className="mt-2 text-sm text-slate-500">
@@ -252,11 +252,11 @@ export default async function ProgramDetailPage({
       </section>
 
       {/* Rincian Kegiatan Resmi Program */}
-      <section id="kegiatan" className="bg-white py-16 border-y border-slate-200">
+      <section id="kegiatan" className="bg-white py-10 md:py-16 border-y border-slate-200">
         <div className="container-page">
           <div className="max-w-2xl">
             <span className="text-xs font-bold uppercase tracking-widest text-brand-green">Struktur Program</span>
-            <h2 className="mt-2 text-3xl font-extrabold text-slate-900">Rincian Kegiatan Utama</h2>
+            <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">Rincian Kegiatan Utama</h2>
             <p className="mt-2 text-sm text-slate-500">
               Rangkaian aktivitas terpadu yang dirancang untuk mewujudkan dampak yang terukur dan berkesinambungan.
             </p>
@@ -289,11 +289,11 @@ export default async function ProgramDetailPage({
       </section>
 
       {/* Dokumentasi Aksi & Penyaluran Lapangan */}
-      <section id="dokumentasi" className="container-page py-16">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+      <section id="dokumentasi" className="container-page py-10 md:py-16">
+        <div className="flex flex-wrap items-end justify-between gap-3 md:gap-4">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-brand-green">Bukti Lapangan</span>
-            <h2 className="mt-2 text-3xl font-extrabold text-slate-900">Dokumentasi Aksi & Capaian</h2>
+            <h2 className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">Dokumentasi Aksi & Capaian</h2>
           </div>
           <p className="max-w-md text-sm text-slate-500">
             Seluruh catatan kegiatan dan capaian nyata yang direalisasikan oleh tim Yayasan Rumah Manusia Damai.
@@ -416,8 +416,8 @@ export default async function ProgramDetailPage({
       )}
 
       {/* Kotak Donasi & Partisipasi */}
-      <section id="donasi" className="container-page py-16">
-        <div className="rounded-3xl bg-gradient-to-br from-brand-green to-[#0a6631] p-8 md:p-12 text-white shadow-xl">
+      <section id="donasi" className="container-page py-10 md:py-16">
+        <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-brand-green to-[#0a6631] p-5 sm:p-8 md:p-12 text-white shadow-xl">
           <div className="max-w-2xl">
             <span className="rounded-full bg-white/20 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-lime">
               Salurkan Kepedulian

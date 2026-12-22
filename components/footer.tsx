@@ -8,9 +8,9 @@ export async function Footer() {
   const contactData = cms.contact.content;
 
   return (
-    <footer className="mt-20 border-t border-slate-200 bg-white pt-16 pb-12">
+    <footer className="mt-12 md:mt-20 border-t border-slate-200 bg-white pt-10 md:pt-16 pb-24 md:pb-12">
       <div className="container-page">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4 pb-12 border-b border-slate-100">
+        <div className="grid gap-7 md:gap-10 md:grid-cols-2 lg:grid-cols-4 pb-8 md:pb-12 border-b border-slate-100">
           {/* Kolom 1: Profil & Tagline */}
           <div className="space-y-4">
             <Link href="/" className="inline-block">

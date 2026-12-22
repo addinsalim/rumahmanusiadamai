@@ -48,13 +48,13 @@ export function LegalitasGallery() {
 
   return (
     <>
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6">
         {LEGAL_DOCS.map((doc) => (
           <button
             key={doc.id}
             type="button"
             onClick={() => setActiveDoc(doc)}
-            className="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-slate-50/70 text-left shadow-xs transition hover:border-brand-green/50 hover:shadow-md"
+            className="group flex flex-col overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-slate-50/70 text-left shadow-xs transition hover:border-brand-green/50 hover:shadow-md"
           >
             <div className="relative aspect-[7/10] w-full overflow-hidden bg-slate-100">
               <Image
@@ -64,18 +64,19 @@ export function LegalitasGallery() {
                 height={doc.height}
                 className="h-full w-full object-cover object-top transition duration-300 group-hover:scale-[1.02]"
               />
-              <span className="absolute left-3.5 top-3.5 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold text-brand-green shadow-xs border border-emerald-100">
+              <span className="absolute left-2 top-2 sm:left-3.5 sm:top-3.5 rounded-full bg-white/95 px-2 py-0.5 sm:px-3 sm:py-1 text-[9px] sm:text-[11px] font-bold text-brand-green shadow-xs border border-emerald-100">
                 {doc.badge}
               </span>
-              <span className="absolute bottom-3.5 right-3.5 rounded-full bg-slate-900/75 px-3 py-1 text-[11px] font-semibold text-white backdrop-blur-xs opacity-90 group-hover:bg-brand-green transition">
-                Perbesar Dokumen ↗
+              <span className="absolute bottom-2 right-2 sm:bottom-3.5 sm:right-3.5 rounded-full bg-slate-900/75 px-2.5 py-0.5 sm:px-3 sm:py-1 text-[10px] sm:text-[11px] font-semibold text-white backdrop-blur-xs opacity-90 group-hover:bg-brand-green transition">
+                <span className="sm:hidden">Perbesar ↗</span>
+                <span className="hidden sm:inline">Perbesar Dokumen ↗</span>
               </span>
             </div>
-            <div className="p-5 bg-white border-t border-slate-100 w-full">
-              <h3 className="text-sm font-extrabold text-slate-900 group-hover:text-brand-green transition">
+            <div className="p-3 sm:p-5 bg-white border-t border-slate-100 w-full">
+              <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 group-hover:text-brand-green transition leading-snug">
                 {doc.title}
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-slate-500">
+              <p className="mt-1 text-[11px] sm:text-xs leading-relaxed text-slate-500 line-clamp-2 sm:line-clamp-none">
                 {doc.subtitle}
               </p>
             </div>

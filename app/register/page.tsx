@@ -141,8 +141,8 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="container-page grid min-h-[75vh] place-items-center py-12">
-      <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-8 shadow-sm md:p-10">
+    <main className="container-page grid min-h-[75vh] place-items-center pt-6 pb-24 md:py-12">
+      <div className="w-full max-w-lg rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 sm:p-8 shadow-sm md:p-10">
         {step === 1 ? (
           <div>
             <div className="flex items-center justify-between">
@@ -152,7 +152,7 @@ export default function RegisterPage() {
               <span className="text-xs font-semibold text-slate-400">Langkah 1 dari 2</span>
             </div>
 
-            <h1 className="mt-3 text-3xl font-extrabold text-slate-900">Buat Akun Donatur</h1>
+            <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">Buat Akun Donatur</h1>
             <p className="mt-2 text-sm text-slate-600">
               Mari bergabung bersama Yayasan Rumah Manusia Damai untuk menyebarkan kebaikan dan manfaat seluas-luasnya.
             </p>

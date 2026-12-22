@@ -205,7 +205,7 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <main className="container-page grid min-h-[75vh] place-items-center py-12">
+    <main className="container-page grid min-h-[75vh] place-items-center pt-6 pb-24 md:py-12">
       <Suspense
         fallback={
           <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center text-slate-500">
