@@ -74,51 +74,51 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       }
     ],
     documentations: [],
-    heroBackgroundImage: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-1.jpg",
+    heroBackgroundImage: "/dokumentasi/wakaf-al-quran/ponpes-manahijusadat-1.jpg",
     photoGalleries: [
       {
-        id: "tpa-surau-bungo",
-        title: "Kegiatan Santri TPA Surau Bungo",
+        id: "ponpes-manahijusadat-3",
+        title: "Kegiatan Santri Ponpes Manahijusadat 3",
         location:
-          "Desa Mandahiling, Ludai, Pagaruyung, Kec. Tanjung Emas, Kab. Tanah Datar, Prov. Sumatera Barat",
+          "Salimpaung, Kab. Tanah Datar, Prov. Sumatera Barat",
         tag: "Dokumentasi Lapangan",
         description:
-          "Dokumentasi kegiatan belajar mengaji, membaca, dan pembinaan Al-Qur'an serta Iqra' bersama para santri dan ustadz/ustadzah di TPA Surau Bungo, Desa Mandahiling, Ludai, Pagaruyung, Kec. Tanjung Emas, Kab. Tanah Datar, Prov. Sumatera Barat.",
+          "Dokumentasi kegiatan belajar mengaji, tadarus, dan pembinaan Al-Qur'an bersama para santri Ponpes Manahijusadat 3, Salimpaung, Kab. Tanah Datar, Prov. Sumatera Barat.",
         photos: [
           {
-            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-1.jpg",
+            src: "/dokumentasi/wakaf-al-quran/ponpes-manahijusadat-1.jpg",
             caption:
-              "Santriwati TPA Surau Bungo tadarus dan membaca mushaf Al-Qur'an bersama di dalam surau."
+              "Santriwati Ponpes Manahijusadat 3 Salimpaung tadarus dan membaca mushaf Al-Qur'an bersama."
           },
           {
-            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-2.jpg",
+            src: "/dokumentasi/wakaf-al-quran/ponpes-manahijusadat-2.jpg",
             caption:
-              "Suasana kegiatan mengaji bersama para santri putra dan pembina di TPA Surau Bungo."
+              "Suasana kegiatan mengaji bersama para santri putra dan pembina Ponpes Manahijusadat 3 Salimpaung."
           },
           {
-            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-3.jpg",
+            src: "/dokumentasi/wakaf-al-quran/ponpes-manahijusadat-3.jpg",
             caption:
-              "Santri putra TPA Surau Bungo tekun membaca dan melafalkan ayat suci Al-Qur'an."
+              "Santri putra Ponpes Manahijusadat 3 Salimpaung tekun membaca dan melafalkan ayat suci Al-Qur'an."
           },
           {
-            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-4.jpg",
+            src: "/dokumentasi/wakaf-al-quran/ponpes-manahijusadat-4.jpg",
             caption:
-              "Halaqah kelompok belajar membaca serta menyimak bacaan Al-Qur'an antar santri TPA Surau Bungo."
+              "Halaqah kelompok belajar membaca serta menyimak bacaan Al-Qur'an antar santri Ponpes Manahijusadat 3."
           },
           {
-            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-5.jpg",
+            src: "/dokumentasi/wakaf-al-quran/ponpes-manahijusadat-5.jpg",
             caption:
-              "Bimbingan membaca Iqra' secara langsung oleh ustadzah pembina kepada santri cilik TPA Surau Bungo."
+              "Bimbingan membaca Iqra' secara langsung oleh ustadzah pembina kepada santri Ponpes Manahijusadat 3."
           },
           {
-            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-6.jpg",
+            src: "/dokumentasi/wakaf-al-quran/ponpes-manahijusadat-6.jpg",
             caption:
-              "Setoran bacaan dan pembinaan tajwid Al-Qur'an tatap muka antara ustadz dan santri."
+              "Setoran bacaan dan pembinaan tajwid Al-Qur'an tatap muka antara ustadz dan santri Ponpes Manahijusadat 3."
           },
           {
-            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-7.jpg",
+            src: "/dokumentasi/wakaf-al-quran/ponpes-manahijusadat-7.jpg",
             caption:
-              "Kelas belajar mengaji Al-Qur'an santriwati TPA Surau Bungo menggunakan meja rekal."
+              "Kelas belajar mengaji Al-Qur'an santriwati Ponpes Manahijusadat 3 Salimpaung menggunakan meja rekal."
           }
         ]
       }
