@@ -26,6 +26,7 @@ export interface ProgramDetail {
   }[];
   documentations: ProgramDocumentation[];
   photoGalleries?: ProgramPhotoGalleryItem[];
+  heroBackgroundImage?: string;
 }
 
 export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
@@ -73,6 +74,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       }
     ],
     documentations: [],
+    heroBackgroundImage: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-1.jpg",
     photoGalleries: [
       {
         id: "tpa-surau-bungo",
@@ -167,6 +169,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       }
     ],
     documentations: [],
+    heroBackgroundImage: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-1.jpg",
     photoGalleries: [
       {
         id: "tpa-surau-bungo",
@@ -266,6 +269,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       }
     ],
     documentations: [],
+    heroBackgroundImage: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-1.jpg",
     photoGalleries: [
       {
         id: "tpa-surau-bungo",
@@ -365,6 +369,7 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
       }
     ],
     documentations: [],
+    heroBackgroundImage: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-1.jpg",
     photoGalleries: [
       {
         id: "tpa-surau-bungo",

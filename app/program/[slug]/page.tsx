@@ -58,6 +58,7 @@ export default async function ProgramDetailPage({
   const collectedMap = await getCollectedAmountMap(campaigns.map((c) => c.id));
   const photoGalleries = program.photoGalleries ?? [];
   const hasDocumentation = dbDocs.length > 0 || photoGalleries.length > 0;
+  const hasHeroBg = Boolean(program.heroBackgroundImage);
 
   // Ambil 4 pilar lainnya untuk navigasi lintas program
   const otherPrograms = Object.values(PROGRAM_DETAILS).filter((p) => p.slug !== slug);
@@ -65,47 +66,128 @@ export default async function ProgramDetailPage({
   return (
     <main className="bg-slate-50/50 pb-20">
       {/* Hero Header Program */}
-      <section className="border-b border-slate-200 bg-gradient-to-br from-brand-mint via-white to-white py-14">
-        <div className="container-page">
+      <section
+        className={`relative overflow-hidden border-b border-slate-200 py-14 ${
+          hasHeroBg
+            ? "bg-emerald-950"
+            : "bg-gradient-to-br from-brand-mint via-white to-white"
+        }`}
+      >
+        {program.heroBackgroundImage && (
+          <>
+            <img
+              src={program.heroBackgroundImage}
+              alt={`Latar belakang kegiatan ${program.name}`}
+              className="absolute inset-0 h-full w-full object-cover object-center"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-r from-[#06381b]/90 via-[#0a5128]/78 to-[#06381b]/68"
+            />
+          </>
+        )}
+
+        <div className="container-page relative z-10">
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-2 text-xs font-semibold text-slate-500">
-            <Link href="/" className="hover:text-brand-green">Beranda</Link>
+          <nav
+            className={`flex items-center gap-2 text-xs font-semibold ${
+              hasHeroBg ? "text-emerald-100/85" : "text-slate-500"
+            }`}
+          >
+            <Link
+              href="/"
+              className={hasHeroBg ? "hover:text-white" : "hover:text-brand-green"}
+            >
+              Beranda
+            </Link>
             <span>/</span>
-            <Link href="/#program" className="hover:text-brand-green">Program</Link>
+            <Link
+              href="/#program"
+              className={hasHeroBg ? "hover:text-white" : "hover:text-brand-green"}
+            >
+              Program
+            </Link>
             <span>/</span>
-            <span className="text-brand-green">{program.name}</span>
+            <span className={hasHeroBg ? "text-brand-lime" : "text-brand-green"}>
+              {program.name}
+            </span>
           </nav>
 
           <div className="mt-8 grid gap-8 md:grid-cols-[1.2fr_.8fr] items-center">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-brand-green/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-green">
+              <div
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-wider ${
+                  hasHeroBg
+                    ? "border border-white/20 bg-white/15 text-brand-lime backdrop-blur-xs"
+                    : "bg-brand-green/10 text-brand-green"
+                }`}
+              >
                 <span>{program.icon}</span>
                 <span>Pilar Program #{program.no}</span>
               </div>
-              <h1 className="mt-4 text-3xl font-extrabold text-slate-900 md:text-5xl leading-tight">
+              <h1
+                className={`mt-4 text-3xl font-extrabold md:text-5xl leading-tight ${
+                  hasHeroBg ? "text-white drop-shadow-xs" : "text-slate-900"
+                }`}
+              >
                 {program.name}
               </h1>
-              <p className="mt-3 text-lg font-medium text-brand-green italic">
+              <p
+                className={`mt-3 text-lg font-medium italic ${
+                  hasHeroBg ? "text-brand-lime" : "text-brand-green"
+                }`}
+              >
                 &ldquo;{program.tagline}&rdquo;
               </p>
-              <p className="mt-5 text-base leading-8 text-slate-600">
+              <p
+                className={`mt-5 text-base leading-8 ${
+                  hasHeroBg ? "text-emerald-50/90" : "text-slate-600"
+                }`}
+              >
                 {program.summary}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#kegiatan" className="btn-primary">
+                <a
+                  href="#kegiatan"
+                  className={
+                    hasHeroBg
+                      ? "inline-flex items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-bold text-brand-green shadow-md transition hover:bg-brand-mint"
+                      : "btn-primary"
+                  }
+                >
                   Rincian Kegiatan
                 </a>
-                <a href="#dokumentasi" className="btn-secondary">
+                <a
+                  href="#dokumentasi"
+                  className={
+                    hasHeroBg
+                      ? "inline-flex items-center justify-center rounded-full border border-white/30 bg-white/15 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/25"
+                      : "btn-secondary"
+                  }
+                >
                   Dokumentasi Lapangan
                 </a>
-                <a href="#donasi" className="btn-secondary">
+                <a
+                  href="#donasi"
+                  className={
+                    hasHeroBg
+                      ? "inline-flex items-center justify-center rounded-full border border-white/30 bg-white/15 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/25"
+                      : "btn-secondary"
+                  }
+                >
                   Salurkan Donasi
                 </a>
               </div>
             </div>
 
             {/* Kotak Ringkasan Nilai & Rekening */}
-            <div className="rounded-3xl border-2 border-brand-green/30 bg-white p-7 shadow-sm">
+            <div
+              className={`rounded-3xl p-7 ${
+                hasHeroBg
+                  ? "border border-white/40 bg-white/95 shadow-2xl backdrop-blur-md"
+                  : "border-2 border-brand-green/30 bg-white shadow-sm"
+              }`}
+            >
               <span className="text-xs font-bold uppercase tracking-wider text-brand-green">
                 Komitmen Amanah
               </span>
