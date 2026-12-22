@@ -1,3 +1,5 @@
+import type { ProgramPhotoGalleryItem } from "@/components/program-photo-gallery";
+
 export interface ProgramDocumentation {
   id: string;
   title: string;
@@ -23,6 +25,7 @@ export interface ProgramDetail {
     desc: string;
   }[];
   documentations: ProgramDocumentation[];
+  photoGalleries?: ProgramPhotoGalleryItem[];
 }
 
 export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
@@ -69,7 +72,55 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         desc: "Pengembangan sistem transparansi penerimaan dan penyaluran wakaf mushaf secara digital, agar pewakaf dapat memantau titik lokasi penyaluran mushaf."
       }
     ],
-    documentations: []
+    documentations: [],
+    photoGalleries: [
+      {
+        id: "tpa-surau-bungo",
+        title: "Kegiatan Santri TPA Surau Bungo",
+        location:
+          "Desa Mandahiling, Ludai, Pagaruyung, Kec. Tanjung Emas, Kab. Tanah Datar, Prov. Sumatera Barat",
+        tag: "Dokumentasi Lapangan",
+        description:
+          "Dokumentasi kegiatan belajar mengaji, membaca, dan pembinaan Al-Qur'an serta Iqra' bersama para santri dan ustadz/ustadzah di TPA Surau Bungo, Desa Mandahiling, Ludai, Pagaruyung, Kec. Tanjung Emas, Kab. Tanah Datar, Prov. Sumatera Barat.",
+        photos: [
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-1.jpg",
+            caption:
+              "Santriwati TPA Surau Bungo tadarus dan membaca mushaf Al-Qur'an bersama di dalam surau."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-2.jpg",
+            caption:
+              "Suasana kegiatan mengaji bersama para santri putra dan pembina di TPA Surau Bungo."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-3.jpg",
+            caption:
+              "Santri putra TPA Surau Bungo tekun membaca dan melafalkan ayat suci Al-Qur'an."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-4.jpg",
+            caption:
+              "Halaqah kelompok belajar membaca serta menyimak bacaan Al-Qur'an antar santri TPA Surau Bungo."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-5.jpg",
+            caption:
+              "Bimbingan membaca Iqra' secara langsung oleh ustadzah pembina kepada santri cilik TPA Surau Bungo."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-6.jpg",
+            caption:
+              "Setoran bacaan dan pembinaan tajwid Al-Qur'an tatap muka antara ustadz dan santri."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-7.jpg",
+            caption:
+              "Kelas belajar mengaji Al-Qur'an santriwati TPA Surau Bungo menggunakan meja rekal."
+          }
+        ]
+      }
+    ]
   },
 
   "wakaf-air-bersih": {
@@ -115,7 +166,55 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         desc: "Pengelolaan dan perawatan fasilitas air bersih secara amanah dan berkelanjutan agar manfaatnya terus mengalir bagi generasi sekarang maupun mendatang."
       }
     ],
-    documentations: []
+    documentations: [],
+    photoGalleries: [
+      {
+        id: "tpa-surau-bungo",
+        title: "Kegiatan Santri TPA Surau Bungo",
+        location:
+          "Desa Mandahiling, Ludai, Pagaruyung, Kec. Tanjung Emas, Kab. Tanah Datar, Prov. Sumatera Barat",
+        tag: "Dokumentasi Lapangan",
+        description:
+          "Dokumentasi kegiatan belajar mengaji, membaca, dan pembinaan Al-Qur'an serta Iqra' bersama para santri dan ustadz/ustadzah di TPA Surau Bungo, Desa Mandahiling, Ludai, Pagaruyung, Kec. Tanjung Emas, Kab. Tanah Datar, Prov. Sumatera Barat.",
+        photos: [
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-1.jpg",
+            caption:
+              "Santriwati TPA Surau Bungo tadarus dan membaca mushaf Al-Qur'an bersama di dalam surau."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-2.jpg",
+            caption:
+              "Suasana kegiatan mengaji bersama para santri putra dan pembina di TPA Surau Bungo."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-3.jpg",
+            caption:
+              "Santri putra TPA Surau Bungo tekun membaca dan melafalkan ayat suci Al-Qur'an."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-4.jpg",
+            caption:
+              "Halaqah kelompok belajar membaca serta menyimak bacaan Al-Qur'an antar santri TPA Surau Bungo."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-5.jpg",
+            caption:
+              "Bimbingan membaca Iqra' secara langsung oleh ustadzah pembina kepada santri cilik TPA Surau Bungo."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-6.jpg",
+            caption:
+              "Setoran bacaan dan pembinaan tajwid Al-Qur'an tatap muka antara ustadz dan santri."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-7.jpg",
+            caption:
+              "Kelas belajar mengaji Al-Qur'an santriwati TPA Surau Bungo menggunakan meja rekal."
+          }
+        ]
+      }
+    ]
   },
 
   pendidikan: {
@@ -166,7 +265,55 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         desc: "Pengelolaan dana wakaf dan infak produktif untuk menjamin keberlanjutan beasiswa anak binaan hingga tuntas pendidikannya."
       }
     ],
-    documentations: []
+    documentations: [],
+    photoGalleries: [
+      {
+        id: "tpa-surau-bungo",
+        title: "Kegiatan Santri TPA Surau Bungo",
+        location:
+          "Desa Mandahiling, Ludai, Pagaruyung, Kec. Tanjung Emas, Kab. Tanah Datar, Prov. Sumatera Barat",
+        tag: "Dokumentasi Lapangan",
+        description:
+          "Dokumentasi kegiatan belajar mengaji, membaca, dan pembinaan Al-Qur'an serta Iqra' bersama para santri dan ustadz/ustadzah di TPA Surau Bungo, Desa Mandahiling, Ludai, Pagaruyung, Kec. Tanjung Emas, Kab. Tanah Datar, Prov. Sumatera Barat.",
+        photos: [
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-1.jpg",
+            caption:
+              "Santriwati TPA Surau Bungo tadarus dan membaca mushaf Al-Qur'an bersama di dalam surau."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-2.jpg",
+            caption:
+              "Suasana kegiatan mengaji bersama para santri putra dan pembina di TPA Surau Bungo."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-3.jpg",
+            caption:
+              "Santri putra TPA Surau Bungo tekun membaca dan melafalkan ayat suci Al-Qur'an."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-4.jpg",
+            caption:
+              "Halaqah kelompok belajar membaca serta menyimak bacaan Al-Qur'an antar santri TPA Surau Bungo."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-5.jpg",
+            caption:
+              "Bimbingan membaca Iqra' secara langsung oleh ustadzah pembina kepada santri cilik TPA Surau Bungo."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-6.jpg",
+            caption:
+              "Setoran bacaan dan pembinaan tajwid Al-Qur'an tatap muka antara ustadz dan santri."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-7.jpg",
+            caption:
+              "Kelas belajar mengaji Al-Qur'an santriwati TPA Surau Bungo menggunakan meja rekal."
+          }
+        ]
+      }
+    ]
   },
 
   kesehatan: {
@@ -217,7 +364,55 @@ export const PROGRAM_DETAILS: Record<string, ProgramDetail> = {
         desc: "Sosialisasi pola hidup bersih sehat (PHBS), pencegahan penyakit menular, dan sanitasi lingkungan pemukiman."
       }
     ],
-    documentations: []
+    documentations: [],
+    photoGalleries: [
+      {
+        id: "tpa-surau-bungo",
+        title: "Kegiatan Santri TPA Surau Bungo",
+        location:
+          "Desa Mandahiling, Ludai, Pagaruyung, Kec. Tanjung Emas, Kab. Tanah Datar, Prov. Sumatera Barat",
+        tag: "Dokumentasi Lapangan",
+        description:
+          "Dokumentasi kegiatan belajar mengaji, membaca, dan pembinaan Al-Qur'an serta Iqra' bersama para santri dan ustadz/ustadzah di TPA Surau Bungo, Desa Mandahiling, Ludai, Pagaruyung, Kec. Tanjung Emas, Kab. Tanah Datar, Prov. Sumatera Barat.",
+        photos: [
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-1.jpg",
+            caption:
+              "Santriwati TPA Surau Bungo tadarus dan membaca mushaf Al-Qur'an bersama di dalam surau."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-2.jpg",
+            caption:
+              "Suasana kegiatan mengaji bersama para santri putra dan pembina di TPA Surau Bungo."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-3.jpg",
+            caption:
+              "Santri putra TPA Surau Bungo tekun membaca dan melafalkan ayat suci Al-Qur'an."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-4.jpg",
+            caption:
+              "Halaqah kelompok belajar membaca serta menyimak bacaan Al-Qur'an antar santri TPA Surau Bungo."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-5.jpg",
+            caption:
+              "Bimbingan membaca Iqra' secara langsung oleh ustadzah pembina kepada santri cilik TPA Surau Bungo."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-6.jpg",
+            caption:
+              "Setoran bacaan dan pembinaan tajwid Al-Qur'an tatap muka antara ustadz dan santri."
+          },
+          {
+            src: "/dokumentasi/wakaf-al-quran/tpa-surau-bungo-7.jpg",
+            caption:
+              "Kelas belajar mengaji Al-Qur'an santriwati TPA Surau Bungo menggunakan meja rekal."
+          }
+        ]
+      }
+    ]
   },
 
   "sosial-kemanusiaan": {

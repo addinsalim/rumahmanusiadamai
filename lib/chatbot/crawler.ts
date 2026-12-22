@@ -384,14 +384,19 @@ ${cmsContact.officeAddress} Primary Admin WhatsApp: **${cmsContact.whatsappNumbe
       .map((a) => `${a.code}. ${a.title}: ${a.desc}`)
       .join("\n");
     const pillarDocs = dbProgramDocs.filter((d) => d.pillar.slug === detail.slug);
+    const galleryDocs = (detail.photoGalleries ?? []).map(
+      (g) => `- ${g.title} (${g.location}) [${g.photos.length} Foto Kegiatan]: ${g.description}`
+    );
+    const allDocLines = [
+      ...pillarDocs.map(
+        (d) =>
+          `- ${d.title} (${d.activityDate}, ${d.location}) [${d.metric}]: ${d.summary}`
+      ),
+      ...galleryDocs
+    ];
     const docsText =
-      pillarDocs.length > 0
-        ? pillarDocs
-            .map(
-              (d) =>
-                `- ${d.title} (${d.activityDate}, ${d.location}) [${d.metric}]: ${d.summary}`
-            )
-            .join("\n")
+      allDocLines.length > 0
+        ? allDocLines.join("\n")
         : "- Belum ada kegiatan atau capaian penyaluran lapangan yang tercatat untuk program ini saat ini.";
 
     sources.push({
