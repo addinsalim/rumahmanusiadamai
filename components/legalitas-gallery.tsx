@@ -22,15 +22,6 @@ const LEGAL_DOCS: LegalDoc[] = [
     width: 735,
     height: 1024,
     badge: "Dokumen SK Resmi"
-  },
-  {
-    id: "lampiran",
-    title: "Lampiran SK — Susunan Organ Yayasan",
-    subtitle: "Daftar Pendiri, Pembina, Pengurus & Pengawas (NIK dilindungi)",
-    src: "/legalitas/lampiran-sk.jpg",
-    width: 717,
-    height: 1024,
-    badge: "Lampiran Resmi"
   }
 ];
 
@@ -48,7 +39,7 @@ export function LegalitasGallery() {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 sm:gap-6">
+      <div className={LEGAL_DOCS.length === 1 ? "mx-auto w-full max-w-md" : "grid grid-cols-2 gap-3 sm:gap-6"}>
         {LEGAL_DOCS.map((doc) => (
           <button
             key={doc.id}
