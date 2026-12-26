@@ -65,7 +65,7 @@ export async function indexKnowledgeSource(sourceId: string): Promise<{ chunkCou
     }
 
     const combinedText = `${source.title}\n\n${source.rawContent}`;
-    const chunks = chunkText(combinedText, 650, 80);
+    const chunks = chunkText(combinedText, 1400, 120);
 
     // Hapus chunk lama agar konten lama/dihapus tidak pernah tersisa
     await prisma.chatbotKnowledgeChunk.deleteMany({ where: { sourceId } });
@@ -489,21 +489,23 @@ Prinsip akuntabilitas: Data dihitung langsung dari transaksi berstatus PAID dan 
 
   // 6. FAQ Pendaftaran, Login, Verifikasi OTP & Donasi
   sources.push({
-    title: "FAQ Cara Daftar Akun, Login & Berdonasi di Website RMD",
+    title: "FAQ Cara Daftar Akun, Login, QRIS & Berdonasi di Website RMD",
     sourceType: "FAQ",
     sourceUrl: "/register",
-    rawContent: `Pertanyaan Umum (FAQ) Website Yayasan Rumah Manusia Damai:
-1. Bagaimana cara mendaftar akun donatur?
-Buka halaman /register (klik tombol Daftar), isi Nama Lengkap, Email Aktif, Nomor Ponsel/WhatsApp, dan Password (minimal 8 karakter). Sistem akan mengirimkan kode verifikasi 6 digit (OTP) ke email Anda untuk mengaktifkan akun.
+    rawContent: `**Cara Mendaftar Akun Donatur (Registrasi):**
+Buka halaman /register (klik tombol Daftar), isi Nama Lengkap, Email Aktif, Nomor Ponsel/WhatsApp, dan Password (minimal 8 karakter). Sistem akan mengirimkan kode verifikasi 6 digit (OTP) ke email Anda untuk mengaktifkan akun di halaman /verify-email.
 
-2. Bagaimana cara login / masuk ke website?
+**Cara Login / Masuk ke Website (Email, Nomor HP, atau Akun Google/Gmail):**
 Buka halaman /login (klik tombol Masuk). Anda bisa masuk menggunakan Email ATAU Nomor Telepon beserta Password, atau memilih tombol "Lanjutkan dengan Akun Google" (Gmail). Untuk pengguna Gmail yang baru pertama kali masuk, sistem akan memverifikasi email satu kali saja dan menyinkronkan nama serta foto profil Gmail Anda.
 
-3. Bagaimana cara berdonasi?
-Masuk ke akun donatur, pilih salah satu campaign aktif di beranda atau halaman /program, klik "Donasi Sekarang", tentukan nominal donasi (bisa anonim/Hamba Allah atau tampilkan nama), lalu bayar melalui **QRIS Resmi YYS RUMAH MANUSIA DAMAI (NMID: ID1026657450502)** atau transfer ke Rekening ${cmsContact.bankShort} ${cmsContact.bankAccountNumber} a.n. ${cmsContact.bankAccountHolder}. Setelah itu konfirmasi lewat WhatsApp Admin Utama ${cmsContact.whatsappNumber} (atau Cadangan ${cmsContact.backupWhatsappNumber}) atau pantau statusnya di halaman /dashboard.
+**Cara Lupa Password / Reset Kata Sandi:**
+Buka halaman /lupa-password (klik "Lupa Password?" di halaman masuk), masukkan email atau nomor ponsel terdaftar untuk menerima kode OTP 6 digit ke email Anda, lalu buat kata sandi baru.
 
-4. Bagaimana jika ingin berbicara dengan Admin atau Pengurus secara langsung?
-Anda dapat langsung meminta bantuan admin melalui chatbot ini (klik tombol "Hubungi Admin"), menghubungi WhatsApp Admin Utama di ${cmsContact.whatsappNumber} (Cadangan: ${cmsContact.backupWhatsappNumber}), atau mengirim email ke ${cmsContact.officialEmail} (Cadangan: ${cmsContact.backupEmail}).`
+**Cara Berdonasi (QRIS Resmi & Transfer Bank BSI):**
+Masuk ke akun donatur, pilih salah satu campaign aktif di beranda atau halaman /program, klik "Donasi Sekarang", tentukan nominal donasi (bisa anonim/Hamba Allah atau tampilkan nama), lalu bayar menggunakan **QRIS Resmi YYS RUMAH MANUSIA DAMAI (NMID: ID1026657450502)** (bisa scan langsung atau klik Unduh QRIS) atau transfer ke Rekening **${cmsContact.bankShort} ${cmsContact.bankAccountNumber}** a.n. **${cmsContact.bankAccountHolder}**. Setelah itu konfirmasi via WhatsApp Admin Utama **${cmsContact.whatsappNumber}** (Cadangan: **${cmsContact.backupWhatsappNumber}**) dan pantau statusnya di halaman /dashboard.
+
+**Cara Menghubungi Admin / Pengurus Secara Langsung:**
+Anda dapat langsung meminta bantuan admin melalui chatbot ini (klik tombol "Hubungi Admin"), menghubungi WhatsApp Admin Utama di **${cmsContact.whatsappNumber}** (Cadangan: **${cmsContact.backupWhatsappNumber}**), atau mengirim email ke **${cmsContact.officialEmail}** (Cadangan: **${cmsContact.backupEmail}**).`
   });
 
   let totalChunks = 0;

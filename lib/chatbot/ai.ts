@@ -109,15 +109,14 @@ ${contextText}
 }
 
 /**
- * Mengekstrak bagian paragraf paling relevan dari chunk RAG lokal
- * agar jawaban langsung menuju inti pertanyaan tanpa basa-basi atau teks berlebih.
+ * Mengekstrak bagian paragraf/blok paling relevan dari chunk RAG lokal
+ * tanpa memotong daftar poin/FAQ secara sepihak.
  */
 function buildDirectLocalAnswer(
   userMessage: string,
   contextChunks: RetrievedChunk[],
   language: "id" | "en"
 ): string {
-  // Pecah chunk menjadi blok paragraf / poin yang bermakna
   const candidates: { text: string; score: number; order: number }[] = [];
   let order = 0;
 
@@ -128,30 +127,29 @@ function buildDirectLocalAnswer(
       .map((b) => b.trim())
       .filter((b) => {
         if (!b || b.length < 25) return false;
-        // Buang baris judul dokumen mentah yang tidak memiliki rincian isi
+        // Buang baris judul dokumen tunggal tanpa isi rincian
         if (b.toLowerCase() === titleLower) return false;
         if (!b.includes("\n") && b.length < 75 && (b.includes("—") || b.endsWith(":"))) {
           return false;
         }
-        if (/^pertanyaan umum \(faq\)/i.test(b)) return false;
         return true;
       });
 
     for (const block of blocks) {
-      // Hapus prefix nomor FAQ seperti "1. Bagaimana cara...?\n" agar langsung ke intinya
-      const cleanedBlock = block
-        .replace(/^\d+\.\s+[^\n]+\?\s*\n+/i, "")
-        .trim();
+      const cleanedBlock = block.trim();
       if (!cleanedBlock || cleanedBlock.length < 20) continue;
 
       const lexBlock = lexicalOverlapScore(userMessage, cleanedBlock);
       const lexWithTitle = lexicalOverlapScore(userMessage, `${chunk.sourceTitle}\n${cleanedBlock}`);
-      const asksForList = /(apa saja|siapa saja|daftar|sebutkan|what are|list)/i.test(userMessage);
+      const asksForList = /(apa saja|siapa saja|daftar|sebutkan|5 pilar|pilar|pengurus|what are|list)/i.test(
+        userMessage
+      );
       const hasBulletList = cleanedBlock.includes("\n- ") || cleanedBlock.includes("\n• ");
-      const listBonus = asksForList && hasBulletList ? 0.3 : 0;
+      const listBonus = asksForList && hasBulletList ? 0.25 : 0;
       const blockLang = detectLanguage(cleanedBlock, "id");
-      const langBonus = blockLang === language ? 0.15 : -0.25;
-      const rankBoost = chunk.score * 0.25 + lexBlock * 0.55 + lexWithTitle * 0.2 + listBonus + langBonus;
+      const langBonus = blockLang === language ? 0.16 : -0.3;
+      const rankBoost =
+        chunk.score * 0.35 + lexBlock * 0.45 + lexWithTitle * 0.2 + listBonus + langBonus;
       candidates.push({ text: cleanedBlock, score: rankBoost, order: order++ });
     }
   }
@@ -160,7 +158,6 @@ function buildDirectLocalAnswer(
     return contextChunks[0]?.content.trim() || "";
   }
 
-  // Ambil 1-2 blok paling relevan (maksimal ~520 karakter agar padat & langsung ke inti)
   candidates.sort((a, b) => b.score - a.score || a.order - b.order);
 
   const selected: string[] = [];
@@ -170,9 +167,9 @@ function buildDirectLocalAnswer(
   for (const item of candidates) {
     const norm = item.text.toLowerCase();
     if (seen.has(norm)) continue;
-    // Jangan campur blok skor jauh lebih rendah kalau sudah punya jawaban inti yang kuat
-    if (selected.length >= 1 && item.score < candidates[0].score * 0.55) break;
-    if (selected.length >= 1 && totalLen + item.text.length > 520) break;
+    // Jangan campur blok topik lain yang skornya jauh lebih rendah
+    if (selected.length >= 1 && item.score < candidates[0].score * 0.68) break;
+    if (selected.length >= 1 && totalLen + item.text.length > 1300) break;
 
     seen.add(norm);
     selected.push(item.text);
@@ -180,11 +177,47 @@ function buildDirectLocalAnswer(
     if (selected.length >= 2) break;
   }
 
-  const joined = selected.join("\n\n");
-  if (language === "en") {
-    return joined;
+  return selected.join("\n\n");
+}
+
+/**
+ * Menangani sapaan, ucapan terima kasih, dan pembukaan percakapan umum secara alami.
+ */
+export function getConversationalReply(
+  userMessage: string,
+  language: "id" | "en"
+): string | null {
+  const trimmed = userMessage.trim();
+  const wordCount = trimmed.split(/\s+/).length;
+
+  const isGreeting = /^(halo|hai|hi|hello|assalam[\w'’]*|permisi|selamat\s+(pagi|siang|sore|malam)|p)$/i.test(
+    trimmed.replace(/[!.,?]+$/g, "")
+  );
+  if (isGreeting || (/^(halo|hai|hi|hello|assalam)/i.test(trimmed) && wordCount <= 4)) {
+    return language === "en"
+      ? "Hello! Welcome to Yayasan Rumah Manusia Damai. 👋 How can I help you today? You can ask about our **5 main programs** (Wakaf Al-Qur'an, Wakaf Air Bersih, Education, Healthcare, Humanitarian Aid), **QRIS & BSI (7383733288)** donation methods, board members, office addresses, or account registration."
+      : "Halo! Selamat datang di Yayasan Rumah Manusia Damai. 👋 Ada yang bisa saya bantu hari ini?\n\nAnda dapat menanyakan seputar:\n- **5 Pilar Program** (Wakaf Al-Qur'an, Wakaf Air Bersih, Pendidikan, Kesehatan, Sosial Kemanusiaan)\n- **Cara Berdonasi** via **QRIS Resmi** atau **BSI 7383733288**\n- **Alamat Kantor Pusat & Cabang**, legalitas, serta susunan pengurus\n- **Cara Daftar, Login (Email / Gmail), & Verifikasi Akun**";
   }
-  return joined;
+
+  const isThanks = /\b(terima kasih|terimakasih|makasih|makasi|syukron|jazakallahu|thank you|thanks|oke siap|baik siap|sip makasih)\b/i.test(
+    trimmed
+  );
+  if (isThanks && wordCount <= 6) {
+    return language === "en"
+      ? "You're very welcome! Thank you for connecting with Yayasan Rumah Manusia Damai. Feel free to reach out anytime if you have more questions."
+      : "Sama-sama! Terima kasih telah menghubungi Yayasan Rumah Manusia Damai. 😊 Jika ada pertanyaan lain seputar program atau donasi, silakan tanyakan kembali.";
+  }
+
+  const isVagueHelp = /\b(minta tolong|butuh bantuan|bisa bantu|mau tanya|tanya dong|help me|need help)\b/i.test(
+    trimmed
+  );
+  if (isVagueHelp && wordCount <= 6) {
+    return language === "en"
+      ? `Sure, I'd be happy to help! Please let me know what you'd like to ask (programs, QRIS/BSI donation, board members, office location, or account login), or contact Primary WhatsApp Admin **${OFFICIAL_WHATSAPP_NUMBER}** for direct support.`
+      : `Tentu, dengan senang hati! 😊 Silakan tuliskan hal yang ingin Anda tanyakan — misalnya seputar **program kebaikan**, **cara donasi via QRIS / BSI 7383733288**, **alamat kantor**, atau **kendala akun** — atau hubungi WhatsApp Admin Utama **${OFFICIAL_WHATSAPP_NUMBER}**.`;
+  }
+
+  return null;
 }
 
 /**
@@ -368,15 +401,12 @@ export async function generateStreamingResponse(params: {
 
   // 3. Mode RAG Lokal Berbasis Konten Website Aktual (ketika API Key LLM belum dikonfigurasi)
   let answer = "";
-  const isGreeting = /^(halo|hai|hi|hello|assalam|selamat\s+(pagi|siang|sore|malam))/i.test(
-    userMessage.trim()
-  );
+  let unansweredFlag = isLowConfidence;
+  const conversationalReply = getConversationalReply(userMessage, language);
 
-  if (isGreeting && userMessage.trim().split(/\s+/).length <= 4) {
-    answer =
-      language === "en"
-        ? "Hello! Welcome to Yayasan Rumah Manusia Damai. How can I help you today? You can ask about our 4 main programs, how to donate (BSI 7383733288), board members, office location, or registration."
-        : "Halo! Selamat datang di Yayasan Rumah Manusia Damai. 👋 Ada yang bisa saya bantu hari ini? Anda bisa menanyakan seputar 5 pilar program (Wakaf Al-Qur'an, Wakaf Air Bersih, Pendidikan, Kesehatan, Sosial Kemanusiaan), cara berdonasi (BSI 7383733288), susunan pengurus, alamat kantor, atau cara daftar akun.";
+  if (conversationalReply) {
+    answer = conversationalReply;
+    unansweredFlag = false;
   } else if (isLowConfidence) {
     answer =
       language === "en"
@@ -391,12 +421,12 @@ export async function generateStreamingResponse(params: {
   for (const tok of tokens) {
     if (signal?.aborted) break;
     onToken(tok);
-    await new Promise((r) => setTimeout(r, 16));
+    await new Promise((r) => setTimeout(r, 14));
   }
 
   return {
     fullText: answer,
-    isUnanswered: isLowConfidence,
+    isUnanswered: unansweredFlag,
     usedProvider: "rag-local-grounded"
   };
 }

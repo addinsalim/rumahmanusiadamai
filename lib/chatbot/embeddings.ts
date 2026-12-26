@@ -16,11 +16,43 @@ export function normalizeTextForSearch(text: string): string {
     .trim();
 }
 
+const QUERY_SYNONYMS: [RegExp, string][] = [
+  [/\b(norek|no rek|rekening|rek|bank)\b/gi, "rekening bank bsi 7383733288 transfer"],
+  [/\b(tf|trf|bayar|pembayaran|metode)\b/gi, "transfer pembayaran qris rekening bsi"],
+  [/\bqris\b/gi, "qris scan barcode nmid yys rumah manusia damai pembayaran donasi"],
+  [/\b(wa|watsap|whatsap|whatsapp|telp|telepon|no hp|kontak|cs)\b/gi, "whatsapp admin kontak nomor telepon"],
+  [/\b(daftar|regis|registrasi|bikin akun|buat akun)\b/gi, "daftar registrasi register akun donatur verifikasi otp email"],
+  [/\b(login|masuk|sign in|signin|gmail|google)\b/gi, "login masuk akun google gmail password"],
+  [/\b(sandi|pw|pass|password|reset)\b/gi, "password lupa reset kata sandi otp"],
+  [/\b(verifikasi|otp|kode)\b/gi, "verifikasi kode otp email 6 digit"],
+  [/\b(alamat|lokasi|lok|kantor|pusat|cabang|maps|peta)\b/gi, "alamat kantor pusat cabang lokasi duren sawit pondok kelapa"],
+  [/\b(pengurus|pembina|pengawas|ketua|sekretaris|bendahara|pendiri|pimpinan)\b/gi, "susunan pengurus pembina pengawas ketua sekretaris bendahara"],
+  [/\b(legal|legalitas|izin|resmi|sk|kemenkumham|ahu|akta|notaris)\b/gi, "legalitas sk kemenkumham ahu akta notaris pitri warsyam bogor"],
+  [/\b(pilar|program|kegiatan|bergerak|bidang)\b/gi, "5 pilar program utama wakaf al quran air bersih pendidikan kesehatan sosial kemanusiaan"],
+  [/\b(alquran|quran|mushaf|ponpes|manahijusadat|salimpaung|sumbar|sumatera barat)\b/gi, "wakaf al quran mushaf santri ponpes manahijusadat salimpaung tanah datar"],
+  [/\b(air|sumur|3t|pelosok)\b/gi, "wakaf air bersih sumur raumah daerah 3t"],
+  [/\b(transparan|transparansi|laporan|dana masuk|tersalurkan|audit)\b/gi, "transparansi akuntabilitas laporan dana donasi penyaluran"],
+  [/\b(donasi|sedekah|zakat|infaq|infak|wakaf|nyumbang|sumbang)\b/gi, "donasi cara berdonasi campaign qris rekening bsi"]
+];
+
+export function expandQuerySynonyms(text: string): string {
+  const extras: string[] = [];
+  for (const [pattern, expansion] of QUERY_SYNONYMS) {
+    if (pattern.test(text)) {
+      extras.push(expansion);
+    }
+  }
+  return extras.length > 0 ? `${text} ${extras.join(" ")}` : text;
+}
+
 export function tokenize(text: string): string[] {
   const stopWords = new Set([
     "dan", "atau", "yang", "di", "ke", "dari", "untuk", "pada", "dengan", "adalah",
-    "ini", "itu", "ada", "saya", "kami", "kita", "anda", "the", "a", "an", "is",
-    "are", "in", "on", "at", "to", "for", "of", "and", "or", "with", "what", "how"
+    "ini", "itu", "ada", "saya", "kami", "kita", "anda", "apa", "saja", "aja",
+    "bagaimana", "gimana", "dimana", "mana", "berapa", "siapa", "kapan", "apakah",
+    "cara", "caranya", "mau", "ingin", "bisa", "dong", "kah", "ya", "kak", "min",
+    "the", "a", "an", "is", "are", "in", "on", "at", "to", "for", "of", "and",
+    "or", "with", "what", "how", "where", "who"
   ]);
   return normalizeTextForSearch(text)
     .split(" ")
@@ -28,11 +60,12 @@ export function tokenize(text: string): string[] {
 }
 
 /**
- * Memecah teks panjang menjadi chunk yang rapi (menghindari pemotongan tengah kalimat).
+ * Memecah teks panjang menjadi chunk yang rapi berdasarkan paragraf utuh
+ * agar daftar poin/FAQ tidak terpotong di tengah kalimat atau item.
  */
 export function chunkText(
   rawText: string,
-  maxChars = 700,
+  maxChars = 1400,
   overlapChars = 120
 ): { index: number; content: string; contentHash: string; tokenCount: number }[] {
   const clean = rawText.replace(/\r\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
@@ -53,24 +86,25 @@ export function chunkText(
         chunks.push(current);
       }
       if (p.length <= maxChars) {
-        // Ambil overlap pada batas kata/kalimat agar tidak memotong kata di tengah
         const rawTail = current.slice(-overlapChars);
         const firstSpace = rawTail.indexOf(" ");
         const tail = firstSpace >= 0 ? rawTail.slice(firstSpace + 1).trim() : "";
-        current = tail && tail.length + p.length + 2 <= maxChars ? `${tail}\n\n${p}` : p;
+        // Jangan sisipkan tail overlap jika bisa membingungkan daftar/FAQ di awal chunk baru
+        const useOverlap = tail && tail.length > 20 && !/^[-•\d*]/.test(p) && tail.length + p.length + 2 <= maxChars;
+        current = useOverlap ? `${tail}\n\n${p}` : p;
       } else {
-        // Pecah paragraf sangat panjang per kalimat
-        const sentences = p.split(/(?<=[.!?])\s+/);
+        // Pecah per baris terlebih dahulu agar list bullet tidak terpotong di angka/singkatan
+        const lines = p.split("\n");
         let sub = "";
-        for (const s of sentences) {
-          if ((sub + " " + s).trim().length <= maxChars) {
-            sub = sub ? `${sub} ${s}` : s;
+        for (const line of lines) {
+          if ((sub + "\n" + line).trim().length <= maxChars) {
+            sub = sub ? `${sub}\n${line}` : line;
           } else {
-            if (sub) chunks.push(sub);
-            sub = s.slice(0, maxChars);
+            if (sub) chunks.push(sub.trim());
+            sub = line.length <= maxChars ? line : line.slice(0, maxChars);
           }
         }
-        current = sub;
+        current = sub.trim();
       }
     }
   }
@@ -206,18 +240,33 @@ export function cosineSimilarity(a: number[], b: number[]): number {
 }
 
 export function lexicalOverlapScore(query: string, documentText: string): number {
-  const qTokens = Array.from(new Set(tokenize(query)));
-  if (qTokens.length === 0) return 0;
+  const rawTokens = Array.from(new Set(tokenize(query)));
+  const expandedTokens = Array.from(new Set(tokenize(expandQuerySynonyms(query))));
+  if (expandedTokens.length === 0) return 0;
+
   const docNorm = normalizeTextForSearch(documentText);
   const docTokens = new Set(tokenize(documentText));
 
-  let matched = 0;
-  for (const qt of qTokens) {
+  // Hitung kecocokan token asli pertanyaan (bobot lebih tinggi) + sinonim tambahan
+  let matchedRaw = 0;
+  for (const qt of rawTokens) {
     if (docTokens.has(qt)) {
-      matched += 1.0;
+      matchedRaw += 1.0;
     } else if (qt.length >= 4 && docNorm.includes(qt)) {
-      matched += 0.65;
+      matchedRaw += 0.65;
     }
   }
-  return Math.min(1, matched / qTokens.length);
+  const rawRatio = rawTokens.length > 0 ? matchedRaw / rawTokens.length : 0;
+
+  let matchedExp = 0;
+  for (const et of expandedTokens) {
+    if (docTokens.has(et)) {
+      matchedExp += 1.0;
+    } else if (et.length >= 4 && docNorm.includes(et)) {
+      matchedExp += 0.65;
+    }
+  }
+  const expRatio = matchedExp / expandedTokens.length;
+
+  return Math.min(1, rawRatio * 0.72 + expRatio * 0.28);
 }

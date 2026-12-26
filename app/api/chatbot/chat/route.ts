@@ -15,7 +15,8 @@ import {
   detectHandoverIntent,
   detectPromptInjectionAttempt,
   generateStreamingResponse,
-  getChatbotSettings
+  getChatbotSettings,
+  getConversationalReply
 } from "@/lib/chatbot/ai";
 import { retrieveRelevantContext } from "@/lib/chatbot/retrieval";
 import { recordAnalyticsEvent } from "@/lib/chatbot/analytics";
@@ -342,8 +343,16 @@ export async function POST(request: Request) {
       });
     }
 
-    // 7. Jalankan RAG Semantic Retrieval & Streaming Jawaban AI
-    const rag = await retrieveRelevantContext(cleanMessage, 12);
+    // 7. Jalankan RAG Semantic Retrieval & Streaming Jawaban AI (skip retrieval for greetings/thanks)
+    const isConversational = Boolean(getConversationalReply(cleanMessage, detectedLang));
+    const recentUserContext = historyChronological
+      .filter((m) => m.senderType === "USER")
+      .slice(-2)
+      .map((m) => m.content)
+      .join(" ");
+    const rag = isConversational
+      ? { chunks: [], citations: [], maxConfidence: 1 }
+      : await retrieveRelevantContext(cleanMessage, 12, recentUserContext);
 
     const stream = new ReadableStream({
       async start(controller) {
