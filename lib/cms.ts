@@ -145,11 +145,12 @@ export const CMS_SECTION_DEFS: CmsSectionMeta[] = [
   {
     sectionKey: "contact",
     title: "Kantor, Rekening Resmi, WhatsApp & Peta",
-    description: "Alamat kantor cabang, rekening donasi BSI, nomor WhatsApp resmi, dan peta Google Maps.",
+    description: "Alamat kantor pusat & cabang, rekening donasi BSI, nomor WhatsApp resmi, dan peta Google Maps.",
     fields: [
       { key: "tagline", label: "Tagline Resmi", type: "text" },
       { key: "officeName", label: "Nama Kantor Yayasan", type: "text" },
-      { key: "officeAddress", label: "Alamat Lengkap Kantor", type: "textarea" },
+      { key: "officeAddress", label: "Alamat Kantor Pusat", type: "textarea" },
+      { key: "branchOfficeAddress", label: "Alamat Kantor Cabang", type: "textarea" },
       { key: "bankName", label: "Nama Bank", type: "text" },
       { key: "bankShort", label: "Singkatan Bank", type: "text" },
       { key: "bankAccountNumber", label: "Nomor Rekening Resmi", type: "text" },
@@ -161,13 +162,16 @@ export const CMS_SECTION_DEFS: CmsSectionMeta[] = [
       { key: "officialEmail", label: "Email Resmi Utama Yayasan", type: "text" },
       { key: "backupEmail", label: "Email Resmi Cadangan Yayasan", type: "text" },
       { key: "serviceHours", label: "Jam Operasional Layanan", type: "text" },
-      { key: "mapsSearchUrl", label: "Link Google Maps (Tombol Buka Rute)", type: "text" },
+      { key: "mapsSearchUrl", label: "Link Google Maps Kantor Pusat (Tombol Buka Rute)", type: "text" },
+      { key: "branchMapsSearchUrl", label: "Link Google Maps Kantor Cabang (Tombol Buka Rute)", type: "text" },
       { key: "mapsEmbedUrl", label: "URL Embed Google Maps (iframe)", type: "text" }
     ],
     defaults: {
       tagline: "Menebar Kebaikan, Membangun Kemanusiaan, Mewujudkan Kedamaian.",
       officeName: "Yayasan Rumah Manusia Damai (RMD)",
       officeAddress: "Jln. Madrasah 2 No. 28 B, RT 06 RW 10, Duren Sawit, Jakarta Timur 13440.",
+      branchOfficeAddress:
+        "Jln. H. Naman, Komplek DKI Blok Q2 No. 5, RT 014 RW 02, Pondok Kelapa, Kel. Pondok Kelapa, Kec. Duren Sawit, Jakarta Timur 13450.",
       bankName: "Bank Syariah Indonesia",
       bankShort: "BSI",
       bankAccountNumber: "7383733288",
@@ -181,6 +185,8 @@ export const CMS_SECTION_DEFS: CmsSectionMeta[] = [
       serviceHours: "Layanan aktif setiap hari kerja (08.00 - 17.00 WIB).",
       mapsSearchUrl:
         "https://www.google.com/maps/search/?api=1&query=Jln.+Madrasah+2+No.+28+B+RT+06+RW+10+Duren+Sawit+Jakarta+Timur+13440",
+      branchMapsSearchUrl:
+        "https://www.google.com/maps/search/?api=1&query=Jln.+H.+Naman+Komplek+DKI+Blok+Q2+No.+5+Pondok+Kelapa+Duren+Sawit+Jakarta+Timur+13450",
       mapsEmbedUrl:
         "https://maps.google.com/maps?q=Jln.+Madrasah+2+No.+28+B+RT+06+RW+10+Duren+Sawit+Jakarta+Timur+13440&t=&z=16&ie=UTF8&iwloc=&output=embed"
     }

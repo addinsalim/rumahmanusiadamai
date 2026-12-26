@@ -28,14 +28,21 @@ export async function Footer() {
             <p className="text-xs leading-6 text-slate-500">{footerData.summary}</p>
           </div>
 
-          {/* Kolom 2: Kantor Cabang */}
+          {/* Kolom 2: Kantor Pusat & Cabang */}
           <div className="space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900">
-              Kantor Cabang (Branch Office)
+              Alamat Kantor Yayasan
             </h3>
-            <div className="rounded-2xl bg-slate-50 p-4 border border-slate-100 text-xs text-slate-600 leading-relaxed space-y-2">
+            <div className="rounded-2xl bg-slate-50 p-4 border border-slate-100 text-xs text-slate-600 leading-relaxed space-y-2.5">
               <p className="font-bold text-slate-900">{contactData.officeName}</p>
-              <p>{contactData.officeAddress}</p>
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-brand-green">Kantor Pusat</p>
+                <p>{contactData.officeAddress}</p>
+              </div>
+              <div className="border-t border-slate-200/70 pt-2">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500">Kantor Cabang</p>
+                <p>{contactData.branchOfficeAddress}</p>
+              </div>
             </div>
           </div>
 

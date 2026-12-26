@@ -537,19 +537,30 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-6 md:mt-10 grid gap-4 md:gap-6 md:grid-cols-3">
-            {/* Card Kantor Cabang */}
+            {/* Card Kantor Pusat & Cabang */}
             <div className="rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-xs flex flex-col justify-between">
               <div>
                 <div className="grid h-12 w-12 place-items-center rounded-2xl bg-brand-mint text-2xl">
                   📍
                 </div>
-                <h3 className="mt-5 text-base font-bold text-slate-900">Kantor Cabang (Branch Office)</h3>
+                <h3 className="mt-5 text-base font-bold text-slate-900">Alamat Kantor Yayasan</h3>
                 <p className="mt-1 text-xs font-bold text-brand-green uppercase">
                   {contact.officeName}
                 </p>
-                <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                  {contact.officeAddress}
-                </p>
+                <div className="mt-3 space-y-3 text-sm leading-relaxed text-slate-600">
+                  <div className="rounded-2xl bg-slate-50 p-3.5 border border-slate-100">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-brand-green">
+                      Kantor Pusat
+                    </p>
+                    <p className="mt-1 text-xs sm:text-sm text-slate-700">{contact.officeAddress}</p>
+                  </div>
+                  <div className="rounded-2xl bg-slate-50 p-3.5 border border-slate-100">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                      Kantor Cabang
+                    </p>
+                    <p className="mt-1 text-xs sm:text-sm text-slate-700">{contact.branchOfficeAddress}</p>
+                  </div>
+                </div>
               </div>
               <div className="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-400">
                 Pusat operasional dan koordinasi kegiatan kemanusiaan.
@@ -656,29 +667,47 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {/* Google Maps Lokasi Kantor Cabang */}
+          {/* Google Maps Lokasi Kantor Yayasan */}
           <div className="mt-6 md:mt-10 overflow-hidden rounded-2xl sm:rounded-3xl border border-slate-200 bg-white p-4 sm:p-6 md:p-8 shadow-xs">
             <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-4 md:pb-6 md:flex-row md:items-center">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-green/10 px-3 py-1 text-xs font-bold text-brand-green uppercase tracking-wide">
-                  <span>📍</span> Lokasi Kantor Cabang
+                  <span>📍</span> Lokasi Kantor Yayasan
                 </span>
                 <h3 className="mt-2 text-xl font-bold text-slate-900">
                   {contact.officeName}
                 </h3>
-                <p className="mt-1 text-sm text-slate-600">
-                  {contact.officeAddress}
-                </p>
+                <div className="mt-1.5 space-y-1 text-xs sm:text-sm text-slate-600">
+                  <p>
+                    <strong className="text-slate-800">Kantor Pusat:</strong> {contact.officeAddress}
+                  </p>
+                  <p>
+                    <strong className="text-slate-800">Kantor Cabang:</strong> {contact.branchOfficeAddress}
+                  </p>
+                </div>
               </div>
-              <a
-                href={contact.mapsSearchUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary inline-flex shrink-0 items-center gap-2 text-xs font-bold shadow-sm"
-              >
-                <span>Buka Rute di Google Maps</span>
-                <span>↗</span>
-              </a>
+              <div className="flex flex-wrap gap-2 shrink-0">
+                <a
+                  href={contact.mapsSearchUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary inline-flex items-center gap-2 text-xs font-bold shadow-sm"
+                >
+                  <span>Rute Kantor Pusat</span>
+                  <span>↗</span>
+                </a>
+                {contact.branchMapsSearchUrl && (
+                  <a
+                    href={contact.branchMapsSearchUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn-secondary inline-flex items-center gap-2 text-xs font-bold"
+                  >
+                    <span>Rute Kantor Cabang</span>
+                    <span>↗</span>
+                  </a>
+                )}
+              </div>
             </div>
 
             {/* Embed Map Interaktif */}

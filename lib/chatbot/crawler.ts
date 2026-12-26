@@ -327,8 +327,10 @@ ${cmsLegalitas.summary}
 - **QRIS Resmi:** **YYS RUMAH MANUSIA DAMAI** (**NMID: ID1026657450502**) — tersedia langsung pada halaman donasi (/donasi/[campaignId]), halaman program, halaman campaign, dan bagian Kontak (#kontak) untuk scan melalui semua m-banking & e-wallet.
 - Menerima ZISWAF (Zakat, Infak, Sedekah, Wakaf) dan donasi kemanusiaan.
 
-**Alamat Kantor Cabang (Branch Office):**
-${cmsContact.officeAddress} (lokasi tersedia di Google Maps pada halaman utama).
+**Alamat Kantor Yayasan:**
+- **Kantor Pusat:** ${cmsContact.officeAddress}
+- **Kantor Cabang:** ${cmsContact.branchOfficeAddress}
+(Lokasi peta Google Maps tersedia di bagian Kontak pada halaman utama).
 
 **Kontak Resmi / WhatsApp & Email Admin Yayasan:**
 - **WhatsApp Admin Utama:** **${cmsContact.whatsappNumber}** (https://wa.me/${cmsContact.whatsappDigits})
@@ -368,8 +370,10 @@ ${cmsContact.officeAddress} (lokasi tersedia di Google Maps pada halaman utama).
 **Official Donation Bank Account:**
 Bank Syariah Indonesia (**${cmsContact.bankShort}**) — Account Number: **${cmsContact.bankAccountNumber}** (a.n. ${cmsContact.bankAccountHolder}).
 
-**Office & Contact:**
-${cmsContact.officeAddress} Primary Admin WhatsApp: **${cmsContact.whatsappNumber}** | Backup Admin WhatsApp: **${cmsContact.backupWhatsappNumber}** | Official Emails: **${cmsContact.officialEmail}** (Primary), **${cmsContact.backupEmail}** (Backup).`
+**Offices & Contact:**
+- **Head Office (Kantor Pusat):** ${cmsContact.officeAddress}
+- **Branch Office (Kantor Cabang):** ${cmsContact.branchOfficeAddress}
+Primary Admin WhatsApp: **${cmsContact.whatsappNumber}** | Backup Admin WhatsApp: **${cmsContact.backupWhatsappNumber}** | Official Emails: **${cmsContact.officialEmail}** (Primary), **${cmsContact.backupEmail}** (Backup).`
   });
 
   // 2. Ke-5 Pilar Program & Dokumentasi Nyata dari Database (program_documentations)

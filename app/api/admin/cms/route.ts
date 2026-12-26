@@ -54,7 +54,7 @@ export async function PATCH(request: Request) {
     }
 
     if (input.sectionKey === "contact" && input.content) {
-      for (const mapKey of ["mapsSearchUrl", "mapsEmbedUrl"] as const) {
+      for (const mapKey of ["mapsSearchUrl", "branchMapsSearchUrl", "mapsEmbedUrl"] as const) {
         const val = input.content[mapKey]?.trim();
         if (val && !isTrustedGoogleMapsUrl(val)) {
           throw new AppError("URL Google Maps harus menggunakan HTTPS dan domain resmi Google Maps.", 400);
