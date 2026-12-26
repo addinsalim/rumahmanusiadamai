@@ -107,7 +107,7 @@ export const CMS_SECTION_DEFS: CmsSectionMeta[] = [
       registerNumber: "AHU-0038002.AH.01.12.Tahun 2026",
       establishedDate: "23 Oktober 2026",
       notaryNote:
-        "Akta Notaris Nomor 210 tanggal 20 Oktober 2026 oleh Notaris Dra. Pitri Warsyam, S.H., M.M., M.Kn. — Berkedudukan di Jakarta Timur."
+        "Akta Notaris Nomor 210 tanggal 20 Oktober 2026 oleh Notaris Dra. Pitri Warsyam, S.H., M.M., M.Kn. — Jln. Sawah Baru, Laladon, Ciomas, Kab. Bogor."
     }
   },
   {
