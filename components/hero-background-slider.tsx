@@ -41,7 +41,7 @@ export function HeroBackgroundSlider() {
   return (
     <>
       <div
-        className="pointer-events-none absolute inset-x-0 top-0 h-[270px] sm:h-[310px] md:inset-0 md:h-full overflow-hidden select-none"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[440px] sm:h-[480px] md:inset-0 md:h-full overflow-hidden select-none"
         data-slide-interval-ms={SLIDE_INTERVAL_MS}
         aria-hidden="true"
       >
@@ -60,8 +60,8 @@ export function HeroBackgroundSlider() {
             />
           );
         })}
-        {/* Mobile: biarkan bagian atas foto tampil jernih dan cerah, lalu memudar lembut ke putih di bawah kartu */}
-        <div className="md:hidden absolute inset-0 bg-gradient-to-b from-emerald-950/25 via-transparent to-white" />
+        {/* Mobile: biarkan foto tampil penuh di belakang kartu hero transparan lalu memudar lembut ke putih di bawahnya */}
+        <div className="md:hidden absolute inset-0 bg-gradient-to-b from-emerald-950/20 via-transparent to-white/95" />
         {/* Desktop: lapisan gradasi lembut samping & vertikal agar teks Hero tetap tajam */}
         <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-white/90 via-white/72 to-brand-mint/45" />
         <div className="hidden md:block absolute inset-0 bg-gradient-to-b from-white/40 via-transparent to-white/75" />
