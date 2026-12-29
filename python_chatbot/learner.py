@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Sequence, Tuple
 
 from python_chatbot.harness import LearningQualityGate, PreFlightGuard
+from python_chatbot.rag import get_conversational_reply
 from python_chatbot.nlp import (
     LOCAL_EMBEDDING_MODEL,
     cosine_similarity,
@@ -20,6 +21,12 @@ from python_chatbot.nlp import (
 MAX_LEARNED_QAS = 80
 MAX_LEARNED_ALIASES = 150
 MAX_UNANSWERED_CLUSTERS = 25
+
+ALIAS_NOISE_WORDS = frozenset({
+    "rumah", "manusia", "damai", "rmd", "yayasan", "resmi", "pakai", "kalo",
+    "kalau", "perlu", "dahulu", "dulu", "terlebih", "saat", "tentang", "punya",
+    "pengen", "butuh", "kasih", "dapat", "lewat", "melalui", "sesuai",
+})
 
 
 def _extract_donor_qa_pairs(messages: Sequence[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -149,9 +156,12 @@ def _learn_donor_aliases(
 
             if not ans_tokens:
                 continue
-            top_targets = [w for w, _ in Counter(ans_tokens).most_common(4) if len(w) >= 3]
+            top_targets = [
+                w for w, _ in Counter(ans_tokens).most_common(6)
+                if len(w) >= 3 and w not in ALIAS_NOISE_WORDS
+            ][:4]
             for qt in set(q_toks):
-                if len(qt) < 3 or qt in top_targets:
+                if len(qt) < 3 or qt in top_targets or qt in ALIAS_NOISE_WORDS:
                     continue
                 for tt in top_targets:
                     cooccur[qt][tt] += 1
@@ -202,6 +212,7 @@ def _cluster_unanswered_questions(messages: Sequence[Dict[str, Any]]) -> List[Di
                         q = PreFlightGuard.sanitize_input(str(msgs_sorted[j].get("content") or ""))
                         if (
                             len(q) >= 6
+                            and get_conversational_reply(q, detect_language(q)) is None
                             and PreFlightGuard.check_prompt_injection(q).passed
                             and not LearningQualityGate.contains_donor_pii(q)
                         ):

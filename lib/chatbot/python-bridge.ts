@@ -106,13 +106,16 @@ function resolvePythonEndpointUrl(requestOrigin?: string): string | null {
     return process.env.PYTHON_CHATBOT_URL;
   }
   if (requestOrigin && /^https?:\/\//.test(requestOrigin)) {
-    return `${requestOrigin.replace(/\/$/, "")}/api/chatbot_py`;
-  }
-  if (process.env.VERCEL_URL) {
-    return `https://${process.env.VERCEL_URL}/api/chatbot_py`;
+    const cleanOrigin = process.env.VERCEL
+      ? requestOrigin.replace(/^http:\/\//i, "https://")
+      : requestOrigin;
+    return `${cleanOrigin.replace(/\/$/, "")}/api/chatbot_py`;
   }
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
     return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}/api/chatbot_py`;
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL}/api/chatbot_py`;
   }
   return null;
 }
@@ -120,7 +123,7 @@ function resolvePythonEndpointUrl(requestOrigin?: string): string | null {
 async function callViaHttp(
   payload: Record<string, unknown>,
   requestOrigin?: string,
-  timeoutMs = 12000
+  timeoutMs = 8000
 ): Promise<unknown> {
   const endpoint = resolvePythonEndpointUrl(requestOrigin);
   if (!endpoint) {

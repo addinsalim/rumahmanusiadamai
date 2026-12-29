@@ -229,26 +229,36 @@ export async function POST(request: Request) {
 
     // 6. Jalankan Mesin Chatbot Python Self-Learning & Harness (dengan fallback aman bila diperlukan)
     const requestOrigin = new URL(request.url).origin;
-    let activeChunks = await prisma.chatbotKnowledgeChunk.findMany({
-      where: {
-        isActive: true,
-        source: { isActive: true, indexStatus: "INDEXED" }
-      },
-      include: {
-        source: {
-          select: { id: true, title: true, sourceUrl: true, sourceType: true }
-        }
-      }
-    });
+    const isConversationalFast = Boolean(getConversationalReply(cleanMessage, detectedLang));
+    const isHandoverFast = settings.handoverEnabled && detectHandoverIntent(cleanMessage);
+    const skipChunkLoad = isConversationalFast || isHandoverFast;
 
-    if (activeChunks.length === 0) {
+    let activeChunks = skipChunkLoad
+      ? []
+      : await prisma.chatbotKnowledgeChunk.findMany({
+          where: {
+            isActive: true,
+            source: { isActive: true, indexStatus: "INDEXED" }
+          },
+          select: {
+            id: true,
+            content: true,
+            source: {
+              select: { id: true, title: true, sourceUrl: true, sourceType: true }
+            }
+          }
+        });
+
+    if (!skipChunkLoad && activeChunks.length === 0) {
       await syncWebsiteKnowledge(undefined, false);
       activeChunks = await prisma.chatbotKnowledgeChunk.findMany({
         where: {
           isActive: true,
           source: { isActive: true, indexStatus: "INDEXED" }
         },
-        include: {
+        select: {
+          id: true,
+          content: true,
           source: {
             select: { id: true, title: true, sourceUrl: true, sourceType: true }
           }
@@ -256,7 +266,7 @@ export async function POST(request: Request) {
       });
     }
 
-    const learnedState = await getLatestPythonLearningState();
+    const learnedState = skipChunkLoad ? {} : await getLatestPythonLearningState();
 
     let pythonResult: Awaited<ReturnType<typeof runPythonChat>> | null = null;
     try {
@@ -274,7 +284,7 @@ export async function POST(request: Request) {
           sourceUrl: ch.source.sourceUrl,
           sourceType: ch.source.sourceType,
           content: ch.content,
-          embedding: ch.embeddingJson
+          embedding: []
         })),
         learnedState,
         settings: {
@@ -370,6 +380,9 @@ export async function POST(request: Request) {
                   status: nextConvStatus,
                   citations: pythonResult.citations,
                   isUnanswered: pythonResult.isUnanswered,
+                  engine: pythonResult.usedProvider,
+                  pythonLatencyMs: pythonResult.latencyMs,
+                  learnedSignalsUsed: pythonResult.learnedSignalsUsed,
                   suggestHandover:
                     pythonResult.isUnanswered && settings.autoHandoverOnLowConfidence
                 })

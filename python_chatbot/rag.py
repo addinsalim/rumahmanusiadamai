@@ -419,7 +419,7 @@ def _call_external_llm(
                 headers={"Content-Type": "application/json"},
                 method="POST",
             )
-            with urllib.request.urlopen(req, timeout=8) as resp:
+            with urllib.request.urlopen(req, timeout=5) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
                 parts = body.get("candidates", [{}])[0].get("content", {}).get("parts", [])
                 text = "".join(str(p.get("text") or "") for p in parts).strip()
@@ -451,7 +451,7 @@ def _call_external_llm(
                 },
                 method="POST",
             )
-            with urllib.request.urlopen(req, timeout=8) as resp:
+            with urllib.request.urlopen(req, timeout=5) as resp:
                 body = json.loads(resp.read().decode("utf-8"))
                 text = (
                     body.get("choices", [{}])[0].get("message", {}).get("content") or ""
