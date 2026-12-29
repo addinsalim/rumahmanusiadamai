@@ -57,8 +57,8 @@ export default async function HomePage() {
       {/* Hero Section (Ringkas, Hangat & Mengundang Rasa Ingin Tahu) */}
       <section className="relative overflow-hidden bg-gradient-to-br from-brand-mint/70 via-white to-white border-b border-slate-100">
         <HeroBackgroundSlider />
-        <div className="container-page relative z-10 grid min-h-0 md:min-h-[500px] items-center gap-6 py-7 pb-11 md:gap-10 md:py-16 md:grid-cols-[1.05fr_.95fr]">
-          <div>
+        <div className="container-page relative z-10 grid min-h-0 md:min-h-[500px] items-center gap-5 pt-44 pb-8 sm:pt-48 md:gap-10 md:py-16 md:grid-cols-[1.05fr_.95fr]">
+          <div className="rounded-[1.75rem] border border-white/90 bg-white/95 p-5 shadow-xl shadow-emerald-950/10 backdrop-blur-md md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none md:backdrop-blur-none">
             <span className="inline-flex items-center gap-2 rounded-full bg-brand-lime/20 px-3.5 py-1 md:px-4 md:py-1.5 text-[11px] md:text-xs font-bold uppercase tracking-wider text-brand-green">
               <span className="h-2 w-2 rounded-full bg-brand-green animate-pulse" />
               {hero.badge}
