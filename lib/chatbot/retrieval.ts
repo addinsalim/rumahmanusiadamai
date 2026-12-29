@@ -47,9 +47,9 @@ function computeIntentBoost(
     if (url.startsWith("/campaign/")) boost -= 0.1;
   }
 
-  if (/\b(rekening|norek|no rek|bsi|qris|nmid|transfer|trf|tf)\b/i.test(q)) {
-    if (url === "/#kontak") boost += 0.3;
-    if (sourceType === "FAQ") boost += 0.22;
+  if (/\b(rekening|norek|no rek|bsi|bank|qris|nmid|transfer|trf|tf)\b/i.test(q)) {
+    if (url === "/#kontak") boost += 0.42;
+    if (sourceType === "FAQ") boost += 0.16;
   }
 
   if (/\b(alamat|lokasi|kantor|pusat|cabang|duren sawit|pondok kelapa|maps|whatsapp|wa|email)\b/i.test(q)) {

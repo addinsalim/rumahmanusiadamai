@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { RetrievedChunk } from "@/lib/chatbot/retrieval";
-import { lexicalOverlapScore } from "@/lib/chatbot/embeddings";
+import { expandQuerySynonyms, lexicalOverlapScore } from "@/lib/chatbot/embeddings";
 import { detectLanguage } from "@/lib/chatbot/security";
 import { BACKUP_WHATSAPP_NUMBER, OFFICIAL_WHATSAPP_NUMBER } from "@/lib/constants";
 
@@ -139,8 +139,9 @@ function buildDirectLocalAnswer(
       const cleanedBlock = block.trim();
       if (!cleanedBlock || cleanedBlock.length < 20) continue;
 
-      const lexBlock = lexicalOverlapScore(userMessage, cleanedBlock);
-      const lexWithTitle = lexicalOverlapScore(userMessage, `${chunk.sourceTitle}\n${cleanedBlock}`);
+      const expandedQuery = expandQuerySynonyms(userMessage);
+      const lexBlock = lexicalOverlapScore(expandedQuery, cleanedBlock);
+      const lexWithTitle = lexicalOverlapScore(expandedQuery, `${chunk.sourceTitle}\n${cleanedBlock}`);
       const asksForList = /(apa saja|siapa saja|daftar|sebutkan|5 pilar|pilar|pengurus|what are|list)/i.test(
         userMessage
       );

@@ -146,7 +146,7 @@ export async function upsertAndIndexSource(params: {
 }): Promise<{ id: string; chunkCount: number; skippedUnchanged: boolean }> {
   const cleanTitle = params.title.trim().slice(0, 240);
   const cleanContent = params.rawContent.trim();
-  const contentHash = sha256(`${cleanTitle}::${cleanContent}`);
+  const contentHash = sha256(`chunk-v2::${cleanTitle}::${cleanContent}`);
 
   // Cek duplikasi berdasarkan title + sourceType agar halaman dengan anchor/section berbeda tidak saling menimpa
   const existing = await prisma.chatbotKnowledgeSource.findFirst({
@@ -255,18 +255,26 @@ export async function syncWebsiteKnowledge(
     rawContent: string;
   }[] = [];
 
-  // Hapus sumber lama gabungan '/' bila ada agar diganti sumber terpisah yang tajam & langsung ke inti
+  // Hapus sumber lama gabungan '/' atau judul FAQ lama agar tidak duplikat di retrieval
   await prisma.chatbotKnowledgeSource.deleteMany({
     where: {
-      sourceUrl: { in: ["/", "/#tentang", "/#program"] },
-      sourceType: "WEBSITE_PAGE",
-      title: {
-        in: [
-          "Profil Resmi, Kontak, Rekening & Pengurus Yayasan Rumah Manusia Damai",
-          "Profil Yayasan Rumah Manusia Damai",
-          "4 Pilar Program & Profil Yayasan Rumah Manusia Damai"
-        ]
-      }
+      OR: [
+        {
+          sourceUrl: { in: ["/", "/#tentang", "/#program"] },
+          sourceType: "WEBSITE_PAGE",
+          title: {
+            in: [
+              "Profil Resmi, Kontak, Rekening & Pengurus Yayasan Rumah Manusia Damai",
+              "Profil Yayasan Rumah Manusia Damai",
+              "4 Pilar Program & Profil Yayasan Rumah Manusia Damai"
+            ]
+          }
+        },
+        {
+          sourceType: "FAQ",
+          title: "FAQ Cara Daftar Akun, Login & Berdonasi di Website RMD"
+        }
+      ]
     }
   });
 

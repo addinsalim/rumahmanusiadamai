@@ -51,6 +51,7 @@ export function tokenize(text: string): string[] {
     "ini", "itu", "ada", "saya", "kami", "kita", "anda", "apa", "saja", "aja",
     "bagaimana", "gimana", "dimana", "mana", "berapa", "siapa", "kapan", "apakah",
     "cara", "caranya", "mau", "ingin", "bisa", "dong", "kah", "ya", "kak", "min",
+    "minta", "tolong", "kasih", "tahu", "tau", "info", "infonya", "mohon", "coba",
     "the", "a", "an", "is", "are", "in", "on", "at", "to", "for", "of", "and",
     "or", "with", "what", "how", "where", "who"
   ]);
