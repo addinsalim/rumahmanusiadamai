@@ -422,11 +422,43 @@ def run_all_suites() -> int:
         lambda: chat_case("resep nasi goreng spesial pedas jakarta", ["belum tersedia", "hubungi admin"], expect_unanswered=True, expect_empty_citations=True),
     )
 
-    # --- SUITE 8: Performance & P95 Latency Budget ---
+    # --- SUITE 8: Human-Like Naturalness & Topic Focus ---
+    check(
+        "8. Naturalness",
+        "Assalamualaikum + Casual Addressing (Kak)",
+        lambda: chat_case("assalamualaikum kak, minta norek dong", ["wa'alaikumsalam", "kak", OFFICIAL_BANK_BSI]),
+    )
+    check(
+        "8. Naturalness",
+        "WhatsApp Query Does Not Dump Bank Info",
+        lambda: chat_case("nomor whatsapp admin berapa?", ["+62852 8489 6150"], must_not_contain=["7383733288", "kantor pusat"]),
+    )
+    check(
+        "8. Naturalness",
+        "Legalitas Query Does Not Dump Office Address",
+        lambda: chat_case("bagaimana legalitas yayasan dan alamat notarisnya?", ["ahu-0021987", "ciomas"], must_not_contain=["madrasah 2", "pondok kelapa"]),
+    )
+    check(
+        "8. Naturalness",
+        "Focused Leadership Without Unrequested Roles",
+        lambda: chat_case("siapa ketua pembina dan ketua pengurus?", ["ketua pembina", "ketua pengurus", "rusli effendi", "irsal suardi"], must_not_contain=["bendahara", "sekretaris"]),
+    )
+    check(
+        "8. Naturalness",
+        "Concise Follow-up Without Raw DB Headers",
+        lambda: chat_case(
+            "berapa target dananya?",
+            ["85.000.000", "wakaf sarana air bersih"],
+            must_not_contain=["deskripsi lengkap:", "kebijakan penggunaan dana"],
+            history=[{"senderType": "USER", "content": "ceritakan tentang Wakaf Air Bersih"}],
+        ),
+    )
+
+    # --- SUITE 9: Performance & P95 Latency Budget ---
     lat_sorted = sorted(latencies)
     p95 = lat_sorted[int(0.95 * (len(lat_sorted) - 1))] if lat_sorted else 0
     check(
-        "8. Performance SLA",
+        "9. Performance SLA",
         "Local Python RAG P95 < 150ms",
         lambda: (p95 < 150, f"p95={p95}ms across {len(latencies)} calls", p95),
     )
