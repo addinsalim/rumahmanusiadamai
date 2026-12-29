@@ -71,7 +71,7 @@ def get_conversational_reply(user_message: str, language: str) -> Optional[str]:
     stripped_punct = re.sub(r"[!.,?]+$", "", trimmed)
     is_greeting = bool(
         re.match(
-            r"^(halo|hai|hi|hello|assalam[\w'’]*|permisi|selamat\s+(pagi|siang|sore|malam)|good\s+(morning|afternoon|evening)|p)$",
+            r"^(halo|hai|hi|hello|assalam[\w'’]*|permisi|selamat\s+(pagi|siang|sore|malam)(?:\s+(?:kak|min|admin|pak|bu|semuanya))?|good\s+(morning|afternoon|evening)|p)$",
             stripped_punct,
             re.I,
         )
@@ -255,15 +255,17 @@ def retrieve_ranked_chunks(
                 vec_score * 0.42 + bm25_score * 0.30 + lex_score * 0.28 + intent_boost + fb_weight,
             ),
         )
-        # Grounding floor: prevent generic boilerplate words ("yayasan", "program") or single coincidental words
-        # from passing when none of the donor's specific topic words match the chunk.
+        # Grounding floor: require strong coverage of the donor's specific topic words
+        # when no domain intent rule or learned donor alias fired (prevents 1-word coincidence like "jakarta").
         if specific_q_tokens and intent_boost <= 0.0 and not matched_learned:
             doc_tok_set = set(tokenize(f"{ch.get('sourceTitle', '')} {safe_content}"))
             spec_hits = sum(
                 1 for st in specific_q_tokens
                 if st in doc_tok_set or (len(st) >= 4 and any(dt.startswith(st) or st.startswith(dt) for dt in doc_tok_set))
             )
-            if spec_hits == 0 and vec_score < 0.38:
+            spec_ratio = spec_hits / max(len(specific_q_tokens), 1)
+            min_ratio = 0.34 if len(specific_q_tokens) >= 2 else 1.0
+            if (spec_hits == 0 or spec_ratio < min_ratio) and vec_score < 0.38:
                 combined = min(combined, 0.18)
 
         if lex_score < 0.24 and vec_score < 0.22 and bm25_score < 0.22 and intent_boost <= 0.0:
