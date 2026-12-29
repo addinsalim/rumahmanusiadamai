@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getCmsSectionsMap } from "@/lib/cms";
+import { SocialMediaLinks } from "@/components/social-links";
 
 export async function Footer() {
   const cms = await getCmsSectionsMap();
@@ -120,6 +121,17 @@ export async function Footer() {
                   <span className="truncate">✉️ {contactData.backupEmail}</span>
                   <span className="shrink-0 text-[10px] font-semibold uppercase text-slate-400">Cadangan</span>
                 </a>
+              </li>
+              <li>
+                <SocialMediaLinks
+                  compact
+                  instagramUrl={contactData.instagramUrl}
+                  instagramHandle={contactData.instagramHandle}
+                  tiktokUrl={contactData.tiktokUrl}
+                  tiktokHandle={contactData.tiktokHandle}
+                  youtubeUrl={contactData.youtubeUrl}
+                  youtubeHandle={contactData.youtubeHandle}
+                />
               </li>
             </ul>
           </div>

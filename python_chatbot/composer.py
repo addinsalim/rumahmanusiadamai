@@ -304,6 +304,41 @@ def _clean_learned_or_raw_block(block: str) -> str:
     return cleaned.strip()
 
 
+def _compose_social_media(text: str, tone: Dict[str, str], lang: str) -> Optional[str]:
+    ig_m = re.search(r"(https://(?:www\.)?instagram\.com/\S+)", text, re.I)
+    tt_m = re.search(r"(https://(?:www\.)?tiktok\.com/\S+)", text, re.I)
+    yt_m = re.search(r"(https://(?:www\.)?youtube\.com/\S+)", text, re.I)
+
+    ig_url = ig_m.group(1).rstrip(").,") if ig_m else None
+    tt_url = tt_m.group(1).rstrip(").,") if tt_m else None
+    yt_url = yt_m.group(1).rstrip(").,") if yt_m else None
+    if not (ig_url or tt_url or yt_url):
+        return None
+
+    addr = tone["address"]
+    pref = tone["prefix"]
+    if lang == "en":
+        lines = [f"{pref}Sure! Feel free to follow the official social media accounts of **Yayasan Rumah Manusia Damai**:", ""]
+        if ig_url:
+            lines.append(f"- **Instagram (@yayasanrumada):** {ig_url}")
+        if tt_url:
+            lines.append(f"- **TikTok (@yayasan.rumah.man3):** {tt_url}")
+        if yt_url:
+            lines.append(f"- **YouTube (@rumadachannel):** {yt_url}")
+        lines.append("\nWe regularly share field updates, Quran distribution activities, and humanitarian reports there.")
+        return "\n".join(lines)
+
+    lines = [f"{pref}Dengan senang hati, {addr}! 😊 Yuk ikuti kabar kegiatan dan penyaluran amanah Yayasan Rumah Manusia Damai lewat media sosial resmi kami:", ""]
+    if ig_url:
+        lines.append(f"- **Instagram (@yayasanrumada):** {ig_url}")
+    if tt_url:
+        lines.append(f"- **TikTok (@yayasan.rumah.man3):** {tt_url}")
+    if yt_url:
+        lines.append(f"- **YouTube (@rumadachannel):** {yt_url}")
+    lines.append(f"\nLink lengkapnya juga bisa langsung {addr} klik di bagian **Kontak** atau *footer* website ya!")
+    return "\n".join(lines)
+
+
 def _compose_account_guide(user_msg: str, tone: Dict[str, str], lang: str) -> Optional[str]:
     low = user_msg.lower()
     if not re.search(r"\b(daftar|registrasi|register|bikin akun|buat akun|login|masuk|gmail|google|otp|verifikasi|lupa password|kata sandi|reset)\b", low):
@@ -369,6 +404,10 @@ def compose_human_answer(
 
     if re.search(r"\b(daftar|registrasi|register|bikin akun|buat akun|login|masuk|gmail|google|otp|verifikasi|lupa password|kata sandi|reset)\b", raw_low):
         if res := _compose_account_guide(user_message, tone, language):
+            return res
+
+    if re.search(r"\b(sosmed|sosial media|medsos|instagram|ig|tiktok|youtube|yt|channel)\b", raw_low):
+        if res := _compose_social_media(combined_text, tone, language):
             return res
 
     if re.search(r"\b(whatsapp|wa|nomor admin|kontak|telepon|no hp|cs)\b", raw_low) or (

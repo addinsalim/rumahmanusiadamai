@@ -344,7 +344,12 @@ ${cmsLegalitas.summary}
 - **WhatsApp Admin Utama:** **${cmsContact.whatsappNumber}** (https://wa.me/${cmsContact.whatsappDigits})
 - **WhatsApp Admin Cadangan:** **${cmsContact.backupWhatsappNumber}** (https://wa.me/${cmsContact.backupWhatsappDigits})
 - **Email Resmi Utama:** **${cmsContact.officialEmail}**
-- **Email Resmi Cadangan:** **${cmsContact.backupEmail}**`
+- **Email Resmi Cadangan:** **${cmsContact.backupEmail}**
+
+**Media Sosial Resmi Yayasan Rumah Manusia Damai:**
+- **Instagram:** **${cmsContact.instagramHandle}** (${cmsContact.instagramUrl})
+- **TikTok:** **${cmsContact.tiktokHandle}** (${cmsContact.tiktokUrl})
+- **YouTube:** **${cmsContact.youtubeHandle}** (${cmsContact.youtubeUrl})`
   });
 
   // 1C. Susunan Pengurus & Struktur Organisasi Yayasan dari Database
@@ -381,7 +386,7 @@ Bank Syariah Indonesia (**${cmsContact.bankShort}**) — Account Number: **${cms
 **Offices & Contact:**
 - **Head Office (Kantor Pusat):** ${cmsContact.officeAddress}
 - **Branch Office (Kantor Cabang):** ${cmsContact.branchOfficeAddress}
-Primary Admin WhatsApp: **${cmsContact.whatsappNumber}** | Backup Admin WhatsApp: **${cmsContact.backupWhatsappNumber}** | Official Emails: **${cmsContact.officialEmail}** (Primary), **${cmsContact.backupEmail}** (Backup).`
+Primary Admin WhatsApp: **${cmsContact.whatsappNumber}** | Backup Admin WhatsApp: **${cmsContact.backupWhatsappNumber}** | Official Emails: **${cmsContact.officialEmail}** (Primary), **${cmsContact.backupEmail}** (Backup) | Social Media: Instagram **${cmsContact.instagramHandle}** (${cmsContact.instagramUrl}), TikTok **${cmsContact.tiktokHandle}** (${cmsContact.tiktokUrl}), YouTube **${cmsContact.youtubeHandle}** (${cmsContact.youtubeUrl}).`
   });
 
   // 2. Ke-5 Pilar Program & Dokumentasi Nyata dari Database (program_documentations)

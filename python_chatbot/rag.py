@@ -158,7 +158,7 @@ def compute_intent_boost(
         if source_type == "FAQ":
             boost += 0.14
 
-    if re.search(r"\b(alamat|lokasi|kantor|pusat|cabang|duren sawit|pondok kelapa|maps|whatsapp|wa|email|office|address)\b", q):
+    if re.search(r"\b(alamat|lokasi|kantor|pusat|cabang|duren sawit|pondok kelapa|maps|whatsapp|wa|email|office|address|sosmed|sosial media|medsos|instagram|ig|tiktok|youtube|yt)\b", q):
         if url == "/#kontak":
             boost += 0.34
 
@@ -199,6 +199,7 @@ def compute_intent_boost(
 EXPLICIT_TOPIC_SWITCH_RE = re.compile(
     r"\b(pengurus|pembina|pengawas|ketua|sekretaris|bendahara|legalitas|notaris|akta|"
     r"rekening|norek|bsi|qris|alamat|kantor|daftar|login|gmail|otp|lupa password|"
+    r"sosmed|sosial media|medsos|instagram|tiktok|youtube|"
     r"wakaf al-?qur|air bersih|pendidikan|kesehatan|sosial kemanusiaan|transparansi)\b",
     re.I,
 )

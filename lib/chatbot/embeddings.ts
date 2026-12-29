@@ -21,6 +21,7 @@ const QUERY_SYNONYMS: [RegExp, string][] = [
   [/\b(tf|trf|bayar|pembayaran|metode)\b/gi, "transfer pembayaran qris rekening bsi"],
   [/\bqris\b/gi, "qris scan barcode nmid yys rumah manusia damai pembayaran donasi"],
   [/\b(wa|watsap|whatsap|whatsapp|telp|telepon|no hp|kontak|cs)\b/gi, "whatsapp admin kontak nomor telepon"],
+  [/\b(sosmed|sosial media|medsos|instagram|ig|tiktok|youtube|yt|channel)\b/gi, "media sosial resmi instagram yayasanrumada tiktok youtube rumadachannel"],
   [/\b(daftar|regis|registrasi|bikin akun|buat akun)\b/gi, "daftar registrasi register akun donatur verifikasi otp email"],
   [/\b(login|masuk|sign in|signin|gmail|google)\b/gi, "login masuk akun google gmail password"],
   [/\b(sandi|pw|pass|password|reset)\b/gi, "password lupa reset kata sandi otp"],

@@ -4,8 +4,14 @@ import {
   BACKUP_WHATSAPP_NUMBER,
   OFFICIAL_EMAIL_BACKUP,
   OFFICIAL_EMAIL_PRIMARY,
+  OFFICIAL_INSTAGRAM_HANDLE,
+  OFFICIAL_INSTAGRAM_URL,
+  OFFICIAL_TIKTOK_HANDLE,
+  OFFICIAL_TIKTOK_URL,
   OFFICIAL_WHATSAPP_DIGITS,
-  OFFICIAL_WHATSAPP_NUMBER
+  OFFICIAL_WHATSAPP_NUMBER,
+  OFFICIAL_YOUTUBE_HANDLE,
+  OFFICIAL_YOUTUBE_URL
 } from "@/lib/constants";
 
 export type CmsSectionKey =
@@ -161,6 +167,12 @@ export const CMS_SECTION_DEFS: CmsSectionMeta[] = [
       { key: "backupWhatsappDigits", label: "WhatsApp Admin Cadangan (Angka wa.me, cth: 6281389832223)", type: "text" },
       { key: "officialEmail", label: "Email Resmi Utama Yayasan", type: "text" },
       { key: "backupEmail", label: "Email Resmi Cadangan Yayasan", type: "text" },
+      { key: "instagramHandle", label: "Instagram Handle (cth: @yayasanrumada)", type: "text" },
+      { key: "instagramUrl", label: "Link Instagram Resmi", type: "text" },
+      { key: "tiktokHandle", label: "TikTok Handle (cth: @yayasan.rumah.man3)", type: "text" },
+      { key: "tiktokUrl", label: "Link TikTok Resmi", type: "text" },
+      { key: "youtubeHandle", label: "YouTube Channel (cth: @rumadachannel)", type: "text" },
+      { key: "youtubeUrl", label: "Link YouTube Resmi", type: "text" },
       { key: "serviceHours", label: "Jam Operasional Layanan", type: "text" },
       { key: "mapsSearchUrl", label: "Link Google Maps Kantor Pusat (Tombol Buka Rute)", type: "text" },
       { key: "branchMapsSearchUrl", label: "Link Google Maps Kantor Cabang (Tombol Buka Rute)", type: "text" },
@@ -182,6 +194,12 @@ export const CMS_SECTION_DEFS: CmsSectionMeta[] = [
       backupWhatsappDigits: BACKUP_WHATSAPP_DIGITS,
       officialEmail: OFFICIAL_EMAIL_PRIMARY,
       backupEmail: OFFICIAL_EMAIL_BACKUP,
+      instagramHandle: OFFICIAL_INSTAGRAM_HANDLE,
+      instagramUrl: OFFICIAL_INSTAGRAM_URL,
+      tiktokHandle: OFFICIAL_TIKTOK_HANDLE,
+      tiktokUrl: OFFICIAL_TIKTOK_URL,
+      youtubeHandle: OFFICIAL_YOUTUBE_HANDLE,
+      youtubeUrl: OFFICIAL_YOUTUBE_URL,
       serviceHours: "Layanan aktif setiap hari kerja (08.00 - 17.00 WIB).",
       mapsSearchUrl:
         "https://www.google.com/maps/search/?api=1&query=Jln.+Madrasah+2+No.+28+B+RT+06+RW+10+Duren+Sawit+Jakarta+Timur+13440",

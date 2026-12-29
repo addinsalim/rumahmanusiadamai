@@ -30,6 +30,8 @@ BUILTIN_SYNONYMS: List[Tuple[re.Pattern[str], str]] = [
      "qris scan barcode nmid yys rumah manusia damai pembayaran donasi"),
     (re.compile(r"\b(wa|watsap|whatsap|whatsapp|telp|telepon|no hp|kontak|cs|email)\b", re.I),
      "whatsapp admin kontak nomor telepon email resmi"),
+    (re.compile(r"\b(sosmed|sosial media|medsos|instagram|ig|tiktok|youtube|yt|channel)\b", re.I),
+     "media sosial resmi instagram yayasanrumada tiktok youtube rumadachannel"),
     (re.compile(r"\b(daftar|regis|registrasi|bikin akun|buat akun)\b", re.I),
      "daftar registrasi register akun donatur verifikasi otp email"),
     (re.compile(r"\b(login|masuk|sign in|signin|gmail|google)\b", re.I),

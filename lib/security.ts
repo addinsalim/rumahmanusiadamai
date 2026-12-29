@@ -103,3 +103,23 @@ export function isTrustedGoogleMapsUrl(raw: string): boolean {
     return false;
   }
 }
+
+const TRUSTED_SOCIAL_HOSTS: Record<"instagram" | "tiktok" | "youtube", Set<string>> = {
+  instagram: new Set(["instagram.com", "www.instagram.com"]),
+  tiktok: new Set(["tiktok.com", "www.tiktok.com", "vm.tiktok.com"]),
+  youtube: new Set(["youtube.com", "www.youtube.com", "youtu.be", "m.youtube.com"])
+};
+
+/** Validasi URL media sosial resmi agar hanya menerima HTTPS dengan domain platform terkait. */
+export function isTrustedSocialUrl(
+  raw: string,
+  platform: "instagram" | "tiktok" | "youtube"
+): boolean {
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol !== "https:") return false;
+    return TRUSTED_SOCIAL_HOSTS[platform].has(parsed.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}

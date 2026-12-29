@@ -4,7 +4,7 @@ import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAnyRole } from "@/lib/rbac";
 import { AppError, errorResponse } from "@/lib/http";
-import { isTrustedGoogleMapsUrl } from "@/lib/security";
+import { isTrustedGoogleMapsUrl, isTrustedSocialUrl } from "@/lib/security";
 import {
   CMS_SECTION_DEFS,
   getCmsSectionMeta,
@@ -70,6 +70,17 @@ export async function PATCH(request: Request) {
         const emailVal = input.content[emailKey]?.trim();
         if (emailVal && !z.string().email().safeParse(emailVal).success) {
           throw new AppError("Format email resmi yayasan tidak valid.", 400);
+        }
+      }
+      const socialChecks: [string, "instagram" | "tiktok" | "youtube"][] = [
+        ["instagramUrl", "instagram"],
+        ["tiktokUrl", "tiktok"],
+        ["youtubeUrl", "youtube"]
+      ];
+      for (const [key, platform] of socialChecks) {
+        const socialVal = input.content[key]?.trim();
+        if (socialVal && !isTrustedSocialUrl(socialVal, platform)) {
+          throw new AppError(`URL ${platform} harus menggunakan HTTPS dan domain resmi platform terkait.`, 400);
         }
       }
     }

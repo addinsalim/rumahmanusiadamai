@@ -8,6 +8,7 @@ import { getCmsSectionsMap, parseMisiList } from "@/lib/cms";
 import { PROGRAM_DETAILS } from "@/lib/program-details";
 import { LegalitasGallery } from "@/components/legalitas-gallery";
 import { QrisPaymentCard } from "@/components/qris-payment-card";
+import { SocialMediaLinks } from "@/components/social-links";
 
 export const dynamic = "force-dynamic";
 
@@ -659,6 +660,15 @@ export default async function HomePage() {
                       </span>
                     </a>
                   </div>
+
+                  <SocialMediaLinks
+                    instagramUrl={contact.instagramUrl}
+                    instagramHandle={contact.instagramHandle}
+                    tiktokUrl={contact.tiktokUrl}
+                    tiktokHandle={contact.tiktokHandle}
+                    youtubeUrl={contact.youtubeUrl}
+                    youtubeHandle={contact.youtubeHandle}
+                  />
                 </div>
               </div>
               <div className="mt-4 text-xs text-slate-400">

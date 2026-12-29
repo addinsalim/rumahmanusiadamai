@@ -52,8 +52,8 @@ function computeIntentBoost(
     if (sourceType === "FAQ") boost += 0.16;
   }
 
-  if (/\b(alamat|lokasi|kantor|pusat|cabang|duren sawit|pondok kelapa|maps|whatsapp|wa|email)\b/i.test(q)) {
-    if (url === "/#kontak") boost += 0.32;
+  if (/\b(alamat|lokasi|kantor|pusat|cabang|duren sawit|pondok kelapa|maps|whatsapp|wa|email|sosmed|sosial media|medsos|instagram|ig|tiktok|youtube|yt)\b/i.test(q)) {
+    if (url === "/#kontak") boost += 0.34;
   }
 
   if (/\b(pengurus|pembina|pengawas|ketua|sekretaris|bendahara|pendiri|organisasi)\b/i.test(q)) {

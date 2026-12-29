@@ -63,7 +63,11 @@ SAMPLE_KNOWLEDGE_DOCS: List[Dict[str, Any]] = [
             "**Kontak Resmi / WhatsApp & Email Admin Yayasan:**\n"
             "- **WhatsApp Admin Utama:** **+62852 8489 6150**\n"
             "- **WhatsApp Admin Cadangan:** **+62813 8983 2223**\n"
-            "- **Email Resmi Utama:** **yayasanrumada@gmail.com**"
+            "- **Email Resmi Utama:** **yayasanrumada@gmail.com**\n\n"
+            "**Media Sosial Resmi Yayasan Rumah Manusia Damai:**\n"
+            "- **Instagram:** **@yayasanrumada** (https://www.instagram.com/yayasanrumada?jplx=cGJnNmx5NHEycG9w)\n"
+            "- **TikTok:** **@yayasan.rumah.man3** (https://www.tiktok.com/@yayasan.rumah.man3?_r=1&_t=ZS-9CdMS9udewq)\n"
+            "- **YouTube:** **@rumadachannel** (https://youtube.com/@rumadachannel?si=d2F5U9ckBeaCQ0lt)"
         ),
     },
     {
@@ -234,6 +238,7 @@ def run_all_suites() -> int:
         ("5 Pillars EN", "what are the 5 main programs?", ["wakaf air bersih", "education", "healthcare"], "en"),
         ("Wakaf Quran Docs", "ada dokumentasi kegiatan apa di wakaf al quran?", ["manahijusadat 3", "salimpaung"], "id"),
         ("Register & OTP FAQ", "bagaimana cara daftar akun dan verifikasi email?", ["/register", "otp"], "id"),
+        ("Official Social Media", "apa saja akun sosmed instagram tiktok youtube yayasan?", ["instagram.com/yayasanrumada", "tiktok.com/@yayasan.rumah.man3", "youtube.com/@rumadachannel"], "id"),
     ]
     for name, q, must, lang in s1_cases:
         check("1. Domain Accuracy", name, lambda q=q, must=must, lang=lang: chat_case(q, must, expect_lang=lang))
@@ -530,6 +535,11 @@ def run_all_suites() -> int:
         "8. Naturalness",
         "Focused Leadership Without Unrequested Roles",
         lambda: chat_case("siapa ketua pembina dan ketua pengurus?", ["ketua pembina", "ketua pengurus", "rusli effendi", "irsal suardi"], must_not_contain=["bendahara", "sekretaris"]),
+    )
+    check(
+        "8. Naturalness",
+        "Social Media Query Does Not Dump Bank Info",
+        lambda: chat_case("sosmed yayasan apa saja kak?", ["yayasanrumada", "rumadachannel", "yayasan.rumah.man3"], must_not_contain=["7383733288", "kantor pusat"]),
     )
     check(
         "8. Naturalness",
