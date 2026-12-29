@@ -9,6 +9,7 @@ import { PROGRAM_DETAILS } from "@/lib/program-details";
 import { LegalitasGallery } from "@/components/legalitas-gallery";
 import { QrisPaymentCard } from "@/components/qris-payment-card";
 import { SocialMediaLinks } from "@/components/social-links";
+import { HeroBackgroundSlider } from "@/components/hero-background-slider";
 
 export const dynamic = "force-dynamic";
 
@@ -53,7 +54,8 @@ export default async function HomePage() {
     <main>
       {/* Hero Section (Ringkas, Hangat & Mengundang Rasa Ingin Tahu) */}
       <section className="relative overflow-hidden bg-gradient-to-br from-brand-mint/70 via-white to-white border-b border-slate-100">
-        <div className="container-page grid min-h-0 md:min-h-[500px] items-center gap-6 py-7 md:gap-10 md:py-16 md:grid-cols-[1.05fr_.95fr]">
+        <HeroBackgroundSlider />
+        <div className="container-page relative z-10 grid min-h-0 md:min-h-[500px] items-center gap-6 py-7 pb-11 md:gap-10 md:py-16 md:grid-cols-[1.05fr_.95fr]">
           <div>
             <span className="inline-flex items-center gap-2 rounded-full bg-brand-lime/20 px-3.5 py-1 md:px-4 md:py-1.5 text-[11px] md:text-xs font-bold uppercase tracking-wider text-brand-green">
               <span className="h-2 w-2 rounded-full bg-brand-green animate-pulse" />
