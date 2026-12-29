@@ -196,6 +196,14 @@ def compute_intent_boost(
     return boost
 
 
+EXPLICIT_TOPIC_SWITCH_RE = re.compile(
+    r"\b(pengurus|pembina|pengawas|ketua|sekretaris|bendahara|legalitas|notaris|akta|"
+    r"rekening|norek|bsi|qris|alamat|kantor|daftar|login|gmail|otp|lupa password|"
+    r"wakaf al-?qur|air bersih|pendidikan|kesehatan|sosial kemanusiaan|transparansi)\b",
+    re.I,
+)
+
+
 def retrieve_ranked_chunks(
     query: str,
     chunks: Sequence[Dict[str, Any]],
@@ -210,11 +218,18 @@ def retrieve_ranked_chunks(
     source_weights: Dict[str, float] = (learned_state or {}).get("sourceWeights") or {}
 
     word_count = len(query.strip().split())
-    is_short_followup = bool(history_context.strip()) and (
-        word_count <= 6
-        or bool(re.search(r"\b(itu|tersebut|nya|di sana|kesana|ke sana|target|caranya|gimana|berapa|donasinya)\b", query, re.I))
+    has_explicit_topic = bool(EXPLICIT_TOPIC_SWITCH_RE.search(query))
+    is_short_followup = (
+        bool(history_context.strip())
+        and not has_explicit_topic
+        and (
+            word_count <= 6
+            or bool(re.search(r"\b(itu|tersebut|nya|di sana|kesana|ke sana|target|caranya|gimana|berapa|donasinya)\b", query, re.I))
+        )
     )
     effective_query = f"{query} {history_context}".strip() if is_short_followup else query
+    # Only carry history_context for composer when it's truly a continuation
+    active_history_ctx = history_context if is_short_followup else ""
     expanded_query, matched_learned = expand_query(effective_query, learned_aliases)
 
     query_vec = generate_local_vector(expanded_query)
@@ -578,6 +593,7 @@ def answer_question(payload: Dict[str, Any]) -> Dict[str, Any]:
         learned_state=learned_state,
         top_k=10,
     )
+    effective_hist_for_composer = "" if EXPLICIT_TOPIC_SWITCH_RE.search(clean_msg) else recent_user_context
 
     is_low_conf = len(top_chunks) == 0 or max_conf < 0.22
     used_provider = runtime_env
@@ -615,7 +631,7 @@ def answer_question(payload: Dict[str, Any]) -> Dict[str, Any]:
                 top_chunks,
                 lang,
                 learned_state.get("learnedAliases") or {},
-                history_context=recent_user_context,
+                history_context=effective_hist_for_composer,
             )
 
     # 5. Post-generation Grounding & Invariant Harness

@@ -91,6 +91,39 @@ export interface PythonLearnedState {
 const PYTHON_BIN_CANDIDATES =
   process.platform === "win32" ? ["python", "py"] : ["python3", "python"];
 
+const bridgeCircuit = {
+  failures: 0,
+  openedAt: 0,
+  threshold: 3,
+  cooldownMs: 30_000,
+  isOpen(): boolean {
+    if (this.openedAt === 0) return false;
+    if (Date.now() - this.openedAt >= this.cooldownMs) {
+      this.failures = 0;
+      this.openedAt = 0;
+      return false;
+    }
+    return true;
+  },
+  recordSuccess() {
+    this.failures = 0;
+    this.openedAt = 0;
+  },
+  recordFailure() {
+    this.failures += 1;
+    if (this.failures >= this.threshold) {
+      this.openedAt = Date.now();
+    }
+  }
+};
+
+export function getPythonBridgeHealth() {
+  return {
+    circuitOpen: bridgeCircuit.isOpen(),
+    consecutiveFailures: bridgeCircuit.failures
+  };
+}
+
 function signInternalPayload(rawBody: string): { timestamp: string; signature: string } {
   const secret = process.env.AUTH_SECRET || "rmd-local-dev-session-secret";
   const timestamp = String(Math.floor(Date.now() / 1000));
@@ -227,22 +260,36 @@ async function callPythonRaw(
   payload: Record<string, unknown>,
   options?: { requestOrigin?: string; timeoutMs?: number }
 ): Promise<unknown> {
+  if (bridgeCircuit.isOpen()) {
+    throw new Error("Python bridge circuit breaker terbuka sementara setelah kegagalan beruntun.");
+  }
+
   const timeoutMs = options?.timeoutMs ?? 12000;
   const isServerless = Boolean(process.env.VERCEL || process.env.PYTHON_CHATBOT_URL);
 
   if (isServerless) {
-    return callViaHttp(payload, options?.requestOrigin, timeoutMs);
+    try {
+      const res = await callViaHttp(payload, options?.requestOrigin, timeoutMs);
+      bridgeCircuit.recordSuccess();
+      return res;
+    } catch (err) {
+      bridgeCircuit.recordFailure();
+      throw err;
+    }
   }
 
   const serialized = JSON.stringify({ ...payload, runtimeMode: "python-subprocess" });
   let lastErr: unknown = null;
   for (const bin of PYTHON_BIN_CANDIDATES) {
     try {
-      return await spawnPythonCli(bin, serialized, timeoutMs);
+      const res = await spawnPythonCli(bin, serialized, timeoutMs);
+      bridgeCircuit.recordSuccess();
+      return res;
     } catch (err) {
       lastErr = err;
     }
   }
+  bridgeCircuit.recordFailure();
   throw lastErr instanceof Error ? lastErr : new Error("Python runtime tidak ditemukan.");
 }
 
@@ -290,7 +337,11 @@ export async function runPythonChat(params: {
     { requestOrigin: params.requestOrigin, timeoutMs: 12000 }
   );
 
-  return pythonChatResponseSchema.parse(raw);
+  const parsed = pythonChatResponseSchema.parse(raw);
+  if (!parsed.answer.trim()) {
+    throw new Error("Harness contract violation: empty answer from Python engine.");
+  }
+  return parsed;
 }
 
 export async function runPythonLearn(params: {
