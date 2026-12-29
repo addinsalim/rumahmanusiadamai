@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
+import { isAdminRoles } from "@/lib/auth-helpers";
+import { requireUser } from "@/lib/rbac";
 
 const schema = z.object({
   campaignId: z.string().uuid(),
@@ -11,8 +12,22 @@ const schema = z.object({
 });
 
 export async function POST(request: Request) {
-  const session = await auth();
-  if (!session?.user?.id) return NextResponse.json({ error: "Login diperlukan untuk berdonasi." }, { status: 401 });
+  let user: Awaited<ReturnType<typeof requireUser>>;
+  try {
+    user = await requireUser();
+  } catch {
+    return NextResponse.json(
+      { error: "Login sebagai donatur diperlukan terlebih dahulu untuk berdonasi." },
+      { status: 401 }
+    );
+  }
+
+  if (isAdminRoles(user.roles)) {
+    return NextResponse.json(
+      { error: "Akun admin tidak memiliki akses untuk berdonasi. Silakan gunakan akun donatur." },
+      { status: 403 }
+    );
+  }
 
   try {
     const input = schema.parse(await request.json());
@@ -28,16 +43,16 @@ export async function POST(request: Request) {
       const created = await tx.donation.create({
         data: {
           donationNumber: `RMD-${Date.now()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
-          userId: session.user.id,
+          userId: user.id,
           campaignId: campaign.id,
           fundPolicyId: campaign.policies[0].id,
           amount: BigInt(input.amount),
           isAnonymous: input.isAnonymous,
-          donorDisplayName: input.isAnonymous ? null : (input.donorDisplayName || session.user.name || "Donatur")
+          donorDisplayName: input.isAnonymous ? null : (input.donorDisplayName || user.name || "Donatur")
         }
       });
       await tx.donationStatusHistory.create({
-        data: { donationId: created.id, toStatus: "PENDING_PAYMENT", actorUserId: session.user.id, reason: "Donasi dibuat." }
+        data: { donationId: created.id, toStatus: "PENDING_PAYMENT", actorUserId: user.id, reason: "Donasi dibuat." }
       });
       return created;
     });

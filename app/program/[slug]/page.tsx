@@ -6,6 +6,7 @@ import { rupiah } from "@/lib/format";
 import { PROGRAM_DETAILS } from "@/lib/program-details";
 import { getCollectedAmountMap } from "@/lib/campaigns";
 import { getCmsSectionsMap } from "@/lib/cms";
+import { getViewerAccessState } from "@/lib/auth-helpers";
 import { QrisPaymentCard } from "@/components/qris-payment-card";
 import { ProgramPhotoGallery } from "@/components/program-photo-gallery";
 
@@ -35,8 +36,8 @@ export default async function ProgramDetailPage({
   const program = PROGRAM_DETAILS[slug];
   if (!program) notFound();
 
-  // Ambil campaign aktif, dokumentasi nyata, & CMS kontak untuk pilar ini
-  const [campaigns, dbDocs, cms] = await Promise.all([
+  // Ambil campaign aktif, dokumentasi nyata, status login viewer, & CMS kontak untuk pilar ini
+  const [campaigns, dbDocs, cms, viewer] = await Promise.all([
     prisma.campaign.findMany({
       where: {
         status: "PUBLISHED",
@@ -52,7 +53,8 @@ export default async function ProgramDetailPage({
       },
       orderBy: { createdAt: "desc" }
     }),
-    getCmsSectionsMap()
+    getCmsSectionsMap(),
+    getViewerAccessState()
   ]);
   const contact = cms.contact.content;
   const collectedMap = await getCollectedAmountMap(campaigns.map((c) => c.id));
@@ -206,15 +208,29 @@ export default async function ProgramDetailPage({
                   a.n. <strong>Yayasan Rumah Manusia Damai</strong>
                 </p>
               </div>
-              <a
-                href={`https://wa.me/${contact.whatsappDigits}?text=Assalamu%27alaikum,%20saya%20ingin%20berdonasi%20untuk%20program%20${encodeURIComponent(program.name)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-primary mt-5 w-full text-xs inline-flex items-center justify-center gap-2"
-              >
-                <span>Konfirmasi Donasi via WhatsApp</span>
-                <span>→</span>
-              </a>
+              {viewer.isDonor ? (
+                <a
+                  href={`https://wa.me/${contact.whatsappDigits}?text=Assalamu%27alaikum,%20saya%20ingin%20berdonasi%20untuk%20program%20${encodeURIComponent(program.name)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-primary mt-5 w-full text-xs inline-flex items-center justify-center gap-2"
+                >
+                  <span>Konfirmasi Donasi via WhatsApp</span>
+                  <span>→</span>
+                </a>
+              ) : viewer.isAdmin ? (
+                <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50/70 px-4 py-3 text-xs font-semibold text-amber-900">
+                  Mode Admin: Akses donasi hanya tersedia untuk akun donatur.
+                </div>
+              ) : (
+                <Link
+                  href={`/login?callbackUrl=${encodeURIComponent(`/program/${slug}#donasi`)}`}
+                  className="btn-primary mt-5 w-full text-xs inline-flex items-center justify-center gap-2"
+                >
+                  <span>Masuk sebagai Donatur untuk Berdonasi</span>
+                  <span>→</span>
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -403,9 +419,22 @@ export default async function ProgramDetailPage({
                         <span className="font-semibold text-slate-700">{rupiah(collected)}</span>
                         <span>{progress}%</span>
                       </div>
-                      <Link href={`/campaign/${campaign.slug}`} className="btn-primary mt-4 w-full text-xs">
-                        Donasi Campaign Ini
-                      </Link>
+                      {viewer.isDonor ? (
+                        <Link href={`/donasi/${campaign.id}`} className="btn-primary mt-4 w-full text-xs text-center">
+                          Donasi Campaign Ini
+                        </Link>
+                      ) : viewer.isAdmin ? (
+                        <Link href={`/campaign/${campaign.slug}`} className="btn-secondary mt-4 w-full text-xs text-center">
+                          Lihat Detail Campaign
+                        </Link>
+                      ) : (
+                        <Link
+                          href={`/login?callbackUrl=${encodeURIComponent(`/donasi/${campaign.id}`)}`}
+                          className="btn-primary mt-4 w-full text-xs text-center"
+                        >
+                          Masuk untuk Berdonasi
+                        </Link>
+                      )}
                     </div>
                   </article>
                 );
@@ -440,28 +469,63 @@ export default async function ProgramDetailPage({
                 </div>
                 <p className="mt-2 text-xs text-white/80">a.n. <strong>Yayasan Rumah Manusia Damai</strong></p>
               </div>
-              <QrisPaymentCard variant="compact" darkSurface />
+              {viewer.isDonor && <QrisPaymentCard variant="compact" darkSurface />}
             </div>
 
             <div className="space-y-3">
-              <a
-                href={`https://wa.me/${contact.whatsappDigits}?text=Assalamu%27alaikum,%20saya%20sudah%20transfer%20donasi%20untuk%20program%20${encodeURIComponent(program.name)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-2xl bg-white px-5 py-3.5 text-sm font-bold text-slate-800 hover:bg-brand-mint transition shadow-sm"
-              >
-                <span>Konfirmasi Admin Utama ({contact.whatsappNumber})</span>
-                <span className="text-brand-green font-extrabold text-base">WhatsApp →</span>
-              </a>
-              <a
-                href={`https://wa.me/${contact.backupWhatsappDigits}?text=Assalamu%27alaikum,%20saya%20sudah%20transfer%20donasi%20untuk%20program%20${encodeURIComponent(program.name)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-between rounded-2xl bg-white/10 px-5 py-3 text-xs font-semibold text-white hover:bg-white/20 transition border border-white/20"
-              >
-                <span>WhatsApp Cadangan ({contact.backupWhatsappNumber})</span>
-                <span>→</span>
-              </a>
+              {viewer.isDonor ? (
+                <>
+                  <a
+                    href={`https://wa.me/${contact.whatsappDigits}?text=Assalamu%27alaikum,%20saya%20sudah%20transfer%20donasi%20untuk%20program%20${encodeURIComponent(program.name)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between rounded-2xl bg-white px-5 py-3.5 text-sm font-bold text-slate-800 hover:bg-brand-mint transition shadow-sm"
+                  >
+                    <span>Konfirmasi Admin Utama ({contact.whatsappNumber})</span>
+                    <span className="text-brand-green font-extrabold text-base">WhatsApp →</span>
+                  </a>
+                  <a
+                    href={`https://wa.me/${contact.backupWhatsappDigits}?text=Assalamu%27alaikum,%20saya%20sudah%20transfer%20donasi%20untuk%20program%20${encodeURIComponent(program.name)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between rounded-2xl bg-white/10 px-5 py-3 text-xs font-semibold text-white hover:bg-white/20 transition border border-white/20"
+                  >
+                    <span>WhatsApp Cadangan ({contact.backupWhatsappNumber})</span>
+                    <span>→</span>
+                  </a>
+                </>
+              ) : viewer.isAdmin ? (
+                <div className="rounded-2xl border border-amber-200/40 bg-amber-950/30 p-5 text-xs leading-relaxed text-amber-100">
+                  <p className="font-bold text-amber-200">Akses Donasi Dinonaktifkan untuk Admin</p>
+                  <p className="mt-1">
+                    Anda masuk menggunakan akun pengelola/admin. Fitur transaksi &amp; konfirmasi donasi hanya aktif bagi akun donatur.
+                  </p>
+                  <Link href="/admin" className="mt-3 inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 font-bold text-slate-900">
+                    Kembali ke Panel Admin →
+                  </Link>
+                </div>
+              ) : (
+                <div className="rounded-2xl border border-white/25 bg-white/10 p-5 text-xs leading-relaxed text-white">
+                  <p className="font-bold text-brand-lime">Login Donatur Diperlukan</p>
+                  <p className="mt-1 text-white/85">
+                    Untuk berdonasi via QRIS resmi atau konfirmasi transfer program {program.name}, silakan masuk atau daftar akun donatur terlebih dahulu.
+                  </p>
+                  <div className="mt-3.5 flex flex-wrap gap-2.5">
+                    <Link
+                      href={`/login?callbackUrl=${encodeURIComponent(`/program/${slug}#donasi`)}`}
+                      className="inline-flex items-center rounded-xl bg-white px-4 py-2 font-bold text-brand-green shadow-xs hover:bg-brand-mint transition"
+                    >
+                      Masuk Akun Donatur →
+                    </Link>
+                    <Link
+                      href="/register"
+                      className="inline-flex items-center rounded-xl border border-white/30 bg-white/10 px-4 py-2 font-semibold text-white hover:bg-white/20 transition"
+                    >
+                      Daftar Donatur
+                    </Link>
+                  </div>
+                </div>
+              )}
               <Link href="/transparansi" className="flex items-center justify-between rounded-2xl bg-white/10 px-5 py-3.5 text-sm font-semibold text-white hover:bg-white/20 transition border border-white/20">
                 <span>Lihat Laporan Transparansi</span>
                 <span>→</span>

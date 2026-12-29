@@ -43,10 +43,12 @@ export async function POST(request: Request) {
 
   let rawIdentifier = "";
   let password = "";
+  let rawCallbackUrl = "";
   try {
     const body = await request.json();
     rawIdentifier = typeof body?.identifier === "string" ? body.identifier.trim() : "";
     password = typeof body?.password === "string" ? body.password : "";
+    rawCallbackUrl = typeof body?.callbackUrl === "string" ? body.callbackUrl.trim() : "";
   } catch {
     return NextResponse.json<LoginResult>(
       { success: false, error: "Format permintaan tidak valid." },
@@ -121,7 +123,18 @@ export async function POST(request: Request) {
     );
   }
 
-  const targetRedirect = isAdminRoles(roleCodes) ? "/admin" : "/dashboard";
+  const isSafeDonorRedirect =
+    rawCallbackUrl.startsWith("/") &&
+    !rawCallbackUrl.startsWith("//") &&
+    !rawCallbackUrl.includes("\\") &&
+    !rawCallbackUrl.startsWith("/login") &&
+    !rawCallbackUrl.startsWith("/admin");
+
+  const targetRedirect = isAdminRoles(roleCodes)
+    ? "/admin"
+    : isSafeDonorRedirect
+    ? rawCallbackUrl
+    : "/dashboard";
 
   try {
     await signIn("credentials", {

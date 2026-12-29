@@ -1,3 +1,4 @@
+import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { normalizeEmail } from "@/lib/security";
 
@@ -11,6 +12,42 @@ const ADMIN_ROLE_CODES = [
 export function isAdminRoles(roles: string[] | undefined | null): boolean {
   if (!roles?.length) return false;
   return roles.some((role) => (ADMIN_ROLE_CODES as readonly string[]).includes(role));
+}
+
+export async function getViewerAccessState(): Promise<{
+  userId: string | null;
+  isLoggedIn: boolean;
+  isAdmin: boolean;
+  isDonor: boolean;
+  roles: string[];
+}> {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { userId: null, isLoggedIn: false, isAdmin: false, isDonor: false, roles: [] };
+  }
+
+  const dbUser = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: {
+      id: true,
+      isActive: true,
+      userRoles: { include: { role: true } }
+    }
+  });
+
+  if (!dbUser || !dbUser.isActive) {
+    return { userId: null, isLoggedIn: false, isAdmin: false, isDonor: false, roles: [] };
+  }
+
+  const roles = dbUser.userRoles.map((ur) => ur.role.code);
+  const admin = isAdminRoles(roles);
+  return {
+    userId: dbUser.id,
+    isLoggedIn: true,
+    isAdmin: admin,
+    isDonor: !admin,
+    roles
+  };
 }
 
 /**

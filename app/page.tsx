@@ -5,6 +5,7 @@ import { rupiah } from "@/lib/format";
 import { getCollectedAmountMap } from "@/lib/campaigns";
 import { ORG_GROUP_META } from "@/lib/organization";
 import { getCmsSectionsMap, parseMisiList } from "@/lib/cms";
+import { getViewerAccessState } from "@/lib/auth-helpers";
 import { PROGRAM_DETAILS } from "@/lib/program-details";
 import { LegalitasGallery } from "@/components/legalitas-gallery";
 import { QrisPaymentCard } from "@/components/qris-payment-card";
@@ -14,7 +15,7 @@ import { HeroBackgroundSlider } from "@/components/hero-background-slider";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [campaigns, orgMembers, cms] = await Promise.all([
+  const [campaigns, orgMembers, cms, viewer] = await Promise.all([
     prisma.campaign.findMany({
       where: { status: "PUBLISHED" },
       include: { pillar: true },
@@ -25,7 +26,8 @@ export default async function HomePage() {
       where: { isActive: true },
       orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }]
     }),
-    getCmsSectionsMap()
+    getCmsSectionsMap(),
+    getViewerAccessState()
   ]);
   const collectedMap = await getCollectedAmountMap(campaigns.map((c) => c.id));
   const hero = cms.hero.content;
@@ -593,7 +595,29 @@ export default async function HomePage() {
                     a.n. {contact.bankAccountHolder}
                   </p>
                 </div>
-                <QrisPaymentCard variant="compact" />
+                {viewer.isDonor ? (
+                  <QrisPaymentCard variant="compact" />
+                ) : viewer.isAdmin ? (
+                  <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-900">
+                    <p className="font-bold">Mode Pengelola / Admin</p>
+                    <p className="mt-1">
+                      Akun admin tidak memiliki akses untuk transaksi donasi.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="mt-4 rounded-2xl border border-brand-green/20 bg-white p-4 text-xs text-slate-600">
+                    <p className="font-bold text-slate-800">Ingin Donasi via QRIS Resmi?</p>
+                    <p className="mt-1">
+                      Donatur wajib masuk terlebih dahulu sebelum membuka formulir donasi &amp; QRIS resmi.
+                    </p>
+                    <Link
+                      href="/login?callbackUrl=%2Fdashboard"
+                      className="btn-primary mt-3 w-full text-center text-xs py-2"
+                    >
+                      Masuk Akun Donatur →
+                    </Link>
+                  </div>
+                )}
               </div>
               <div className="mt-4 text-xs text-slate-500">
                 Menerima dana sosial, zakat, infak, sedekah, dan wakaf (ZISWAF).

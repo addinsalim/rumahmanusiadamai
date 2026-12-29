@@ -12,6 +12,15 @@ function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
   const isResetSuccess = searchParams.get("reset") === "true";
   const initialEmail = searchParams.get("email") || "";
   const authError = searchParams.get("error");
+  const rawCallbackUrl = searchParams.get("callbackUrl") || "";
+  const safeCallbackUrl =
+    rawCallbackUrl.startsWith("/") &&
+    !rawCallbackUrl.startsWith("//") &&
+    !rawCallbackUrl.includes("\\") &&
+    !rawCallbackUrl.startsWith("/login") &&
+    !rawCallbackUrl.startsWith("/admin")
+      ? rawCallbackUrl
+      : "";
 
   const [identifier, setIdentifier] = useState(initialEmail);
   const [password, setPassword] = useState("");
@@ -50,7 +59,7 @@ function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
         headers: { "Content-Type": "application/json" },
         credentials: "same-origin",
         cache: "no-store",
-        body: JSON.stringify({ identifier, password })
+        body: JSON.stringify({ identifier, password, callbackUrl: safeCallbackUrl })
       });
       const res: LoginResult = await response.json();
       if (response.ok && res?.success) {
@@ -117,6 +126,11 @@ function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
       </p>
 
       {/* Banner Notifikasi Setelah Verifikasi / Reset Password Berhasil */}
+      {safeCallbackUrl.startsWith("/donasi") && !isVerifiedSuccess && !isResetSuccess && (
+        <div className="mt-5 rounded-2xl border border-emerald-200 bg-brand-mint/50 p-4 text-xs font-semibold text-slate-800">
+          Silakan masuk sebagai <strong>Donatur</strong> terlebih dahulu untuk melanjutkan donasi Anda.
+        </div>
+      )}
       {isVerifiedSuccess && (
         <div className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs font-semibold text-emerald-800 flex items-center gap-2">
           <svg className="h-5 w-5 text-brand-green shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -251,7 +265,7 @@ function LoginContent({ googleEnabled }: { googleEnabled: boolean }) {
             className="hidden"
           >
             <input type="hidden" name="csrfToken" defaultValue={csrfToken} />
-            <input type="hidden" name="callbackUrl" value="/dashboard" />
+            <input type="hidden" name="callbackUrl" value={safeCallbackUrl || "/dashboard"} />
           </form>
           <button
             type="button"
