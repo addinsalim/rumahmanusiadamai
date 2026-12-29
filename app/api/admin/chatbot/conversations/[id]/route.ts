@@ -1,9 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { requireAnyRole } from "@/lib/rbac";
 import { errorResponse } from "@/lib/http";
 import { recordAnalyticsEvent } from "@/lib/chatbot/analytics";
+import { executePythonSelfLearning } from "@/lib/chatbot/learning";
 
 export const dynamic = "force-dynamic";
 
@@ -147,6 +148,15 @@ export async function POST(
         eventType: "ADMIN_REPLIED",
         conversationId: id,
         language: conv.language
+      });
+
+      const requestOrigin = new URL(request.url).origin;
+      after(async () => {
+        try {
+          await executePythonSelfLearning({ actorUserId: actor.id, requestOrigin });
+        } catch (err) {
+          console.warn("[PYTHON LEARN AFTER ADMIN REPLY WARN]:", err);
+        }
       });
 
       return NextResponse.json({ message: "Balasan admin terkirim." });

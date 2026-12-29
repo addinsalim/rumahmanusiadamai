@@ -1,9 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { getOrCreateVisitorSession } from "@/lib/chatbot/security";
 import { recordAnalyticsEvent } from "@/lib/chatbot/analytics";
+import { executePythonSelfLearning } from "@/lib/chatbot/learning";
 
 const schema = z.object({
   messageId: z.string().uuid(),
@@ -49,6 +50,15 @@ export async function POST(request: Request) {
       eventType: parsed.data.rating === "POSITIVE" ? "FEEDBACK_POSITIVE" : "FEEDBACK_NEGATIVE",
       conversationId: msg.conversationId,
       language: msg.conversation.language
+    });
+
+    const requestOrigin = new URL(request.url).origin;
+    after(async () => {
+      try {
+        await executePythonSelfLearning({ requestOrigin });
+      } catch (err) {
+        console.warn("[PYTHON LEARN AFTER FEEDBACK WARN]:", err);
+      }
     });
 
     return NextResponse.json({ success: true, rating: parsed.data.rating });

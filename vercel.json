@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "api/chatbot_py.py": {
+      "maxDuration": 30,
+      "includeFiles": "python_chatbot/**"
+    }
+  }
+}

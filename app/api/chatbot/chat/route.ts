@@ -19,6 +19,9 @@ import {
   getConversationalReply
 } from "@/lib/chatbot/ai";
 import { retrieveRelevantContext } from "@/lib/chatbot/retrieval";
+import { syncWebsiteKnowledge } from "@/lib/chatbot/crawler";
+import { runPythonChat } from "@/lib/chatbot/python-bridge";
+import { getLatestPythonLearningState } from "@/lib/chatbot/learning";
 import { recordAnalyticsEvent } from "@/lib/chatbot/analytics";
 
 export const dynamic = "force-dynamic";
@@ -224,7 +227,178 @@ export async function POST(request: Request) {
       return res;
     }
 
-    // 6. Deteksi permintaan pengalihan ke Admin atau percobaan prompt injection
+    // 6. Jalankan Mesin Chatbot Python Self-Learning & Harness (dengan fallback aman bila diperlukan)
+    const requestOrigin = new URL(request.url).origin;
+    let activeChunks = await prisma.chatbotKnowledgeChunk.findMany({
+      where: {
+        isActive: true,
+        source: { isActive: true, indexStatus: "INDEXED" }
+      },
+      include: {
+        source: {
+          select: { id: true, title: true, sourceUrl: true, sourceType: true }
+        }
+      }
+    });
+
+    if (activeChunks.length === 0) {
+      await syncWebsiteKnowledge(undefined, false);
+      activeChunks = await prisma.chatbotKnowledgeChunk.findMany({
+        where: {
+          isActive: true,
+          source: { isActive: true, indexStatus: "INDEXED" }
+        },
+        include: {
+          source: {
+            select: { id: true, title: true, sourceUrl: true, sourceType: true }
+          }
+        }
+      });
+    }
+
+    const learnedState = await getLatestPythonLearningState();
+
+    let pythonResult: Awaited<ReturnType<typeof runPythonChat>> | null = null;
+    try {
+      pythonResult = await runPythonChat({
+        message: cleanMessage,
+        language: detectedLang,
+        history: historyChronological.map((m) => ({
+          senderType: m.senderType,
+          content: m.content
+        })),
+        chunks: activeChunks.map((ch) => ({
+          id: ch.id,
+          sourceId: ch.source.id,
+          sourceTitle: ch.source.title,
+          sourceUrl: ch.source.sourceUrl,
+          sourceType: ch.source.sourceType,
+          content: ch.content,
+          embedding: ch.embeddingJson
+        })),
+        learnedState,
+        settings: {
+          aiProvider: settings.aiProvider,
+          aiModel: settings.aiModel,
+          temperature: settings.temperature,
+          maxTokens: settings.maxTokens,
+          handoverEnabled: settings.handoverEnabled
+        },
+        requestOrigin
+      });
+    } catch (pyErr) {
+      console.warn("[CHATBOT PYTHON FALLBACK]:", pyErr);
+    }
+
+    if (pythonResult) {
+      const nextConvStatus = pythonResult.handoverRequested ? "WAITING_FOR_ADMIN" : convStatus;
+      if (pythonResult.handoverRequested) {
+        await prisma.chatbotConversation.update({
+          where: { id: convId },
+          data: { status: "WAITING_FOR_ADMIN" }
+        });
+        await recordAnalyticsEvent({
+          eventType: "HANDOVER_REQUESTED",
+          conversationId: convId,
+          language: pythonResult.language,
+          queryText: cleanMessage
+        });
+      }
+
+      const responseTimeMs = Date.now() - startTime;
+      const savedMsg = await prisma.chatbotMessage.create({
+        data: {
+          conversationId: convId,
+          senderType: pythonResult.handoverRequested ? "SYSTEM" : "AI",
+          content: pythonResult.answer,
+          citationsJson: pythonResult.citations as any,
+          confidenceScore: pythonResult.maxConfidence,
+          responseTimeMs,
+          tokenCount: Math.ceil(pythonResult.answer.length / 4),
+          isUnanswered: pythonResult.isUnanswered
+        }
+      });
+
+      await prisma.chatbotConversation.update({
+        where: { id: convId },
+        data: { lastMessageAt: new Date() }
+      });
+
+      if (!pythonResult.handoverRequested) {
+        await recordAnalyticsEvent({
+          eventType: pythonResult.isUnanswered ? "AI_UNANSWERED" : "AI_ANSWERED",
+          conversationId: convId,
+          language: pythonResult.language,
+          queryText: cleanMessage,
+          metadata: {
+            confidence: pythonResult.maxConfidence,
+            provider: pythonResult.usedProvider,
+            responseTimeMs,
+            learnedSignalsUsed: pythonResult.learnedSignalsUsed,
+            blockedByHarness: pythonResult.blockedByHarness,
+            harnessFlags: pythonResult.harnessFlags
+          }
+        });
+      }
+
+      const words = pythonResult.answer.split(/(\s+)/);
+      const stream = new ReadableStream({
+        async start(controller) {
+          const enc = new TextEncoder();
+          try {
+            controller.enqueue(
+              enc.encode(
+                sseFormat("meta", {
+                  conversationId: convId,
+                  userMessageId: userMsgRecord.id,
+                  status: nextConvStatus,
+                  language: pythonResult.language,
+                  citations: pythonResult.citations
+                })
+              )
+            );
+            for (const part of words) {
+              if (request.signal?.aborted) break;
+              if (part) {
+                controller.enqueue(enc.encode(sseFormat("token", { text: part })));
+              }
+            }
+            controller.enqueue(
+              enc.encode(
+                sseFormat("done", {
+                  messageId: savedMsg.id,
+                  status: nextConvStatus,
+                  citations: pythonResult.citations,
+                  isUnanswered: pythonResult.isUnanswered,
+                  suggestHandover:
+                    pythonResult.isUnanswered && settings.autoHandoverOnLowConfidence
+                })
+              )
+            );
+            controller.close();
+          } catch (err) {
+            console.error("[CHATBOT PYTHON SSE ERROR]:", err);
+            controller.close();
+          }
+        }
+      });
+
+      const pyHeaders = new Headers({
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "Cache-Control": "no-cache, no-transform",
+        Connection: "keep-alive"
+      });
+      if (visitor.cookieValueToSet) {
+        const opt = getChatCookieOptions(visitor.cookieValueToSet);
+        pyHeaders.append(
+          "Set-Cookie",
+          `${opt.name}=${opt.value}; Path=${opt.path}; Max-Age=${opt.maxAge}; HttpOnly; SameSite=Lax`
+        );
+      }
+      return new Response(stream, { headers: pyHeaders });
+    }
+
+    // 7. Fallback TS apabila runtime Python sementara tidak terjangkau
     if (settings.handoverEnabled && detectHandoverIntent(cleanMessage)) {
       await prisma.chatbotConversation.update({
         where: { id: convId },

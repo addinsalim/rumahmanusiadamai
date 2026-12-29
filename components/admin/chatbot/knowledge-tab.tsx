@@ -17,8 +17,27 @@ interface KnowledgeSource {
   creatorName: string;
 }
 
+interface LearningOverview {
+  learnedSourcesCount: number;
+  learnedAt: string | null;
+  stats: {
+    scannedMessages: number;
+    aliasCount: number;
+    weightedSources: number;
+    openGapClusters: number;
+  };
+  unansweredClusters: {
+    representativeQuery: string;
+    count: number;
+    language: string;
+  }[];
+  topAliases: [string, string[]][];
+}
+
 export function ChatbotKnowledgeTab() {
   const [sources, setSources] = useState<KnowledgeSource[]>([]);
+  const [learning, setLearning] = useState<LearningOverview | null>(null);
+  const [learningBusy, setLearningBusy] = useState(false);
   const [mode, setMode] = useState<"manual" | "crawl_url">("manual");
   const [title, setTitle] = useState("");
   const [sourceType, setSourceType] = useState("FAQ");
@@ -31,10 +50,17 @@ export function ChatbotKnowledgeTab() {
   const [feedback, setFeedback] = useState<{ text: string; type: "success" | "error" } | null>(null);
 
   const loadSources = useCallback(async () => {
-    const res = await fetch("/api/admin/chatbot/knowledge");
+    const [res, learnRes] = await Promise.all([
+      fetch("/api/admin/chatbot/knowledge"),
+      fetch("/api/admin/chatbot/learn")
+    ]);
     if (res.ok) {
       const data = await res.json();
       setSources(data.sources || []);
+    }
+    if (learnRes.ok) {
+      const lData = await learnRes.json();
+      setLearning(lData);
     }
   }, []);
 
@@ -142,6 +168,23 @@ export function ChatbotKnowledgeTab() {
     }
   }
 
+  async function triggerPythonLearning() {
+    setLearningBusy(true);
+    setFeedback(null);
+    try {
+      const res = await fetch("/api/admin/chatbot/learn", { method: "POST" });
+      const data = await res.json();
+      if (res.ok) {
+        setFeedback({ text: data.message, type: "success" });
+        await loadSources();
+      } else {
+        setFeedback({ text: data.error || "Gagal menjalankan pembelajaran Python.", type: "error" });
+      }
+    } finally {
+      setLearningBusy(false);
+    }
+  }
+
   async function reindex(sourceId?: string) {
     setReindexing(true);
     setFeedback(null);
@@ -195,6 +238,76 @@ export function ChatbotKnowledgeTab() {
         >
           {reindexing ? "Meng-index..." : "↻ Sinkron & Index Ulang Website"}
         </button>
+      </div>
+
+      {/* Mesin Belajar Mandiri Python */}
+      <div className="rounded-3xl border border-indigo-200 bg-indigo-50/40 p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-extrabold text-slate-900">
+              Mesin Belajar Mandiri (Python AI + Harness)
+            </h2>
+            <p className="mt-1 text-xs text-slate-600">
+              Chatbot Python mempelajari pertanyaan donatur, balasan admin, feedback positif/negatif, serta pembaruan database secara otomatis dengan filter keamanan PII & anti-injeksi.
+            </p>
+          </div>
+          <button
+            type="button"
+            disabled={learningBusy}
+            onClick={triggerPythonLearning}
+            className="rounded-xl bg-indigo-700 px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-800 disabled:opacity-50"
+          >
+            {learningBusy ? "Mempelajari..." : "⚡ Jalankan Belajar Mandiri (Python)"}
+          </button>
+        </div>
+
+        {learning && (
+          <div className="grid gap-3 sm:grid-cols-4 text-xs">
+            <div className="rounded-2xl border border-indigo-100 bg-white p-3">
+              <p className="text-slate-500">FAQ Terpelajari</p>
+              <p className="mt-1 text-lg font-black text-indigo-700">{learning.learnedSourcesCount}</p>
+            </div>
+            <div className="rounded-2xl border border-indigo-100 bg-white p-3">
+              <p className="text-slate-500">Sinonim Istilah Donatur</p>
+              <p className="mt-1 text-lg font-black text-indigo-700">{learning.stats.aliasCount}</p>
+            </div>
+            <div className="rounded-2xl border border-indigo-100 bg-white p-3">
+              <p className="text-slate-500">Sumber Berbobot Feedback</p>
+              <p className="mt-1 text-lg font-black text-indigo-700">{learning.stats.weightedSources}</p>
+            </div>
+            <div className="rounded-2xl border border-indigo-100 bg-white p-3">
+              <p className="text-slate-500">Topik Butuh Jawaban</p>
+              <p className="mt-1 text-lg font-black text-amber-700">{learning.stats.openGapClusters}</p>
+            </div>
+          </div>
+        )}
+
+        {learning && learning.unansweredClusters.length > 0 && (
+          <div className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4 space-y-2">
+            <p className="text-xs font-bold text-amber-900">
+              Pertanyaan Donatur yang Belum Terjawab (Klik untuk langsung jadikan FAQ):
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {learning.unansweredClusters.slice(0, 6).map((gap, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  onClick={() => {
+                    setEditingId(null);
+                    setMode("manual");
+                    setSourceType("FAQ");
+                    setTitle(`FAQ: ${gap.representativeQuery.slice(0, 100)}`);
+                    setSourceUrl("/#learned-qa");
+                    setRawContent(`Pertanyaan: ${gap.representativeQuery}\n\nJawaban:\n`);
+                  }}
+                  className="rounded-xl border border-amber-300 bg-white px-3 py-1.5 text-left text-xs font-semibold text-slate-800 hover:bg-amber-100"
+                >
+                  + {gap.representativeQuery} ({gap.count}x)
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Form Tambah / Edit Sumber Pengetahuan */}
