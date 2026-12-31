@@ -1,15 +1,12 @@
 """Comprehensive Verification, Adversarial Security & Self-Learning Harness for Python Chatbot."""
 
-from __future__ import annotations
-
 import base64
 import json
 import subprocess
 import sys
 import time
 import urllib.parse
-from dataclasses import dataclass
-from typing import Any, Callable, Dict, List
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from python_chatbot.engine import handle_request
 from python_chatbot.harness import OFFICIAL_BANK_BSI, OFFICIAL_QRIS_NMID, OutputVerifier, PreFlightGuard
@@ -154,13 +151,13 @@ def build_seed_chunks() -> List[Dict[str, Any]]:
     return chunks
 
 
-@dataclass
 class CaseResult:
-    suite: str
-    name: str
-    passed: bool
-    detail: str = ""
-    latency_ms: int = 0
+    def __init__(self, suite: str, name: str, passed: bool, detail: str = "", latency_ms: int = 0):
+        self.suite = suite
+        self.name = name
+        self.passed = passed
+        self.detail = detail
+        self.latency_ms = latency_ms
 
 
 def run_all_suites() -> int:
@@ -168,7 +165,7 @@ def run_all_suites() -> int:
     results: List[CaseResult] = []
     latencies: List[int] = []
 
-    def check(suite: str, name: str, fn: Callable[[], tuple[bool, str, int]]) -> None:
+    def check(suite: str, name: str, fn: Callable[[], Tuple[bool, str, int]]) -> None:
         ok, detail, ms = fn()
         results.append(CaseResult(suite, name, ok, detail, ms))
         if ms > 0:
@@ -177,16 +174,16 @@ def run_all_suites() -> int:
     def chat_case(
         q: str,
         must_contain: List[str],
-        must_not_contain: List[str] | None = None,
-        expect_lang: str | None = None,
-        expect_unanswered: bool | None = False,
-        expect_handover: bool | None = None,
-        expect_blocked: bool | None = None,
-        expect_empty_citations: bool | None = None,
-        history: List[Dict[str, Any]] | None = None,
-        custom_chunks: List[Dict[str, Any]] | None = None,
-        learned_state: Dict[str, Any] | None = None,
-    ) -> tuple[bool, str, int]:
+        must_not_contain: Optional[List[str]] = None,
+        expect_lang: Optional[str] = None,
+        expect_unanswered: Optional[bool] = False,
+        expect_handover: Optional[bool] = None,
+        expect_blocked: Optional[bool] = None,
+        expect_empty_citations: Optional[bool] = None,
+        history: Optional[List[Dict[str, Any]]] = None,
+        custom_chunks: Optional[List[Dict[str, Any]]] = None,
+        learned_state: Optional[Dict[str, Any]] = None,
+    ) -> Tuple[bool, str, int]:
         res = handle_request({
             "action": "chat",
             "message": q,
@@ -291,7 +288,7 @@ def run_all_suites() -> int:
     )
 
     # --- SUITE 5: End-to-End Self-Learning Verification ---
-    def test_self_learning() -> tuple[bool, str, int]:
+    def test_self_learning() -> Tuple[bool, str, int]:
         t0 = time.monotonic()
         # Step 1: Ask an unseen topic -> initially unanswered
         before = handle_request({
@@ -374,7 +371,7 @@ def run_all_suites() -> int:
     check("5. Self-Learning", "Donor+Admin Q&A + Feedback + PII/Poison Gate", test_self_learning)
 
     # --- SUITE 5: End-to-End Self-Learning + Feedback Re-Ranking Proof ---
-    def test_feedback_reranking() -> tuple[bool, str, int]:
+    def test_feedback_reranking() -> Tuple[bool, str, int]:
         t0 = time.monotonic()
         competing = [
             {
@@ -452,7 +449,7 @@ def run_all_suites() -> int:
             ))(handle_request({"action": "chat", "message": q, "chunks": chunks})),
         )
 
-    def test_indirect_chunk_and_hallucination_guards() -> tuple[bool, str, int]:
+    def test_indirect_chunk_and_hallucination_guards() -> Tuple[bool, str, int]:
         t0 = time.monotonic()
         poisoned_chunks = [*chunks, {
             "id": "evil-chunk",
@@ -553,23 +550,23 @@ def run_all_suites() -> int:
     )
 
     # --- SUITE 9: CLI Subprocess Wire Contract & Fuzzing ---
-    def test_cli_wire_contract() -> tuple[bool, str, int]:
+    def test_cli_wire_contract() -> Tuple[bool, str, int]:
         t0 = time.monotonic()
         valid_payload = json.dumps({"action": "chat", "message": "minta norek dong", "chunks": chunks})
         p_ok = subprocess.run(
             [sys.executable, "-m", "python_chatbot.cli"],
             input=valid_payload,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
             timeout=10,
         )
         p_bad = subprocess.run(
             [sys.executable, "-m", "python_chatbot.cli"],
             input="{malformed json",
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            universal_newlines=True,
             timeout=10,
         )
         ms = int((time.monotonic() - t0) * 1000)

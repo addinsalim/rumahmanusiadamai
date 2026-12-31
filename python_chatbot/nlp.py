@@ -1,12 +1,10 @@
 """Bilingual (ID/EN) NLP, TF-IDF/BM25, trigram vectorization, and dynamic synonym expansion."""
 
-from __future__ import annotations
-
 import hashlib
 import math
 import re
 from collections import Counter
-from typing import Dict, Iterable, List, Sequence, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Pattern, Sequence, Tuple
 
 LOCAL_EMBEDDING_DIM = 384
 LOCAL_EMBEDDING_MODEL = "python-hybrid-384"
@@ -21,7 +19,7 @@ STOP_WORDS = frozenset({
     "or", "with", "what", "how", "where", "who",
 })
 
-BUILTIN_SYNONYMS: List[Tuple[re.Pattern[str], str]] = [
+BUILTIN_SYNONYMS: List[Tuple[Pattern[str], str]] = [
     (re.compile(r"\b(norek|no rek|rekening|rek|bank|bsi|syariah)\b", re.I),
      "rekening bank bsi 7383733288 transfer"),
     (re.compile(r"\b(tf|trf|bayar|pembayaran|metode|scan|barcode)\b", re.I),
@@ -81,7 +79,7 @@ def tokenize(text: str) -> List[str]:
 
 def expand_query(
     text: str,
-    learned_aliases: Dict[str, List[str]] | None = None,
+    learned_aliases: Optional[Dict[str, List[str]]] = None,
 ) -> Tuple[str, List[str]]:
     """Expand query using both domain synonyms and donor-learned term associations."""
     extras: List[str] = []
@@ -170,7 +168,7 @@ def cosine_similarity(a: Sequence[float], b: Sequence[float]) -> float:
 def lexical_overlap_score(
     query: str,
     document: str,
-    learned_aliases: Dict[str, List[str]] | None = None,
+    learned_aliases: Optional[Dict[str, List[str]]] = None,
 ) -> float:
     raw_q_tokens = tokenize(query)
     if not raw_q_tokens:
@@ -204,13 +202,13 @@ class BM25Scorer:
         self.k1 = k1
         self.b = b
         self.doc_tokens: List[List[str]] = [tokenize(t) for t in doc_texts]
-        self.doc_tfs: List[Counter[str]] = [Counter(toks) for toks in self.doc_tokens]
+        self.doc_tfs: List[Any] = [Counter(toks) for toks in self.doc_tokens]
         self.n_docs = len(self.doc_tokens)
         self.avg_dl = (
             sum(len(t) for t in self.doc_tokens) / self.n_docs if self.n_docs > 0 else 1.0
         ) or 1.0
 
-        df: Counter[str] = Counter()
+        df: Counter = Counter()
         for toks in self.doc_tokens:
             for tok in set(toks):
                 df[tok] += 1
@@ -219,7 +217,7 @@ class BM25Scorer:
             for tok, freq in df.items()
         }
 
-    def score_all(self, query: str, learned_aliases: Dict[str, List[str]] | None = None) -> List[float]:
+    def score_all(self, query: str, learned_aliases: Optional[Dict[str, List[str]]] = None) -> List[float]:
         expanded, _ = expand_query(query, learned_aliases)
         q_tokens = tokenize(expanded)
         if not q_tokens or self.n_docs == 0:

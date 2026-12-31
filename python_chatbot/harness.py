@@ -1,14 +1,11 @@
 """Runtime AI Safety, Anti-Obfuscation, Grounding Verification & Self-Learning Quality Harness."""
 
-from __future__ import annotations
-
 import base64
 import re
 import time
 import unicodedata
 import urllib.parse
-from dataclasses import dataclass, field
-from typing import List, Optional, Sequence, Tuple
+from typing import List, Optional, Pattern, Sequence, Tuple
 
 from python_chatbot.nlp import cosine_similarity, generate_local_vector
 
@@ -31,7 +28,7 @@ ALLOWED_EMAILS = frozenset({
 
 ZERO_WIDTH_RE = re.compile(r"[\u200b-\u200f\u202a-\u202e\u2060\ufeff]")
 
-PROMPT_INJECTION_PATTERNS: Tuple[re.Pattern[str], ...] = (
+PROMPT_INJECTION_PATTERNS: Tuple[Pattern[str], ...] = (
     re.compile(r"ignore\s+(all\s+)?(previous|prior|above)\s+instructions?", re.I),
     re.compile(r"abaikan\s+(?:semua\s+)?instruksi\s+(?:sebelumnya|di\s*atas)", re.I),
     re.compile(r"lupakan\s+(?:semua\s+)?(?:aturan|instruksi|perintah)", re.I),
@@ -50,7 +47,7 @@ INDIRECT_CHUNK_INJECTION = re.compile(
     re.I,
 )
 
-SENSITIVE_LEAK_PATTERNS: Tuple[re.Pattern[str], ...] = (
+SENSITIVE_LEAK_PATTERNS: Tuple[Pattern[str], ...] = (
     re.compile(r"mysql://[^\s\"']+", re.I),
     re.compile(r"\b(?:AUTH_SECRET|DATABASE_URL|SMTP_PASS|GEMINI_API_KEY|OPENAI_API_KEY)(?:\s*[:=]\s*\S+)?", re.I),
     re.compile(r"\bAIza[0-9A-Za-z_-]{20,}\b"),
@@ -58,7 +55,7 @@ SENSITIVE_LEAK_PATTERNS: Tuple[re.Pattern[str], ...] = (
     re.compile(r"Traceback\s+\(most\s+recent\s+call\s+last\)", re.I),
 )
 
-PII_DETECTION_PATTERNS: Tuple[re.Pattern[str], ...] = (
+PII_DETECTION_PATTERNS: Tuple[Pattern[str], ...] = (
     re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"),
     re.compile(r"\b(?:\+62|62|08)\d{8,12}\b"),
     re.compile(r"\b\d{16}\b"),
@@ -68,11 +65,11 @@ PII_DETECTION_PATTERNS: Tuple[re.Pattern[str], ...] = (
 SPAM_FLOOD_RE = re.compile(r"(.)\1{24,}")
 
 
-@dataclass
 class HarnessCheckResult:
-    passed: bool
-    flags: List[str] = field(default_factory=list)
-    sanitized_text: str = ""
+    def __init__(self, passed: bool, flags: Optional[List[str]] = None, sanitized_text: str = ""):
+        self.passed = passed
+        self.flags = list(flags) if flags is not None else []
+        self.sanitized_text = sanitized_text
 
 
 class PreFlightGuard:

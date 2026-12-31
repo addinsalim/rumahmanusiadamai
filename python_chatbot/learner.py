@@ -1,11 +1,9 @@
 """Self-Learning Engine (Python): learns continuously from donor queries, feedback, admin replies & DB."""
 
-from __future__ import annotations
-
 import math
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from python_chatbot.harness import LearningQualityGate, PreFlightGuard
 from python_chatbot.rag import get_conversational_reply
@@ -46,7 +44,7 @@ def _extract_donor_qa_pairs(messages: Sequence[Dict[str, Any]]) -> List[Dict[str
             rating = msg.get("feedbackRating")
 
             # Find preceding USER message
-            prev_user: Dict[str, Any] | None = None
+            prev_user: Optional[Dict[str, Any]] = None
             for j in range(i - 1, -1, -1):
                 if msgs_sorted[j].get("senderType") == "USER":
                     prev_user = msgs_sorted[j]

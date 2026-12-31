@@ -88,8 +88,10 @@ export interface PythonLearnedState {
   learnedAt?: string;
 }
 
-const PYTHON_BIN_CANDIDATES =
-  process.platform === "win32" ? ["python", "py"] : ["python3", "python"];
+const PYTHON_BIN_CANDIDATES = [
+  ...(process.env.PYTHON_BIN ? [process.env.PYTHON_BIN] : []),
+  ...(process.platform === "win32" ? ["python", "py"] : ["python3", "python"])
+];
 
 const bridgeCircuit = {
   failures: 0,

@@ -1,7 +1,5 @@
 """Local CLI bridge (reads JSON payload from stdin, writes JSON response to stdout)."""
 
-from __future__ import annotations
-
 import io
 import json
 import sys

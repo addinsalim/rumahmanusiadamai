@@ -1,7 +1,5 @@
 """Human-Like Bilingual Natural Language Composer (NLG) for RAG Responses."""
 
-from __future__ import annotations
-
 import re
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -15,11 +13,13 @@ def _detect_tone(user_message: str, language: str) -> Dict[str, str]:
 
     if re.search(r"\bassalam", low):
         prefix = "Wa'alaikumsalam warahmatullahi wabarakatuh. 🙏 "
-    elif m := re.search(r"\bselamat\s+(pagi|siang|sore|malam)\b", low):
-        greet = m.group(1).capitalize()
-        prefix = f"Selamat {greet}! 😊 "
-    elif re.search(r"\b(sakit|darurat|bencana|korban|kesulitan|musibah)\b", low):
-        prefix = "Semoga Allah mudahkan segala urusan Bapak/Ibu ya. 🙏 " if language == "id" else "I hope everything becomes easier for you soon. 🙏 "
+    else:
+        m = re.search(r"\bselamat\s+(pagi|siang|sore|malam)\b", low)
+        if m:
+            greet = m.group(1).capitalize()
+            prefix = f"Selamat {greet}! 😊 "
+        elif re.search(r"\b(sakit|darurat|bencana|korban|kesulitan|musibah)\b", low):
+            prefix = "Semoga Allah mudahkan segala urusan Bapak/Ibu ya. 🙏 " if language == "id" else "I hope everything becomes easier for you soon. 🙏 "
 
     address = "Kak" if is_casual else "Bapak/Ibu"
     return {"prefix": prefix, "address": address, "tone": "casual" if is_casual else "polite"}
@@ -387,42 +387,51 @@ def compose_human_answer(
 
     # 1. Focused human compositions for core donor intents
     if re.search(r"\b(5\s*pilar|lima\s*pilar|pilar\s*program|program\s*apa|main\s*programs?)\b", raw_low):
-        if res := _compose_five_pillars(context_chunks, tone, language):
+        res = _compose_five_pillars(context_chunks, tone, language)
+        if res:
             return res
 
     if re.search(r"\b(rekening|norek|no rek|bsi|qris|nmid|transfer|trf|tf)\b", raw_low):
-        if res := _compose_bank_qris(user_message, combined_text, tone, language):
+        res = _compose_bank_qris(user_message, combined_text, tone, language)
+        if res:
             return res
 
     if re.search(r"\b(legalitas|legal|sk|kemenkumham|ahu|akta|notaris)\b", raw_low):
-        if res := _compose_legalitas(combined_text, tone, language):
+        res = _compose_legalitas(combined_text, tone, language)
+        if res:
             return res
 
     if re.search(r"\b(alamat|lokasi|kantor|pusat|cabang|duren sawit|pondok kelapa|maps|office|address)\b", raw_low):
-        if res := _compose_office_address(combined_text, tone, language):
+        res = _compose_office_address(combined_text, tone, language)
+        if res:
             return res
 
     if re.search(r"\b(daftar|registrasi|register|bikin akun|buat akun|login|masuk|gmail|google|otp|verifikasi|lupa password|kata sandi|reset)\b", raw_low):
-        if res := _compose_account_guide(user_message, tone, language):
+        res = _compose_account_guide(user_message, tone, language)
+        if res:
             return res
 
     if re.search(r"\b(sosmed|sosial media|medsos|instagram|ig|tiktok|youtube|yt|channel)\b", raw_low):
-        if res := _compose_social_media(combined_text, tone, language):
+        res = _compose_social_media(combined_text, tone, language)
+        if res:
             return res
 
     if re.search(r"\b(whatsapp|wa|nomor admin|kontak|telepon|no hp|cs)\b", raw_low) or (
         re.search(r"\bemail\b", raw_low) and not re.search(r"\b(verifikasi|daftar|login|otp)\b", raw_low)
     ):
         if not re.search(r"\b(rekening|norek|bsi)\b", raw_low):
-            if res := _compose_contact_wa(combined_text, tone, language):
+            res = _compose_contact_wa(combined_text, tone, language)
+            if res:
                 return res
 
     if re.search(r"\b(pengurus|pembina|pengawas|ketua|sekretaris|bendahara|pendiri)\b", raw_low):
-        if res := _compose_leadership(user_message, combined_text, tone, language):
+        res = _compose_leadership(user_message, combined_text, tone, language)
+        if res:
             return res
 
     if history_context or re.search(r"\b(target|dana terkumpul)\b", raw_low):
-        if res := _compose_target_followup(user_message, context_chunks, tone, language):
+        res = _compose_target_followup(user_message, context_chunks, tone, language)
+        if res:
             return res
 
     # 2. General conversational wrapper over top-scoring relevant block
