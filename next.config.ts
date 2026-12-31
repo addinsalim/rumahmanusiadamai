@@ -27,6 +27,19 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  ...(!process.env.VERCEL
+    ? {
+        experimental: {
+          cpus: 1,
+          workerThreads: false,
+          webpackBuildWorker: false,
+          webpackMemoryOptimizations: true,
+          staticGenerationMaxConcurrency: 1,
+          parallelServerCompiles: false,
+          parallelServerBuildTraces: false
+        }
+      }
+    : {}),
   async headers() {
     return [
       {
