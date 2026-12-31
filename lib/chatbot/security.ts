@@ -182,7 +182,9 @@ export function validateCrawlUrl(
   }
   if (process.env.AUTH_URL) {
     try {
-      allowedHosts.add(new URL(process.env.AUTH_URL).hostname.toLowerCase());
+      const authHost = new URL(process.env.AUTH_URL).hostname.toLowerCase();
+      allowedHosts.add(authHost);
+      allowedHosts.add(authHost.startsWith("www.") ? authHost.slice(4) : `www.${authHost}`);
     } catch {
       // ignore invalid env
     }
